@@ -277,20 +277,39 @@
       border: 2px solid var(--jr-blue);
     }
 
-    /* 移除橫向滾動，讓表格適應螢幕寬度 */
+    /* --- 修改：加入浮水印所需的定位與背景 --- */
     .table-wrapper {
       margin: 20px 0;
       border-radius: 8px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
       overflow-x: visible;
+      position: relative; 
+      background: white; 
+    }
+
+    /* 新增：浮水印樣式 */
+    .table-wrapper::before {
+      content: attr(data-car-num);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 300px;
+      font-weight: 900;
+      color: rgba(0, 0, 0, 0.04);
+      pointer-events: none;
+      z-index: 0;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      background: white;
+      background: transparent; /* 改為透明讓浮水印透出 */
       table-layout: fixed;
+      position: relative;
+      z-index: 1;
     }
+    /* --------------------------------------- */
 
     th,
     td {
@@ -316,12 +335,10 @@
 
     /* --- 新的座位單元格樣式 --- */
     td.combined-seat-cell {
-      /* 4個座位 + 1個走道 = 5列，每列 20% (表格有 8 個座位列 + 1 個走道列，座位共佔 80%，走道 20%) */
-      /* 調整為 4 個座位，走道佔據一格寬度，總共 5 個寬度單元 */
       width: 24%;
       height: var(--seat-cell-height);
       font-weight: 700;
-      background: white;
+      background: transparent; /* 改為透明讓浮水印透出 */
       color: var(--jr-text);
       cursor: pointer;
       padding: 0;
@@ -335,13 +352,11 @@
       transform: scale(1.02);
     }
 
-    /* 走道寬度調整為一個座位寬度 */
     .aisle {
       background: #e0e0e0;
       width: 4%;
     }
 
-    /* 顯示內容的基礎樣式 */
     .seat-display {
       display: flex;
       align-items: center;
@@ -354,7 +369,6 @@
       transition: all 0.3s ease;
     }
 
-    /* 預設顯示座號 */
     .seat-number {
       font-size: var(--font-size-large);
       color: var(--jr-text);
@@ -362,7 +376,6 @@
       z-index: 2;
     }
 
-    /* 站名標籤樣式 */
     .station-label {
       font-size: 18px;
       font-weight: 600;
@@ -376,7 +389,6 @@
       z-index: 1;
     }
 
-    /* 選中狀態 - 座號縮到右上角 */
     td.combined-seat-cell.selected .seat-number {
       font-size: 12px;
       opacity: 0.7;
@@ -386,12 +398,28 @@
       color: #fff;
     }
 
-    /* 選中狀態 - 站名居中顯示 */
     td.combined-seat-cell.selected .station-label {
       opacity: 1;
     }
 
-    /* --- 結束新座位單元格樣式 --- */
+    /* --- 新增：車廂識別防呆機制 (吸頂、跳色) --- */
+    .car-title-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+    }
+
+    .theme-car-9 { background-color: var(--jr-blue) !important; }
+    .theme-car-10 { background-color: #D35400 !important; }
+    .theme-car-11 { background-color: #27AE60 !important; }
+    .theme-car-default { background-color: #7F8C8D !important; }
+
+    .border-car-9 { border-color: var(--jr-blue) !important; }
+    .border-car-10 { border-color: #D35400 !important; }
+    .border-car-11 { border-color: #27AE60 !important; }
+    .border-car-default { border-color: #7F8C8D !important; }
+    /* --------------------------------------- */
 
     /* Modal 樣式 */
     .modal {
@@ -423,7 +451,6 @@
         opacity: 0;
         transform: translateY(-50px);
       }
-
       to {
         opacity: 1;
         transform: translateY(0);
@@ -549,12 +576,10 @@
         margin-bottom: 30px;
       }
 
-      /* 移除手機版的 min-width 限制 */
       table {
         width: 100%;
       }
 
-      /* 調整手機版的座位格子大小 */
       td.combined-seat-cell {
         width: 24%;
         font-size: 16px;
@@ -592,12 +617,12 @@
         border-top: 3px solid var(--jr-blue);
       }
 
-            .mobile-action-bar button {
+      .mobile-action-bar button {
         flex: 1;
-        margin: 0 3px;         /* 縮小按鈕之間的間距 */
-        padding: 10px 2px;     /* 縮小內距以容納更多按鈕 */
-        font-size: 14px;       /* 稍微調小字體 */
-        white-space: nowrap;   /* 防止文字因寬度不足而換行 */
+        margin: 0 3px;
+        padding: 10px 2px;
+        font-size: 14px;
+        white-space: nowrap;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1021,10 +1046,24 @@
     function generateSeatingChart(carNumber, stations, isFlipped) {
       const carContainer = document.createElement('div');
       carContainer.className = 'car-chart-container';
+
+      // --- 新增：跳色配置 ---
+      let themeClass = 'theme-car-default';
+      let borderClass = 'border-car-default';
+      if (carNumber === 9) { themeClass = 'theme-car-9'; borderClass = 'border-car-9'; }
+      else if (carNumber === 10) { themeClass = 'theme-car-10'; borderClass = 'border-car-10'; }
+      else if (carNumber === 11) { themeClass = 'theme-car-11'; borderClass = 'border-car-11'; }
+
+      carContainer.classList.add(borderClass);
+      // --------------------
+
       carContainer.id = `car-chart-${carNumber}`;
 
       const tableWrapper = document.createElement('div');
       tableWrapper.className = 'table-wrapper';
+      // --- 新增：浮水印資料屬性 ---
+      tableWrapper.setAttribute('data-car-num', carNumber);
+      // ----------------------------
 
       const table = document.createElement('table');
       let displaySeatLayout = JSON.parse(JSON.stringify(seatLayout));
@@ -1043,7 +1082,8 @@
           <col style="width: 24%;">
         </colgroup>
         <tr>
-          <th colspan="5">第 ${carNumber} 車</th>
+          <!-- 修改：加入吸頂與跳色 class -->
+          <th colspan="5" class="car-title-header ${themeClass}">第 ${carNumber} 車</th>
         </tr>
         <tr>
           <th class="label">窗戶</th>
@@ -1455,8 +1495,6 @@
       loadSettingsFromHash();
     };
   </script>
- 
-
 </body>
 
 </html>
