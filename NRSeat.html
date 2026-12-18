@@ -1,91 +1,296 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-
+<html lang="zh-Hant" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>自由座管理</title>
-  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.4.4/libs/lz-string.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0052a3" />
+  <title>自由座管理 | RailKit</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230052a3'/><path d='M20 14h24a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z' fill='none' stroke='%23ffffff' stroke-width='4'/><rect x='20' y='20' width='24' height='12' rx='2' fill='%23ffffff'/><circle cx='23' cy='40' r='2.8' fill='%23ffffff'/><circle cx='41' cy='40' r='2.8' fill='%23ffffff'/></svg>">
+  <script src="./lib/lz-string.min.js"></script>
+  <script src="./lib/crypto-js.min.js"></script>
+  <script src="./lib/qrcode-generator.min.js"></script>
   <style>
-    /* JR West 風格設計 */
     :root {
-      --jr-blue: #0066cc;
-      --jr-blue-dark: #004999;
-      --jr-blue-light: #e6f2ff;
-      --jr-gray: #f5f5f5;
-      --jr-text: #333333;
-      --jr-border: #dddddd;
-      --font-size-base: 18px;
-      --font-size-large: 22px;
-      --font-size-xlarge: 26px;
-      --font-size-button: 20px;
-      --font-size-tab: 24px;
-      --seat-cell-height: 70px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* RailKit Light Palette */
+      --bg-gradient: linear-gradient(160deg, #f8fafc 0%, #e2e8f0 100%);
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-elevated: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --brand-dark: #0b3b75;
+      --brand: #0066cc;
+      --brand-light: #e8f2ff;
+      --brand-border: #bfdbfe;
+
+      /* Seat Card Colors (Light) */
+      --seat-empty-bg: rgba(255, 255, 255, 0.88);
+      --seat-empty-border: #cbd5e1;
+      --seat-empty-text: #1e293b;
+      --seat-empty-head: #cbd5e1;
+
+      --seat-occ-bg: #ecfdf5;
+      --seat-occ-border: #10b981;
+      --seat-occ-text: #065f46;
+      --seat-occ-head: #10b981;
+
+      --seat-staff-bg: #f5f3ff;
+      --seat-staff-border: #8b5cf6;
+      --seat-staff-text: #5b21b6;
+      --seat-staff-head: #8b5cf6;
+
+      /* Car Anti-Mistake Color Coding */
+      --car-9: #0066cc;
+      --car-10: #d35400;
+      --car-11: #27ae60;
+      --car-default: #64748b;
+
+      --success: #059669;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #d97706;
+
+      --aisle-bg: rgba(148, 163, 184, 0.14);
+      --watermark-color: rgba(15, 23, 42, 0.045);
+      --backdrop: rgba(15, 23, 42, 0.56);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    /* RailKit Night / Dark Mode */
+    [data-theme="dark"] {
+      --bg-gradient: radial-gradient(circle at top right, #112240 0%, #070b11 60%);
+      --surface: #0f1724;
+      --surface-subtle: #162133;
+      --surface-elevated: #18253a;
+      --border: rgba(71, 95, 130, 0.48);
+      --border-strong: rgba(100, 130, 170, 0.6);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --brand-dark: #0f1e36;
+      --brand: #38bdf8;
+      --brand-light: rgba(56, 189, 248, 0.14);
+      --brand-border: rgba(56, 189, 248, 0.35);
+
+      --seat-empty-bg: rgba(21, 32, 49, 0.88);
+      --seat-empty-border: rgba(100, 128, 165, 0.45);
+      --seat-empty-text: #e2e8f0;
+      --seat-empty-head: rgba(148, 163, 184, 0.38);
+
+      --seat-occ-bg: rgba(16, 185, 129, 0.18);
+      --seat-occ-border: #34d399;
+      --seat-occ-text: #a7f3d0;
+      --seat-occ-head: #34d399;
+
+      --seat-staff-bg: rgba(139, 92, 246, 0.22);
+      --seat-staff-border: #a78bfa;
+      --seat-staff-text: #ddd6fe;
+      --seat-staff-head: #a78bfa;
+
+      --car-9: #0284c7;
+      --car-10: #ea580c;
+      --car-11: #16a34a;
+      --car-default: #475569;
+
+      --success: #10b981;
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(248, 113, 113, 0.42);
+      --warn: #f59e0b;
+
+      --aisle-bg: rgba(148, 163, 184, 0.08);
+      --watermark-color: rgba(148, 163, 184, 0.06);
+      --backdrop: rgba(2, 6, 23, 0.74);
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.46);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", "Hiragino Sans", sans-serif;
-      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-      color: var(--jr-text);
-      font-size: var(--font-size-base);
+      font-family: var(--font-sans);
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
       min-height: 100vh;
-      padding-bottom: 80px;
+      line-height: 1.5;
+      padding: 16px 14px 96px;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     .container {
-      max-width: 1200px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 20px;
     }
 
-    .portal-topbar {
+    /* Top Bar */
+    .topbar {
       display: flex;
-      justify-content: flex-end;
-      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .portal-home-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 16px;
-      background: white;
-      color: var(--jr-blue-dark);
-      border: 2px solid rgba(0, 102, 204, 0.35);
+      padding: 8px 15px;
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border);
       border-radius: 999px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       text-decoration: none;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      box-shadow: var(--shadow-sm);
       transition: all 0.2s ease;
     }
 
     .portal-home-link:hover {
-      background: var(--jr-blue);
-      color: white;
-      border-color: var(--jr-blue);
+      border-color: var(--brand);
+      color: var(--brand);
       transform: translateY(-1px);
     }
 
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #0b3b75 0%, #0066cc 65%, #1d7fe2 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 24px 24px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(0, 82, 163, 0.24);
+      position: relative;
+      overflow: hidden;
+    }
+
+    [data-theme="dark"] .hero {
+      background: linear-gradient(135deg, #0f1e36 0%, #152b4d 60%, #0d3a5c 100%);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: clamp(22px, 3.8vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.25;
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-train-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .hero-train-badge[hidden] {
+      display: none;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 2px;
+    }
+
+    /* Bookmark Banner */
     .portal-bookmark-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      background: #ffffff;
-      border: 2px solid #bfdbfe;
-      border-left: 6px solid var(--jr-blue);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 8px rgba(0, 102, 204, 0.1);
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--brand-border);
+      border-left: 5px solid var(--brand);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
     }
 
     .portal-bookmark-banner.hidden {
@@ -101,25 +306,25 @@
     }
 
     .portal-banner-icon {
-      font-size: 22px;
-      line-height: 1.3;
+      font-size: 19px;
+      line-height: 1.35;
       flex-shrink: 0;
     }
 
     .portal-banner-text {
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1.5;
-      color: var(--jr-text);
+      color: var(--text-primary);
     }
 
     .portal-banner-text strong {
-      color: var(--jr-blue-dark);
+      color: var(--brand);
     }
 
     .portal-banner-sub {
       display: block;
-      font-size: 14px;
-      color: #555555;
+      font-size: 13px;
+      color: var(--text-secondary);
       margin-top: 2px;
     }
 
@@ -131,622 +336,1049 @@
       flex-wrap: wrap;
     }
 
-    .portal-banner-actions .portal-btn {
+    .portal-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 14px;
-      margin: 0;
+      padding: 7px 13px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
       border: 1.5px solid transparent;
-      box-shadow: none;
       transition: all 0.2s ease;
       white-space: nowrap;
+      font-family: inherit;
     }
 
-    .portal-banner-actions .portal-btn-primary {
-      background: var(--jr-blue);
+    .portal-btn-primary {
+      background: var(--brand);
       color: #ffffff;
     }
 
-    .portal-banner-actions .portal-btn-primary:hover {
-      background: var(--jr-blue-dark);
-      transform: translateY(-1px);
-      box-shadow: 0 3px 8px rgba(0, 102, 204, 0.25);
+    [data-theme="dark"] .portal-btn-primary {
+      background: #0284c7;
     }
 
-    .portal-banner-actions .portal-btn-secondary {
-      background: var(--jr-blue-light);
-      color: var(--jr-blue-dark);
-      border-color: var(--jr-blue);
+    .portal-btn-primary:hover {
+      filter: brightness(1.08);
     }
 
-    .portal-banner-actions .portal-btn-secondary:hover {
-      background: var(--jr-blue);
+    .portal-btn-secondary {
+      background: var(--brand-light);
+      color: var(--brand);
+      border-color: var(--brand-border);
+    }
+
+    .portal-btn-secondary:hover {
+      background: var(--brand);
       color: #ffffff;
-      transform: translateY(-1px);
+      border-color: var(--brand);
     }
 
-    .portal-banner-actions .portal-btn-secondary.copied {
-      background: #2e7d32;
-      border-color: #2e7d32;
+    .portal-btn-secondary.copied {
+      background: var(--success);
+      border-color: var(--success);
       color: #ffffff;
     }
 
-    .portal-banner-actions .portal-dismiss-btn {
+    .portal-dismiss-btn {
       background: transparent;
-      color: #666666;
+      color: var(--text-muted);
       border: none;
-      margin: 0;
       padding: 4px 8px;
-      font-size: 22px;
+      font-size: 20px;
       line-height: 1;
       border-radius: 6px;
-      box-shadow: none;
+      cursor: pointer;
     }
 
-    .portal-banner-actions .portal-dismiss-btn:hover {
-      background: rgba(0, 0, 0, 0.08);
-      color: #222222;
-      transform: none;
-      box-shadow: none;
+    .portal-dismiss-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
     }
 
-    .header {
-      background: linear-gradient(135deg, var(--jr-blue) 0%, var(--jr-blue-dark) 100%);
-      color: white;
-      padding: 30px 20px;
-      text-align: center;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
-    }
-
-    .header h1 {
-      font-size: var(--font-size-xlarge);
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .header p {
-      font-size: var(--font-size-base);
-      opacity: 0.95;
-    }
-
-    /* 分頁標籤 */
+    /* Main Tabs */
     .tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
-      background: white;
-      padding: 10px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
     }
 
     .tab-button {
-      flex: 1;
-      padding: 15px 20px;
-      font-size: var(--font-size-tab);
-      font-weight: 600;
+      padding: 11px 16px;
+      font-size: 16px;
+      font-weight: 800;
       cursor: pointer;
-      border: 2px solid transparent;
-      background: var(--jr-gray);
-      color: var(--jr-text);
-      border-radius: 8px;
-      transition: all 0.3s ease;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 10px;
+      transition: all 0.2s ease;
+      font-family: inherit;
     }
 
     .tab-button:hover {
-      background: var(--jr-blue-light);
-      border-color: var(--jr-blue);
+      background: var(--brand-light);
+      color: var(--brand);
     }
 
     .tab-button.active {
-      background: var(--jr-blue);
-      color: white;
-      box-shadow: 0 4px 8px rgba(0, 102, 204, 0.3);
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.25);
+    }
+
+    [data-theme="dark"] .tab-button.active {
+      background: #0284c7;
+      color: #ffffff;
     }
 
     .tab-content {
       display: none;
-      background: white;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      min-height: 400px;
     }
 
     .tab-content.active {
       display: block;
     }
 
-    /* 快速導入區域 */
-    .quick-import-area {
-      background: var(--jr-blue-light);
-      border: 2px solid var(--jr-blue);
-      border-radius: 12px;
-      padding: 25px;
-      margin-bottom: 30px;
+    /* Card Surface */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       SETTINGS TAB
+       ========================================================= */
+    .search-wrap {
       position: relative;
+      margin-bottom: 14px;
     }
 
-    .quick-import-area::before {
-      content: "快速導入";
+    .search-input {
+      width: 100%;
+      padding: 11px 42px 11px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      font-family: inherit;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.14);
+    }
+
+    .search-clear-btn {
       position: absolute;
-      top: -15px;
-      left: 20px;
-      background: white;
-      padding: 5px 15px;
-      font-weight: 700;
-      font-size: var(--font-size-large);
-      color: var(--jr-blue);
-      border-radius: 20px;
-      border: 2px solid var(--jr-blue);
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--border);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
     }
 
-    .station-filter-area::before {
-      content: "點擊停靠站篩選";
+    .search-clear-btn.show {
+      display: inline-flex;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .train-group-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand);
+      margin: 14px 0 8px;
+    }
+
+    .train-group-label:first-of-type {
+      margin-top: 2px;
     }
 
     .quick-import-buttons {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 8px;
     }
 
     .quick-import-buttons button {
-      padding: 12px 16px;
-      font-size: var(--font-size-button);
-      font-weight: 600;
-      background: white;
-      color: var(--jr-blue);
-      border: 2px solid var(--jr-blue);
-      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all 0.18s ease;
+      font-family: inherit;
     }
 
     .quick-import-buttons button:hover {
-      background: var(--jr-blue);
-      color: white;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0, 102, 204, 0.3);
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+      transform: translateY(-1px);
     }
 
-    .quick-import-buttons button.active-filter {
-      background: var(--jr-blue-dark);
-      color: white;
-      border-color: var(--jr-blue-dark);
+    [data-theme="dark"] .quick-import-buttons button:hover {
+      background: #0284c7;
+      border-color: #38bdf8;
     }
 
-    /* 表單樣式 */
-    .section-title {
-      font-size: var(--font-size-large);
-      font-weight: 700;
-      color: var(--jr-blue);
-      margin: 30px 0 20px 0;
-      padding-bottom: 10px;
-      border-bottom: 3px solid var(--jr-blue);
+    /* Car Steppers (- / +) */
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
-    .input-group {
+    .stepper-box {
       display: flex;
       align-items: center;
-      margin-bottom: 20px;
-      gap: 15px;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
     }
 
-    .input-group label {
-      font-size: var(--font-size-large);
-      font-weight: 600;
-      color: var(--jr-text);
-      min-width: 150px;
+    .stepper-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
     }
 
-    .input-group input[type="number"],
-    .input-group input[type="text"] {
-      flex: 1;
-      max-width: 300px;
-      padding: 12px 16px;
-      font-size: var(--font-size-base);
-      border: 2px solid var(--jr-border);
-      border-radius: 8px;
-      transition: border-color 0.3s ease;
+    .stepper-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    .input-group input:focus {
-      outline: none;
-      border-color: var(--jr-blue);
-      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
-    }
-
-    #train-filter-input:focus {
-      outline: none;
-      border-color: var(--jr-blue);
-      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
-    }
-
-    /* 按鈕樣式 */
-    button {
-      padding: 12px 24px;
-      font-size: var(--font-size-button);
-      font-weight: 600;
-      background: var(--jr-blue);
-      color: white;
-      border: none;
-      border-radius: 8px;
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
       cursor: pointer;
-      transition: all 0.3s ease;
-      margin: 5px;
-    }
-
-    button:hover {
-      background: var(--jr-blue-dark);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.4);
-    }
-
-    button:active {
-      transform: translateY(0);
-    }
-
-    .button-group {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 20px;
-    }
-
-    .undo-button {
-      background: #ff9800;
-      font-size: 28px;
-      padding: 8px 16px;
-      border-radius: 50%;
-      width: 50px;
-      height: 50px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: all 0.15s ease;
+      font-family: inherit;
     }
 
-    .undo-button:hover {
-      background: #f57c00;
+    .step-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-light);
     }
 
-    /* 座位表格樣式 */
-    .car-chart-container {
-      margin-bottom: 50px;
-      padding: 25px;
-      background: var(--jr-blue-light);
+    .step-btn:active {
+      transform: scale(0.94);
+    }
+
+    .step-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    /* Stops Editor (Per-row delete button) */
+    .stops-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stop-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stop-idx {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand-light);
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .station-input {
+      flex: 1;
+      padding: 10px 13px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    .station-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.14);
+    }
+
+    .stop-del-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .stop-del-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .settings-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
       border-radius: 12px;
-      border: 2px solid var(--jr-blue);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
     }
 
-    /* --- 修改：加入浮水印所需的定位與背景 --- */
-    .table-wrapper {
-      margin: 20px 0;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      overflow-x: visible;
-      position: relative; 
-      background: white; 
+    .btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      transform: translateY(-1px);
     }
 
-    /* 新增：浮水印樣式 */
-    .table-wrapper::before {
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .btn-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #ffffff;
+    }
+
+    .btn-warn:hover {
+      filter: brightness(1.06);
+      color: #ffffff;
+    }
+
+    .settings-actions .btn {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    /* =========================================================
+       CHARTS TAB
+       ========================================================= */
+    .desktop-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .station-filter-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .station-filter-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .station-filter-btn:hover {
+      border-color: var(--brand);
+      background: var(--brand-light);
+      color: var(--brand);
+    }
+
+    .station-filter-btn.active-filter {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .station-filter-btn.active-filter {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       CAR CHART CONTAINER (Color Coding + Sticky Header + Watermark)
+       ========================================================= */
+    .car-chart-container {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--car-accent);
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+      overflow: clip;
+    }
+
+    .car-chart-container[data-car-accent="9"] { --car-accent: var(--car-9); }
+    .car-chart-container[data-car-accent="10"] { --car-accent: var(--car-10); }
+    .car-chart-container[data-car-accent="11"] { --car-accent: var(--car-11); }
+    .car-chart-container[data-car-accent="default"] { --car-accent: var(--car-default); }
+
+    .car-title-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--car-accent);
+      color: #ffffff;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .car-title-text {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+    }
+
+    .car-flip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .car-flip-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: #ffffff;
+    }
+
+    .car-flip-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Seat Map Canvas + Responsive Watermark */
+    .seat-map-wrapper {
+      position: relative;
+      padding: 14px 16px 18px;
+      overflow: hidden;
+    }
+
+    .seat-map-wrapper::before {
       content: attr(data-car-num);
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: 300px;
+      font-size: clamp(110px, 32vw, 220px);
       font-weight: 900;
-      color: rgba(0, 0, 0, 0.04);
+      color: var(--watermark-color);
       pointer-events: none;
       z-index: 0;
+      line-height: 1;
+      user-select: none;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: transparent; /* 改為透明讓浮水印透出 */
-      table-layout: fixed;
+    .seat-col-headers {
+      display: grid;
+      grid-template-columns: 1fr 1fr 28px 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
       position: relative;
       z-index: 1;
     }
-    /* --------------------------------------- */
 
-    th,
-    td {
-      border: 2px solid var(--jr-border);
+    .seat-col-headers.bottom-headers {
+      margin-top: 10px;
+      margin-bottom: 0;
+    }
+
+    .col-hdr {
       text-align: center;
-      vertical-align: middle;
-      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border-radius: 8px;
+      padding: 5px 2px;
     }
 
-    th {
-      background: var(--jr-blue);
-      color: white;
-      font-weight: 700;
-      font-size: var(--font-size-large);
-      padding: 15px 4px;
+    .col-hdr.aisle-hdr {
+      background: transparent;
     }
 
-    .label {
-      background: var(--jr-blue-light);
-      color: var(--jr-blue);
-      font-weight: 600;
-    }
-
-    /* --- 新的座位單元格樣式 --- */
-    td.combined-seat-cell {
-      width: 24%;
-      height: var(--seat-cell-height);
-      font-weight: 700;
-      background: transparent; /* 改為透明讓浮水印透出 */
-      color: var(--jr-text);
-      cursor: pointer;
-      padding: 0;
-      position: relative;
-      transition: all 0.2s ease;
-      overflow: hidden;
-    }
-
-    td.combined-seat-cell:hover {
-      background: var(--jr-blue-light);
-      transform: scale(1.02);
-    }
-
-    .aisle {
-      background: #e0e0e0;
-      width: 4%;
-    }
-
-    .seat-display {
+    .seat-rows {
       display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .seat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 28px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .aisle-cell {
+      height: 100%;
+      background: var(--aisle-bg);
+      border-radius: 6px;
+    }
+
+    /* Rounded Seat Cards with Top Headrest Color Bar */
+    .seat-card {
+      position: relative;
+      height: 68px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid var(--seat-empty-border);
+      background: var(--seat-empty-bg);
+      color: var(--seat-empty-text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 100%;
-      height: 100%;
+      padding: 6px 4px 4px;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background-color 0.18s ease, border-color 0.18s ease;
+      font-family: inherit;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .seat-card::before {
+      content: "";
       position: absolute;
       top: 0;
-      left: 0;
-      transition: all 0.3s ease;
+      left: 16%;
+      right: 16%;
+      height: 5px;
+      border-radius: 0 0 6px 6px;
+      background: var(--seat-empty-head);
+      transition: background-color 0.18s ease;
     }
 
-    .seat-number {
-      font-size: var(--font-size-large);
-      color: var(--jr-text);
-      opacity: 1;
-      z-index: 2;
+    .seat-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--brand);
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.15);
     }
 
-    .station-label {
-      font-size: 18px;
-      font-weight: 600;
-      color: white;
-      background: transparent;
-      line-height: 1.2;
-      padding: 5px 2px;
-      word-break: break-word;
-      text-align: center;
-      opacity: 0;
-      z-index: 1;
+    .seat-card:active {
+      transform: scale(0.96);
     }
 
-    td.combined-seat-cell.selected .seat-number {
-      font-size: 12px;
-      opacity: 0.7;
-      align-items: flex-start;
-      justify-content: flex-end;
-      padding: 2px 4px 0 0;
-      color: #fff;
+    .seat-num {
+      font-size: 19px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      line-height: 1.1;
+      transition: all 0.16s ease;
     }
 
-    td.combined-seat-cell.selected .station-label {
-      opacity: 1;
+    .seat-station {
+      display: none;
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.15;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 2px;
     }
 
-    /* --- 新增：車廂識別防呆機制 (吸頂、跳色) --- */
-    .car-title-header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+    .seat-card.selected {
+      background: var(--seat-occ-bg);
+      border-color: var(--seat-occ-border);
+      color: var(--seat-occ-text);
     }
 
-    .theme-car-9 { background-color: var(--jr-blue) !important; }
-    .theme-car-10 { background-color: #D35400 !important; }
-    .theme-car-11 { background-color: #27AE60 !important; }
-    .theme-car-default { background-color: #7F8C8D !important; }
+    .seat-card.selected::before {
+      background: var(--seat-occ-head);
+    }
 
-    .border-car-9 { border-color: var(--jr-blue) !important; }
-    .border-car-10 { border-color: #D35400 !important; }
-    .border-car-11 { border-color: #27AE60 !important; }
-    .border-car-default { border-color: #7F8C8D !important; }
-    /* --------------------------------------- */
+    .seat-card.selected.staff-seat {
+      background: var(--seat-staff-bg);
+      border-color: var(--seat-staff-border);
+      color: var(--seat-staff-text);
+    }
 
-    /* Modal 樣式 */
-    .modal {
+    .seat-card.selected.staff-seat::before {
+      background: var(--seat-staff-head);
+    }
+
+    .seat-card.selected .seat-num {
+      position: absolute;
+      top: 6px;
+      right: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.78;
+    }
+
+    .seat-card.selected .seat-station {
+      display: block;
+      margin-top: 6px;
+    }
+
+    /* =========================================================
+       MODALS
+       ========================================================= */
+    .modal-backdrop {
       display: none;
       position: fixed;
+      inset: 0;
       z-index: 1000;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.6);
+      background: var(--backdrop);
       backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
 
-    .modal-content {
-      background: white;
-      margin: 10% auto;
-      padding: 30px;
-      border-radius: 16px;
-      width: 90%;
-      max-width: 600px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       position: relative;
-      animation: slideDown 0.3s ease;
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: modalPop 0.2s ease;
     }
 
-    @keyframes slideDown {
-      from {
-        opacity: 0;
-        transform: translateY(-50px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .modal-content h2 {
-      color: var(--jr-blue);
-      font-size: var(--font-size-xlarge);
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
-    .close-button {
-      position: absolute;
-      right: 20px;
-      top: 20px;
-      font-size: 32px;
-      font-weight: bold;
-      color: #999;
-      cursor: pointer;
-      transition: color 0.3s ease;
-    }
-
-    .close-button:hover {
-      color: #333;
-    }
-
-    #modal-station-buttons {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
       gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-primary);
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .modal-station-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .modal-station-btn {
+      padding: 13px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .modal-station-btn:hover {
+      border-color: var(--brand);
+      background: var(--brand-light);
+      color: var(--brand);
+    }
+
+    .modal-station-btn.current-choice {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .modal-station-btn.current-choice {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    .modal-station-btn.clear-btn {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .modal-station-btn.clear-btn:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Startup Notice Modal Content */
+    .notice-body {
+      text-align: left;
+      line-height: 1.8;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .notice-body p {
+      margin: 12px 0;
+    }
+
+    .notice-body .notice-warn {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .notice-body a {
+      color: var(--brand);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .notice-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
       margin-top: 20px;
     }
 
-    #modal-station-buttons button {
-      margin: 0;
-      padding: 15px 10px;
+    .notice-checkbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
     }
 
-    /* 訊息提示 */
+    .notice-checkbox input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    /* Offline SVG QR Box */
+    .qr-display-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      margin: 8px auto 16px;
+      width: min(100%, 360px);
+    }
+
+    .qr-display-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .qr-desc {
+      text-align: center;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .qr-desc a {
+      color: var(--brand);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* =========================================================
+       MOBILE BOTTOM ACTION BAR
+       ========================================================= */
+    .mobile-action-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 800;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1.5px solid var(--border);
+      padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+      justify-content: space-around;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.1);
+    }
+
+    [data-theme="dark"] .mobile-action-bar {
+      background: rgba(15, 23, 36, 0.95);
+    }
+
+    .mobile-action-bar button {
+      flex: 1;
+      padding: 10px 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .mobile-action-bar button.mob-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .mobile-action-bar button.mob-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    /* Toast Message */
     .message-box {
       position: fixed;
-      top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%);
-      background: rgba(0, 0, 0, 0.9);
-      color: white;
-      padding: 20px 40px;
-      border-radius: 12px;
-      font-size: var(--font-size-large);
-      font-weight: 600;
-      z-index: 2000;
+      bottom: 84px;
+      transform: translate(-50%, 16px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      z-index: 1500;
       opacity: 0;
-      transition: opacity 0.3s ease;
       pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .message-box.show {
       opacity: 1;
+      transform: translate(-50%, 0);
     }
 
-    /* 手機底部操作列 */
-    .mobile-action-bar {
-      display: none;
-    }
-
-    /* 響應式設計 */
-    @media (max-width: 768px) {
-      :root {
-        --font-size-base: 18px;
-        --font-size-large: 20px;
-        --font-size-xlarge: 24px;
-        --font-size-button: 18px;
-        --font-size-tab: 22px;
-        --seat-cell-height: 85px;
-      }
-
+    /* Responsive */
+    @media (max-width: 720px) {
       body {
-        padding-bottom: 80px;
+        padding: 12px 10px 92px;
       }
 
-      .container {
-        padding: 10px;
+      .hero {
+        padding: 18px 18px;
       }
 
-      .header {
-        padding: 20px 15px;
-        margin-bottom: 20px;
+      .card {
+        padding: 16px 14px;
       }
 
-      .tab-content {
-        padding: 20px 15px;
-      }
-
-      .input-group {
+      .portal-bookmark-banner {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
+        align-items: stretch;
+        gap: 10px;
+        position: relative;
+        padding: 12px 38px 12px 14px;
       }
 
-      .input-group label {
-        min-width: auto;
+      .portal-dismiss-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
       }
 
-      .input-group input {
-        max-width: 100%;
-        width: 100%;
-      }
-
-      .quick-import-buttons {
-        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-        gap: 8px;
-      }
-
-      .quick-import-buttons button {
-        padding: 10px 8px;
-        font-size: 18px;
-      }
-
-      .car-chart-container {
-        padding: 15px;
-        margin-bottom: 30px;
-      }
-
-      table {
-        width: 100%;
-      }
-
-      td.combined-seat-cell {
-        width: 24%;
-        font-size: 16px;
-      }
-
-      .seat-number {
-        font-size: 18px;
-      }
-
-      .station-label {
-        font-size: 18px;
-      }
-
-      th,
-      td {
-        padding: 6px 2px;
+      .stepper-grid {
+        grid-template-columns: 1fr;
       }
 
       .desktop-actions {
@@ -755,79 +1387,56 @@
 
       .mobile-action-bar {
         display: flex;
-        justify-content: space-around;
-        align-items: center;
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        background: white;
-        padding: 12px 10px;
-        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
-        z-index: 999;
-        border-top: 3px solid var(--jr-blue);
       }
 
-      .mobile-action-bar button {
-        flex: 1;
-        margin: 0 3px;
-        padding: 10px 2px;
-        font-size: 14px;
-        white-space: nowrap;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+      .seat-map-wrapper {
+        padding: 12px 10px 14px;
       }
 
-      #modal-station-buttons {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
+      .seat-col-headers,
+      .seat-row {
+        grid-template-columns: 1fr 1fr 22px 1fr 1fr;
+        gap: 6px;
       }
 
-      #modal-station-buttons button {
-        padding: 12px 5px;
-        font-size: 18px;
+      .seat-card {
+        height: 66px;
       }
 
-      .modal-content {
-        margin: 20% auto;
-        padding: 25px 20px;
-      }
-
-      .portal-bookmark-banner {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        position: relative;
-        padding: 14px 38px 14px 14px;
-      }
-
-      .portal-banner-actions .portal-dismiss-btn {
-        position: absolute;
-        top: 8px;
-        right: 8px;
+      .seat-station {
+        font-size: 15px;
       }
     }
   </style>
 </head>
-
 <body>
   <div class="container">
-    <div class="portal-topbar">
-      <a href="./" class="portal-home-link">🏠 RailKit</a>
+    <!-- Top Bar -->
+    <div class="topbar">
+      <a href="./" class="portal-home-link">← RailKit</a>
+      <button type="button" class="theme-toggle-btn" id="themeToggleBtn">🌙 夜間模式</button>
     </div>
 
-    <div class="header">
-      <h1>🚄 自由座管理</h1>
-      <p> Non-reserved Seat Management </p>
-    </div>
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-title-row">
+            <h1>🚄 自由座管理</h1>
+            <span id="hero-train-badge" class="hero-train-badge" hidden></span>
+          </div>
+          <p>Non-reserved Seat Management</p>
+        </div>
+      </div>
+    </header>
 
+    <!-- Bookmark Banner -->
     <div id="portal-bookmark-banner" class="portal-bookmark-banner" role="region" aria-label="入口網書籤提醒">
       <div class="portal-banner-info">
         <span class="portal-banner-icon" aria-hidden="true">⭐</span>
         <div class="portal-banner-text">
           <strong>小提醒：可以直接將「RailKit」加入書籤！</strong>
-          <span class="portal-banner-sub">收藏 RailKit 入口網即可一站快速開啟所有工具。</span>
+          <span class="portal-banner-sub">收藏 RailKit 入口網即可一次存取自由座管理、編組 QR Code 與調車EP盤等所有工具。</span>
         </div>
       </div>
       <div class="portal-banner-actions">
@@ -837,143 +1446,180 @@
       </div>
     </div>
 
-    <div class="tabs">
-      <button class="tab-button active" onclick="openTab(event, 'settings-tab')">⚙️ 設定</button>
-      <button class="tab-button" onclick="openTab(event, 'charts-tab')">📋 座位表</button>
+    <!-- Tabs -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-button active" data-tab="settings-tab" onclick="openTab(event, 'settings-tab')">⚙️ 設定</button>
+      <button type="button" class="tab-button" data-tab="charts-tab" onclick="openTab(event, 'charts-tab')">📋 座位表</button>
     </div>
 
-    <div id="settings-tab" class="tab-content active">
-      <div class="quick-import-area">
-        <div style="margin-bottom: 15px;">
-          <input type="text" id="train-filter-input" inputmode="numeric" placeholder="輸入數字篩選車次"
-            oninput="filterTrainButtons(this.value)"
-            style="width: 100%; padding: 12px 16px; font-size: var(--font-size-base); border: 2px solid var(--jr-border); border-radius: 8px; transition: border-color 0.3s ease;">
+    <!-- ==================== TAB: 設定 ==================== -->
+    <section id="settings-tab" class="tab-content active">
+      <div class="card">
+        <div class="card-title"><span>🚄 快速導入</span></div>
+
+        <div class="search-wrap">
+          <input type="text" id="train-filter-input" class="search-input" inputmode="numeric" placeholder="輸入數字篩選車次" oninput="onTrainFilterInput(this.value)" />
+          <button type="button" id="train-filter-clear" class="search-clear-btn" aria-label="清除篩選" onclick="clearTrainFilter()">✕</button>
         </div>
-        <div style="margin-bottom: 8px; font-weight: 700; color: var(--jr-blue); font-size: var(--font-size-base);">
-          直達車（9車）</div>
-        <div class="quick-import-buttons" style="margin-bottom: 20px;">
-          <button onclick="importQuickData('110次')">110次</button>
-          <button onclick="importQuickData('132次')">132次</button>
-          <button onclick="importQuickData('136次')">136次</button>
-          <button onclick="importQuickData('154次')">154次</button>
-          <button onclick="importQuickData('194次')">194次</button>
-          <button onclick="importQuickData('111次')">111次</button>
-          <button onclick="importQuickData('131次')">131次</button>
-          <button onclick="importQuickData('137次')">137次</button>
-          <button onclick="importQuickData('143次')">143次</button>
-          <button onclick="importQuickData('191次')">191次</button>
-          <button onclick="importQuickData('193次')">193次</button>
+
+        <div class="train-group-label" data-train-group-label="direct">直達車（9車）</div>
+        <div class="quick-import-buttons" data-train-group="direct">
+          <button type="button" onclick="importQuickData('110次')">110次</button>
+          <button type="button" onclick="importQuickData('132次')">132次</button>
+          <button type="button" onclick="importQuickData('136次')">136次</button>
+          <button type="button" onclick="importQuickData('154次')">154次</button>
+          <button type="button" onclick="importQuickData('194次')">194次</button>
+          <button type="button" onclick="importQuickData('111次')">111次</button>
+          <button type="button" onclick="importQuickData('131次')">131次</button>
+          <button type="button" onclick="importQuickData('137次')">137次</button>
+          <button type="button" onclick="importQuickData('143次')">143次</button>
+          <button type="button" onclick="importQuickData('191次')">191次</button>
+          <button type="button" onclick="importQuickData('193次')">193次</button>
         </div>
-        <div style="margin-bottom: 8px; font-weight: 700; color: var(--jr-blue); font-size: var(--font-size-base);">
-          非直達車（9-11車）</div>
-        <div class="quick-import-buttons">
-          <button onclick="importQuickData('108次')">108次</button>
-          <button onclick="importQuickData('116次')">116次</button>
-          <button onclick="importQuickData('120次')">120次</button>
-          <button onclick="importQuickData('144次')">144次</button>
-          <button onclick="importQuickData('146次')">146次</button>
-          <button onclick="importQuickData('172次')">172次</button>
-          <button onclick="importQuickData('180次')">180次</button>
-          <button onclick="importQuickData('196次')">196次</button>
-          <button onclick="importQuickData('117次')">117次</button>
-          <button onclick="importQuickData('121次')">121次</button>
-          <button onclick="importQuickData('125次')">125次</button>
-          <button onclick="importQuickData('133次')">133次</button>
-          <button onclick="importQuickData('139次')">139次</button>
-          <button onclick="importQuickData('145次')">145次</button>
-          <button onclick="importQuickData('179次')">179次</button>
+
+        <div class="train-group-label" data-train-group-label="nondirect">非直達車（9-11車）</div>
+        <div class="quick-import-buttons" data-train-group="nondirect">
+          <button type="button" onclick="importQuickData('108次')">108次</button>
+          <button type="button" onclick="importQuickData('116次')">116次</button>
+          <button type="button" onclick="importQuickData('120次')">120次</button>
+          <button type="button" onclick="importQuickData('144次')">144次</button>
+          <button type="button" onclick="importQuickData('146次')">146次</button>
+          <button type="button" onclick="importQuickData('172次')">172次</button>
+          <button type="button" onclick="importQuickData('180次')">180次</button>
+          <button type="button" onclick="importQuickData('196次')">196次</button>
+          <button type="button" onclick="importQuickData('117次')">117次</button>
+          <button type="button" onclick="importQuickData('121次')">121次</button>
+          <button type="button" onclick="importQuickData('125次')">125次</button>
+          <button type="button" onclick="importQuickData('133次')">133次</button>
+          <button type="button" onclick="importQuickData('139次')">139次</button>
+          <button type="button" onclick="importQuickData('145次')">145次</button>
+          <button type="button" onclick="importQuickData('179次')">179次</button>
         </div>
       </div>
 
-      <h2 class="section-title">車廂設定</h2>
-      <div class="input-group">
-        <label for="num-cars">車廂數量：</label>
-        <input type="number" id="num-cars" value="1" min="1">
-      </div>
-      <div class="input-group">
-        <label for="start-car">起始車廂：</label>
-        <input type="number" id="start-car" value="9" min="1">
-      </div>
+      <div class="card">
+        <div class="card-title"><span>🚃 車廂設定</span></div>
+        <input type="hidden" id="num-cars" value="1" />
+        <input type="hidden" id="start-car" value="9" />
+        <div class="stepper-grid">
+          <div class="stepper-box">
+            <span class="stepper-label">車廂數量</span>
+            <div class="stepper-controls">
+              <button type="button" class="step-btn" onclick="stepNumber('num-cars', -1)" aria-label="減少車廂數量">−</button>
+              <span class="step-val" id="num-cars-val">1</span>
+              <button type="button" class="step-btn" onclick="stepNumber('num-cars', 1)" aria-label="增加車廂數量">+</button>
+            </div>
+          </div>
 
-      <h2 class="section-title">停靠站設定</h2>
-      <div id="stations-container"></div>
-
-      <div class="button-group">
-        <button onclick="addStationField()">➕ 新增停靠站</button>
-        <button onclick="confirmSettings()">✅ 確定</button>
-        <button onclick="resetSettingsToDefault()" style="background: #f44336;">🗑️ 清空</button>
-      </div>
-    </div>
-
-    <div id="charts-tab" class="tab-content">
-      <div class="desktop-actions" style="margin-bottom: 20px; text-align: center;">
-        <button class="undo-button" onclick="undoLastAction()" title="上一步">↩️</button>
-        <button onclick="exportSeatingCharts()">💾 存檔</button>
-        <button onclick="showHandoverQRCode()">📱 QR</button>
+          <div class="stepper-box">
+            <span class="stepper-label">起始車廂</span>
+            <div class="stepper-controls">
+              <button type="button" class="step-btn" onclick="stepNumber('start-car', -1)" aria-label="減少起始車廂">−</button>
+              <span class="step-val" id="start-car-val">9</span>
+              <button type="button" class="step-btn" onclick="stepNumber('start-car', 1)" aria-label="增加起始車廂">+</button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="quick-import-area station-filter-area">
-        <div class="quick-import-buttons" id="global-station-buttons"></div>
+      <div class="card">
+        <div class="card-title"><span>📍 停靠站設定</span></div>
+        <div id="stations-container" class="stops-list"></div>
+
+        <div class="settings-actions">
+          <button type="button" class="btn" onclick="addStationField(true)">➕ 新增停靠站</button>
+          <button type="button" class="btn btn-primary" onclick="confirmSettings()">✅ 確定</button>
+          <button type="button" class="btn btn-danger" onclick="resetSettingsToDefault()">🗑️ 清空</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: 座位表 ==================== -->
+    <section id="charts-tab" class="tab-content">
+      <div class="desktop-actions">
+        <button type="button" class="btn btn-warn" onclick="undoLastAction()" title="上一步">↩️ 上一步</button>
+        <button type="button" class="btn btn-primary" onclick="exportSeatingCharts()">💾 存檔</button>
+        <button type="button" class="btn" onclick="showHandoverQRCode()">📱 QR</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🚉 點擊停靠站篩選</span></div>
+        <div id="global-station-buttons" class="station-filter-buttons"></div>
       </div>
 
       <div id="seating-charts"></div>
-    </div>
+    </section>
   </div>
 
-  <div id="message-box" class="message-box"></div>
+  <!-- Mobile Bottom Action Bar -->
+  <div class="mobile-action-bar">
+    <button type="button" onclick="undoLastAction()" title="上一步">↩️</button>
+    <button type="button" class="mob-primary" onclick="exportSeatingCharts()">💾 存檔</button>
+    <button type="button" onclick="showHandoverQRCode()">📱 QR</button>
+    <button type="button" onclick="scrollToTop()" title="回頂端">⏫</button>
+    <button type="button" onclick="scrollToBottom()" title="到底部">⏬</button>
+  </div>
 
-  <div id="startup-modal" class="modal">
-    <div class="modal-content">
-      <span class="close-button" onclick="closeStartupModal()">&times;</span>
-      <h2>⚠️ 使用注意事項</h2>
-      <div style="text-align: left; line-height: 1.8; font-size: var(--font-size-base);">
-        <p style="color: #f44336; font-weight: 700; margin: 15px 0;">1. 勿在 LINE 直接點擊網址使用本網頁！</p>
-        <p style="margin: 15px 0;">2. 本網頁是以網址紀錄當下表格狀態，驗票後或接班時記得先點擊「存檔」按鈕，並請不要關閉網頁以防資料遺失。</p>
-        <p style="margin: 15px 0;">3. ⭐ 建議直接將 <a href="./"
-            style="color: var(--jr-blue); text-decoration: underline; font-weight: 700;">RailKit</a> 加入書籤或主畫面，即可快速切換本頁與 <a href="./newcarriageqr.html" target="_blank"
-            style="color: var(--jr-blue); text-decoration: underline;">列車編組 QR Code</a>。</p>
-        <p style="margin: 15px 0;">4.祝各位師傅跑車平安順風。</p>
+  <!-- Modal: 使用注意事項 -->
+  <div id="startup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="startupModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="startupModalTitle">⚠️ 使用注意事項</h2>
+        <button type="button" class="modal-close" onclick="closeStartupModal()" aria-label="關閉">&times;</button>
       </div>
-      <div style="text-align: center; margin-top: 25px;">
-        <button onclick="closeStartupModal()">✅ 收到</button>
+      <div class="notice-body">
+        <p class="notice-warn">1. 勿在 LINE 直接點擊網址使用本網頁！</p>
+        <p>2. 本網頁是以網址紀錄當下表格狀態，驗票後或接班時記得先點擊「存檔」按鈕，並請不要關閉網頁以防資料遺失。</p>
+        <p>3. ⭐ 建議直接將 <a href="./">RailKit</a> 加入書籤或主畫面，即可快速切換本頁與 <a href="./newcarriageqr.html" target="_blank" rel="noopener noreferrer">列車編組 QR Code</a>。</p>
+        <p>4. 祝各位師傅跑車平安順風。</p>
+      </div>
+      <div class="notice-footer">
+        <label class="notice-checkbox">
+          <input type="checkbox" id="startup-dont-show" />
+          <span>不再顯示此注意事項</span>
+        </label>
+        <button type="button" class="btn btn-primary" onclick="closeStartupModal()">✅ 收到</button>
       </div>
     </div>
   </div>
 
-  <div id="station-modal" class="modal">
-    <div class="modal-content">
-      <span class="close-button" onclick="closeStationModal()">&times;</span>
-      <h2>選擇下車站</h2>
-      <div id="modal-station-buttons"></div>
+  <!-- Modal: 選擇下車站 -->
+  <div id="station-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stationModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="stationModalTitle">選擇下車站</h2>
+          <div class="modal-sub" id="stationModalSub"></div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeStationModal()" aria-label="關閉">&times;</button>
+      </div>
+      <div id="modal-station-buttons" class="modal-station-grid"></div>
     </div>
   </div>
 
-  <div id="qrcode-modal" class="modal">
-    <div class="modal-content">
-      <span class="close-button" onclick="closeQRCodeModal()">&times;</span>
-      <h2>交班 QR Code</h2>
-      <div id="qrcode-display" style="display: flex; justify-content: center; padding: 20px;"></div>
-      <p style="text-align: center; margin-top: 15px; font-size: var(--font-size-base);">
+  <!-- Modal: 交班 QR Code（離線 SVG + ECC L，保留舊版文字） -->
+  <div id="qrcode-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="qrModalTitle">交班 QR Code</h2>
+        <button type="button" class="modal-close" onclick="closeQRCodeModal()" aria-label="關閉">&times;</button>
+      </div>
+      <div id="qrcode-display" class="qr-display-box"></div>
+      <p class="qr-desc">
         請用手勢將圖片放大方便對方掃描。如 QR code 錯誤，請點擊「存檔」按鈕後到
-        <a href="https://qrcode-generator.tw/" target="_blank" style="color: var(--jr-blue);">其他網站</a> 生成。
+        <a href="https://qrcode-generator.tw/" target="_blank" rel="noopener noreferrer">其他網站</a> 生成。
       </p>
     </div>
   </div>
 
-  <div class="mobile-action-bar">
-    <button onclick="undoLastAction()" title="上一步">↩️</button>
-    <button onclick="exportSeatingCharts()">💾 存檔</button>
-    <button onclick="showHandoverQRCode()">📱 QR</button>
-    <button onclick="scrollToTop()" title="回頂端">⏫</button>
-    <button onclick="scrollToBottom()" title="到底部">⏬</button>
-  </div>
+  <!-- Toast Message -->
+  <div id="message-box" class="message-box" role="status" aria-live="polite"></div>
 
   <script>
-    // TDX API 憑證 (請填寫您的 TDX App ID 和 Key)
-    const APP_ID = ' '; // 填入您的 TDX App ID
-    const APP_KEY = ' '; // 填入您的 TDX App Key
+    // TDX API 憑證（保留訪客查詢模式：未填入金鑰時使用預設空白進行訪客查詢）
+    const APP_ID = ' ';
+    const APP_KEY = ' ';
 
-    // TDX API 授權頭函數
     function getAuthorizationHeader() {
       const gmtString = new Date().toUTCString();
       const hmac = CryptoJS.HmacSHA1(`x-date: ${gmtString}`, APP_KEY);
@@ -984,13 +1630,11 @@
       };
     }
 
-    // 取得今日日期
     function getTodayDate() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    // 從 TDX API 抓取停靠站
     async function fetchStationsFromTDX(trainNo, callback) {
       if (!trainNo || APP_ID === '' || APP_KEY === '') {
         showMessage('⚠️ 請設定 TDX 金鑰，改為手動輸入停靠站');
@@ -998,7 +1642,6 @@
       }
       showMessage('查詢中...');
 
-      const trainDate = getTodayDate();
       const apiUrl = `https://tdx.transportdata.tw/api/basic/v2/Rail/TRA/DailyTimetable/Today/TrainNo/${trainNo}?%24format=JSON`;
 
       try {
@@ -1017,10 +1660,7 @@
             dayOffset++;
           }
           lastDepartureTime = stop.DepartureTime;
-          return {
-            ...stop,
-            dayOffset: dayOffset
-          };
+          return { ...stop, dayOffset };
         });
 
         const stations = stationData.map(stop => stop.StationName.Zh_tw);
@@ -1031,7 +1671,7 @@
       }
     }
 
-    // 座位配置 (2+2 排列)
+    // 座位配置 (2+2 排列，共 52 席)
     const seatLayout = [
       [1, 3, 4, 2], [5, 7, 8, 6], [9, 11, 12, 10], [13, 15, 16, 14],
       [17, 19, 20, 18], [21, 23, 24, 22], [25, 27, 28, 26], [29, 31, 32, 30],
@@ -1039,17 +1679,6 @@
       [49, 51, 52, 50]
     ];
 
-    // 全域變數
-    const carPerspectiveState = {};
-    let currentStations = [];
-    let lastActiveStationFilter = null;
-    const defaultNumCars = 1;
-    const defaultStartCar = 9;
-    const defaultStationFields = 5;
-    let history = [];
-    let historyPointer = -1;
-
-    // 列車預設資料
     const trainDataPresets = {
       '110次': { numCars: 1, startCar: 9 },
       '132次': { numCars: 1, startCar: 9 },
@@ -1079,25 +1708,179 @@
       '179次': { numCars: 3, startCar: 9 }
     };
 
-    // 狀態管理
-    function saveState() {
+    const PORTAL_URL = 'https://jhc63.github.io/tra/';
+    const PORTAL_TIP_KEY = 'tra_portal_tip_dismissed_nrseat';
+    const STARTUP_MODAL_DISMISSED_KEY = 'tra_nrseat_startup_dismissed';
+    const THEME_STORAGE_KEY = 'tra_nrseat_theme';
+
+    const carPerspectiveState = {};
+    let currentTrainName = '';
+    let currentStations = [];
+    let lastActiveStationFilter = null;
+    const defaultNumCars = 1;
+    const defaultStartCar = 9;
+    const defaultStationFields = 5;
+    let history = [];
+    let historyPointer = -1;
+    let currentSeatIdBase = '';
+    let messageTimer = null;
+
+    /* =========================================================
+       日／夜間主題切換（自動記憶）
+       ========================================================= */
+    function applyTheme(theme) {
+      const normalized = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = normalized;
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        btn.textContent = normalized === 'dark' ? '☀️ 日間模式' : '🌙 夜間模式';
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', normalized === 'dark' ? '#0f1724' : '#0052a3');
+      }
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+      } catch (_) {}
+      applyTheme(saved);
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', function () {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch (_) {}
+    });
+
+    /* =========================================================
+       設定控制（車廂步進器、停靠站列、車次篩選）
+       ========================================================= */
+    function setStepperValue(inputId, value) {
+      const clamped = Math.max(1, Math.min(20, parseInt(value, 10) || 1));
+      const input = document.getElementById(inputId);
+      const valEl = document.getElementById(`${inputId}-val`);
+      if (input) input.value = clamped;
+      if (valEl) valEl.textContent = clamped;
+    }
+
+    function stepNumber(inputId, delta) {
+      const current = parseInt(document.getElementById(inputId).value, 10) || 1;
+      setStepperValue(inputId, current + delta);
+    }
+
+    function refreshStationIndices() {
+      const rows = document.querySelectorAll('#stations-container .stop-row');
+      rows.forEach((row, idx) => {
+        const idxBadge = row.querySelector('.stop-idx');
+        if (idxBadge) idxBadge.textContent = idx + 1;
+      });
+    }
+
+    function addStationField(focusNew = false, initialValue = '') {
+      const container = document.getElementById('stations-container');
+      const index = container.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'stop-row';
+      row.innerHTML = `
+        <span class="stop-idx">${index}</span>
+        <input type="text" class="station-input" placeholder="請輸入站名" />
+        <button type="button" class="stop-del-btn" aria-label="刪除此停靠站" title="刪除此站">✕</button>
+      `;
+      const input = row.querySelector('.station-input');
+      input.value = initialValue;
+      row.querySelector('.stop-del-btn').onclick = () => {
+        if (container.children.length <= 1) {
+          input.value = '';
+          input.focus();
+          return;
+        }
+        row.remove();
+        refreshStationIndices();
+      };
+      container.appendChild(row);
+      if (focusNew) input.focus();
+    }
+
+    function onTrainFilterInput(query) {
+      const clearBtn = document.getElementById('train-filter-clear');
+      if (clearBtn) clearBtn.classList.toggle('show', query.length > 0);
+      filterTrainButtons(query);
+    }
+
+    function clearTrainFilter() {
+      const input = document.getElementById('train-filter-input');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      onTrainFilterInput('');
+    }
+
+    function filterTrainButtons(query) {
+      const q = (query || '').trim();
+      const buttonGroups = document.querySelectorAll('#settings-tab .quick-import-buttons');
+      buttonGroups.forEach(group => {
+        const label = group.previousElementSibling;
+        let anyVisible = false;
+        group.querySelectorAll('button').forEach(button => {
+          const trainNumber = button.textContent.replace('次', '');
+          const show = !q || trainNumber.includes(q) || button.textContent.includes(q);
+          button.style.display = show ? '' : 'none';
+          if (show) anyVisible = true;
+        });
+        if (label) label.style.display = anyVisible ? '' : 'none';
+      });
+    }
+
+    /* =========================================================
+       狀態管理
+       ========================================================= */
+    function updateHeroTrainBadge() {
+      const badge = document.getElementById('hero-train-badge');
+      if (!badge) return;
+      if (!currentTrainName) {
+        badge.textContent = '';
+        badge.hidden = true;
+        return;
+      }
+      const numCars = parseInt(document.getElementById('num-cars').value, 10) || defaultNumCars;
+      const startCar = parseInt(document.getElementById('start-car').value, 10) || defaultStartCar;
+      const endCar = startCar + numCars - 1;
+      const carText = numCars === 1 ? `${startCar}車` : `${startCar}-${endCar}車`;
+      badge.textContent = `${currentTrainName} ${carText}`;
+      badge.hidden = false;
+    }
+
+    function captureCurrentState() {
       const numCars = document.getElementById('num-cars').value;
       const startCar = document.getElementById('start-car').value;
       const stations = Array.from(document.querySelectorAll('.station-input')).map(input => input.value.trim());
       const seatSelections = {};
 
-      document.querySelectorAll('.station-label').forEach(label => {
+      document.querySelectorAll('.seat-station').forEach(label => {
         if (label.textContent) {
           seatSelections[label.id.substring(6)] = label.textContent;
         }
       });
 
-      const state = {
-        numCars, stations, startCar, seatSelections,
+      return {
+        trainName: currentTrainName,
+        numCars,
+        stations,
+        startCar,
+        seatSelections,
         carPerspectives: { ...carPerspectiveState },
         lastFilter: lastActiveStationFilter
       };
+    }
 
+    function saveState() {
+      const state = captureCurrentState();
       if (historyPointer < history.length - 1) {
         history = history.slice(0, historyPointer + 1);
       }
@@ -1108,18 +1891,19 @@
     function loadState(state) {
       if (!state) return;
 
-      document.getElementById('num-cars').value = state.numCars || defaultNumCars;
-      document.getElementById('start-car').value = state.startCar || defaultStartCar;
+      currentTrainName = state.trainName || '';
+      setStepperValue('num-cars', state.numCars || defaultNumCars);
+      setStepperValue('start-car', state.startCar || defaultStartCar);
+      updateHeroTrainBadge();
 
       const stationsContainer = document.getElementById('stations-container');
       stationsContainer.innerHTML = '';
       (state.stations || []).forEach(station => {
-        addStationField();
-        stationsContainer.lastElementChild.querySelector('input').value = station;
+        addStationField(false, station);
       });
 
       while (stationsContainer.children.length < defaultStationFields) {
-        addStationField();
+        addStationField(false, '');
       }
 
       Object.keys(carPerspectiveState).forEach(key => delete carPerspectiveState[key]);
@@ -1130,13 +1914,14 @@
       confirmSettings(false);
 
       if (state.seatSelections) {
-        document.querySelectorAll('.station-label').forEach(label => {
+        document.querySelectorAll('.seat-station').forEach(label => {
           const seatIdBase = label.id.substring(6);
           const stationName = state.seatSelections[seatIdBase] || '';
           label.textContent = stationName;
           toggleSeatColor(seatIdBase, stationName);
         });
       }
+
       if (state.lastFilter && currentStations.includes(state.lastFilter)) {
         applyFilterVisual(state.lastFilter, currentStations);
       }
@@ -1152,49 +1937,65 @@
     }
 
     function openTab(evt, tabId) {
-      document.querySelectorAll(".tab-content").forEach(tc => tc.classList.remove("active"));
-      document.querySelectorAll(".tab-button").forEach(tb => tb.classList.remove("active"));
-      document.getElementById(tabId).classList.add("active");
-      const button = evt ? evt.currentTarget : document.querySelector(`.tab-button[onclick*="'${tabId}'"]`);
-      if (button) button.classList.add("active");
-    }
-
-    function addStationField() {
-      const container = document.getElementById('stations-container');
-      const index = container.children.length + 1;
-      const newField = document.createElement('div');
-      newField.className = 'input-group';
-      newField.innerHTML = `
-        <label>停靠站 ${index}：</label>
-        <input type="text" class="station-input" placeholder="請輸入站名">
-      `;
-      container.appendChild(newField);
+      document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+      document.querySelectorAll('.tab-button').forEach(tb => tb.classList.remove('active'));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+      const button = evt ? evt.currentTarget : document.querySelector(`.tab-button[data-tab="${tabId}"]`);
+      if (button) button.classList.add('active');
     }
 
     function resetSettingsToDefault(skipConfirm = false, showMsg = true) {
       if (!skipConfirm && !confirm('確定要清空所有設定嗎？')) return;
 
-      document.getElementById('num-cars').value = defaultNumCars;
-      document.getElementById('start-car').value = defaultStartCar;
+      setStepperValue('num-cars', defaultNumCars);
+      setStepperValue('start-car', defaultStartCar);
+
       const container = document.getElementById('stations-container');
       container.innerHTML = '';
       for (let i = 0; i < defaultStationFields; i++) {
-        addStationField();
+        addStationField(false, '');
       }
+
+      const filterInput = document.getElementById('train-filter-input');
+      if (filterInput) filterInput.value = '';
+      onTrainFilterInput('');
+
       document.getElementById('seating-charts').innerHTML = '';
       document.getElementById('global-station-buttons').innerHTML = '';
+      currentTrainName = '';
       lastActiveStationFilter = null;
+      currentStations = [];
       Object.keys(carPerspectiveState).forEach(key => delete carPerspectiveState[key]);
       history = [];
       historyPointer = -1;
+      updateHeroTrainBadge();
+
+      if (window.location.hash) {
+        try {
+          window.history.replaceState(null, '', window.location.href.split('#')[0]);
+        } catch (_) {}
+      }
+
       if (showMsg) showMessage('已清空所有設定');
     }
 
+    /* =========================================================
+       座位表渲染（圓角卡片＋頭枕色條＋車廂防呆跳色＋吸頂視角鈕）
+       ========================================================= */
+    function getCarAccentKey(carNumber) {
+      if (carNumber === 9) return '9';
+      if (carNumber === 10) return '10';
+      if (carNumber === 11) return '11';
+      return 'default';
+    }
+
     function confirmSettings(saveToHistory = true) {
-      const numCars = parseInt(document.getElementById('num-cars').value) || defaultNumCars;
-      const startCar = parseInt(document.getElementById('start-car').value) || defaultStartCar;
+      const numCars = parseInt(document.getElementById('num-cars').value, 10) || defaultNumCars;
+      const startCar = parseInt(document.getElementById('start-car').value, 10) || defaultStartCar;
       currentStations = Array.from(document.querySelectorAll('.station-input'))
-        .map(input => input.value.trim()).filter(val => val !== '');
+        .map(input => input.value.trim())
+        .filter(val => val !== '');
 
       if (currentStations.length === 0) {
         alert('請至少輸入一個停靠站！');
@@ -1209,6 +2010,8 @@
 
       currentStations.forEach(station => {
         const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'station-filter-btn';
         button.textContent = station;
         button.onclick = () => {
           updateStations(station, currentStations);
@@ -1224,116 +2027,110 @@
         output.appendChild(generateSeatingChart(car, currentStations, carPerspectiveState[car]));
       }
 
+      updateHeroTrainBadge();
       if (saveToHistory) saveState();
       openTab(null, 'charts-tab');
     }
 
     function generateSeatingChart(carNumber, stations, isFlipped) {
-      const carContainer = document.createElement('div');
+      const carContainer = document.createElement('section');
       carContainer.className = 'car-chart-container';
-
-      // --- 新增：跳色配置 ---
-      let themeClass = 'theme-car-default';
-      let borderClass = 'border-car-default';
-      if (carNumber === 9) { themeClass = 'theme-car-9'; borderClass = 'border-car-9'; }
-      else if (carNumber === 10) { themeClass = 'theme-car-10'; borderClass = 'border-car-10'; }
-      else if (carNumber === 11) { themeClass = 'theme-car-11'; borderClass = 'border-car-11'; }
-
-      carContainer.classList.add(borderClass);
-      // --------------------
-
       carContainer.id = `car-chart-${carNumber}`;
+      carContainer.dataset.carAccent = getCarAccentKey(carNumber);
 
-      const tableWrapper = document.createElement('div');
-      tableWrapper.className = 'table-wrapper';
-      // --- 新增：浮水印資料屬性 ---
-      tableWrapper.setAttribute('data-car-num', carNumber);
-      // ----------------------------
+      // 吸頂標題列：第 X 車 ＋ 🔄 視角
+      const titleBar = document.createElement('div');
+      titleBar.className = 'car-title-bar';
 
-      const table = document.createElement('table');
-      let displaySeatLayout = JSON.parse(JSON.stringify(seatLayout));
+      const titleText = document.createElement('span');
+      titleText.className = 'car-title-text';
+      titleText.textContent = `第 ${carNumber} 車`;
 
+      const flipBtn = document.createElement('button');
+      flipBtn.type = 'button';
+      flipBtn.className = 'car-flip-btn';
+      flipBtn.textContent = '🔄 視角';
+      flipBtn.onclick = () => {
+        toggleIndividualPerspective(carNumber, stations);
+        saveState();
+      };
+
+      titleBar.appendChild(titleText);
+      titleBar.appendChild(flipBtn);
+      carContainer.appendChild(titleBar);
+
+      const mapWrapper = document.createElement('div');
+      mapWrapper.className = 'seat-map-wrapper';
+      mapWrapper.setAttribute('data-car-num', carNumber);
+
+      const headerHtml = `
+        <div class="col-hdr">窗戶</div>
+        <div class="col-hdr">走道</div>
+        <div class="col-hdr aisle-hdr"></div>
+        <div class="col-hdr">走道</div>
+        <div class="col-hdr">窗戶</div>
+      `;
+
+      const topHeaders = document.createElement('div');
+      topHeaders.className = 'seat-col-headers';
+      topHeaders.innerHTML = headerHtml;
+      mapWrapper.appendChild(topHeaders);
+
+      const rowsWrap = document.createElement('div');
+      rowsWrap.className = 'seat-rows';
+
+      const displaySeatLayout = seatLayout.map(row => [...row]);
       if (isFlipped) {
         displaySeatLayout.forEach(row => row.reverse());
         displaySeatLayout.reverse();
       }
 
-      let html = `
-        <colgroup>
-          <col style="width: 24%;">
-          <col style="width: 24%;">
-          <col style="width: 4%;">
-          <col style="width: 24%;">
-          <col style="width: 24%;">
-        </colgroup>
-        <tr>
-          <!-- 修改：加入吸頂與跳色 class -->
-          <th colspan="5" class="car-title-header ${themeClass}">第 ${carNumber} 車</th>
-        </tr>
-        <tr>
-          <th class="label">窗戶</th>
-          <th class="label">走道</th>
-          <th class="empty"></th>
-          <th class="label">走道</th>
-          <th class="label">窗戶</th>
-        </tr>
-      `;
-
       displaySeatLayout.forEach(row => {
-        html += '<tr>';
+        const rowEl = document.createElement('div');
+        rowEl.className = 'seat-row';
+
         row.forEach((seatNum, index) => {
-          const seatIdBase = `${carNumber}-${seatNum}`;
-
-          html += `<td class="combined-seat-cell" onclick="openStationModal('${seatIdBase}')" id="cell-${seatIdBase}">
-            <span class="seat-display seat-number" id="seat-num-${seatIdBase}">${seatNum}</span>
-            <span class="seat-display station-label" id="label-${seatIdBase}"></span>
-          </td>`;
-
-          if (index === 1) {
-            html += '<td class="aisle"></td>';
+          if (index === 2) {
+            const aisle = document.createElement('div');
+            aisle.className = 'aisle-cell';
+            rowEl.appendChild(aisle);
           }
+
+          const seatIdBase = `${carNumber}-${seatNum}`;
+          const seatBtn = document.createElement('button');
+          seatBtn.type = 'button';
+          seatBtn.className = 'seat-card';
+          seatBtn.id = `cell-${seatIdBase}`;
+          seatBtn.onclick = () => openStationModal(seatIdBase);
+          seatBtn.innerHTML = `
+            <span class="seat-num" id="seat-num-${seatIdBase}">${seatNum}</span>
+            <span class="seat-station" id="label-${seatIdBase}"></span>
+          `;
+          rowEl.appendChild(seatBtn);
         });
-        html += '</tr>';
+
+        rowsWrap.appendChild(rowEl);
       });
 
-      html += `
-        <tr>
-          <th class="label">窗戶</th>
-          <th class="label">走道</th>
-          <th class="empty"></th>
-          <th class="label">走道</th>
-          <th class="label">窗戶</th>
-        </tr>
-      `;
+      mapWrapper.appendChild(rowsWrap);
 
-      table.innerHTML = html;
-      tableWrapper.appendChild(table);
-      carContainer.appendChild(tableWrapper);
+      const bottomHeaders = document.createElement('div');
+      bottomHeaders.className = 'seat-col-headers bottom-headers';
+      bottomHeaders.innerHTML = headerHtml;
+      mapWrapper.appendChild(bottomHeaders);
 
-      const toggleButton = document.createElement('button');
-      toggleButton.textContent = '🔄 視角切換';
-      toggleButton.style.cssText = 'display: block; margin: 15px auto 0;';
-      toggleButton.onclick = () => {
-        toggleIndividualPerspective(carNumber, stations);
-        saveState();
-      };
-      carContainer.appendChild(toggleButton);
-
+      carContainer.appendChild(mapWrapper);
       return carContainer;
     }
 
     function toggleSeatColor(seatIdBase, stationName) {
       const cellElement = document.getElementById(`cell-${seatIdBase}`);
-      const labelElement = document.getElementById(`label-${seatIdBase}`);
-
-      if (cellElement && labelElement) {
-        if (stationName) {
-          cellElement.classList.add('selected');
-          labelElement.style.backgroundColor = '#4caf50';
-        } else {
-          cellElement.classList.remove('selected');
-          labelElement.style.backgroundColor = 'transparent';
-        }
+      if (!cellElement) return;
+      if (stationName) {
+        cellElement.classList.add('selected');
+        cellElement.classList.toggle('staff-seat', stationName === '員工');
+      } else {
+        cellElement.classList.remove('selected', 'staff-seat');
       }
     }
 
@@ -1343,15 +2140,11 @@
 
       document.querySelectorAll('#global-station-buttons button').forEach(button => {
         const buttonIndex = stations.indexOf(button.textContent);
-        if (button.textContent === selectedStation) {
-          button.classList.add('active-filter');
-        } else {
-          button.classList.remove('active-filter');
-        }
-        button.style.display = buttonIndex < selectedIndex ? 'none' : 'inline-block';
+        button.classList.toggle('active-filter', button.textContent === selectedStation);
+        button.style.display = buttonIndex < selectedIndex ? 'none' : 'inline-flex';
       });
 
-      document.querySelectorAll('.station-label').forEach(label => {
+      document.querySelectorAll('.seat-station').forEach(label => {
         const stationName = label.textContent;
         if (stationName && stationName !== '員工' && stations.indexOf(stationName) <= selectedIndex) {
           const seatIdBase = label.id.substring(6);
@@ -1367,43 +2160,41 @@
 
       document.querySelectorAll('#global-station-buttons button').forEach(button => {
         const buttonIndex = stations.indexOf(button.textContent);
-        if (button.textContent === selectedStation) {
-          button.classList.add('active-filter');
-        } else {
-          button.classList.remove('active-filter');
-        }
-        button.style.display = buttonIndex < selectedIndex ? 'none' : 'inline-block';
+        button.classList.toggle('active-filter', button.textContent === selectedStation);
+        button.style.display = buttonIndex < selectedIndex ? 'none' : 'inline-flex';
       });
     }
 
     function toggleIndividualPerspective(carNumber, stations) {
       carPerspectiveState[carNumber] = !carPerspectiveState[carNumber];
       const oldCarChartContainer = document.getElementById(`car-chart-${carNumber}`);
+      if (!oldCarChartContainer) return;
 
-      if (oldCarChartContainer) {
-        const currentCarSelections = {};
-        oldCarChartContainer.querySelectorAll('.station-label').forEach(label => {
-          currentCarSelections[label.id.substring(6)] = label.textContent;
-        });
+      const currentCarSelections = {};
+      oldCarChartContainer.querySelectorAll('.seat-station').forEach(label => {
+        currentCarSelections[label.id.substring(6)] = label.textContent;
+      });
 
-        const newCarChartContainer = generateSeatingChart(carNumber, stations, carPerspectiveState[carNumber]);
-        oldCarChartContainer.parentNode.replaceChild(newCarChartContainer, oldCarChartContainer);
+      const newCarChartContainer = generateSeatingChart(carNumber, stations, carPerspectiveState[carNumber]);
+      oldCarChartContainer.parentNode.replaceChild(newCarChartContainer, oldCarChartContainer);
 
-        for (const seatIdBase in currentCarSelections) {
-          const stationName = currentCarSelections[seatIdBase];
-          const labelElement = document.getElementById(`label-${seatIdBase}`);
-          if (labelElement) {
-            labelElement.textContent = stationName;
-            toggleSeatColor(seatIdBase, stationName);
-          }
+      for (const seatIdBase in currentCarSelections) {
+        const stationName = currentCarSelections[seatIdBase];
+        const labelElement = document.getElementById(`label-${seatIdBase}`);
+        if (labelElement) {
+          labelElement.textContent = stationName;
+          toggleSeatColor(seatIdBase, stationName);
         }
       }
     }
 
+    /* =========================================================
+       網址 #hash 存檔與讀取（100% 相容舊版 { n, c, t, s, p, f } 格式）
+       ========================================================= */
     function generateExportUrl() {
       const stations = Array.from(document.querySelectorAll('.station-input')).map(input => input.value.trim());
-      const numCars = parseInt(document.getElementById('num-cars').value) || defaultNumCars;
-      const startCar = parseInt(document.getElementById('start-car').value) || defaultStartCar;
+      const numCars = parseInt(document.getElementById('num-cars').value, 10) || defaultNumCars;
+      const startCar = parseInt(document.getElementById('start-car').value, 10) || defaultStartCar;
 
       const seatStrings = [];
       for (let car = startCar; car < startCar + numCars; car++) {
@@ -1442,35 +2233,73 @@
       if (hasSeats) exportData.s = seatStrings;
       if (pStr.includes('1')) exportData.p = pStr;
       if (filterIndex > -1) exportData.f = filterIndex;
+      if (currentTrainName) exportData.r = currentTrainName;
 
       const hash = LZString.compressToEncodedURIComponent(JSON.stringify(exportData));
       return `${window.location.href.split('#')[0]}#${hash}`;
     }
 
-    function exportSeatingCharts() {
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        return document.execCommand('copy');
+      } catch (_) {
+        return false;
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      return copyTextFallback(text);
+    }
+
+    async function exportSeatingCharts() {
       const newUrl = generateExportUrl();
-      window.history.replaceState(null, '', newUrl);
-      navigator.clipboard.writeText(newUrl)
-        .then(() => showMessage('✅ 已存檔並複製網址'))
-        .catch(() => showMessage('⚠️ 複製失敗，請手動複製網址'));
+      try {
+        window.history.replaceState(null, '', newUrl);
+      } catch (_) {}
+      const copied = await copyToClipboard(newUrl);
+      if (copied) {
+        showMessage('✅ 已存檔並複製網址');
+      } else {
+        showMessage('⚠️ 複製失敗，請手動複製網址');
+      }
     }
 
     function loadSettingsFromHash() {
       if (!location.hash || location.hash.length <= 1) {
         resetSettingsToDefault(true, false);
         openTab(null, 'settings-tab');
-        document.getElementById('startup-modal').style.display = 'block';
+        let hideStartup = false;
+        try {
+          hideStartup = localStorage.getItem(STARTUP_MODAL_DISMISSED_KEY) === '1';
+        } catch (_) {}
+        if (!hideStartup) {
+          document.getElementById('startup-modal').classList.add('open');
+        }
         return;
       }
 
       try {
         const decompressedString = LZString.decompressFromEncodedURIComponent(location.hash.substring(1));
-        if (!decompressedString) throw new Error("Decompression failed");
+        if (!decompressedString) throw new Error('Decompression failed');
 
         const hashData = JSON.parse(decompressedString);
         const stations = hashData.t || [];
-        const numCars = parseInt(hashData.n) || defaultNumCars;
-        const startCar = parseInt(hashData.c) || defaultStartCar;
+        const numCars = parseInt(hashData.n, 10) || defaultNumCars;
+        const startCar = parseInt(hashData.c, 10) || defaultStartCar;
         const seatSelectionsWithNames = {};
 
         if (hashData.s) {
@@ -1518,8 +2347,9 @@
         const lastFilterName = (hashData.f != null && stations[hashData.f]) ? stations[hashData.f] : null;
 
         const fullData = {
-          numCars: hashData.n,
-          startCar: hashData.c,
+          trainName: hashData.r || '',
+          numCars: numCars.toString(),
+          startCar: startCar.toString(),
           stations: stations,
           seatSelections: seatSelectionsWithNames,
           carPerspectives: carPerspectives,
@@ -1530,9 +2360,9 @@
         openTab(null, 'charts-tab');
         saveState();
       } catch (e) {
-        console.error("Failed to parse hash:", e);
-        alert("無法解析網址中的座位表資料，請檢查連結是否正確。將恢復預設設定。");
-        resetSettingsToDefault();
+        console.error('Failed to parse hash:', e);
+        alert('無法解析網址中的座位表資料，請檢查連結是否正確。將恢復預設設定。');
+        resetSettingsToDefault(true, false);
         openTab(null, 'settings-tab');
       }
     }
@@ -1548,18 +2378,18 @@
       fetchStationsFromTDX(trainNo, (stations) => {
         if (!stations) return;
 
-        document.getElementById('num-cars').value = preset.numCars || defaultNumCars;
-        document.getElementById('start-car').value = preset.startCar || defaultStartCar;
+        currentTrainName = trainName;
+        setStepperValue('num-cars', preset.numCars || defaultNumCars);
+        setStepperValue('start-car', preset.startCar || defaultStartCar);
 
         const stationsContainer = document.getElementById('stations-container');
         stationsContainer.innerHTML = '';
         stations.forEach(station => {
-          addStationField();
-          stationsContainer.lastElementChild.querySelector('input').value = station;
+          addStationField(false, station);
         });
 
         while (stationsContainer.children.length < defaultStationFields) {
-          addStationField();
+          addStationField(false, '');
         }
 
         confirmSettings();
@@ -1567,16 +2397,25 @@
       });
     }
 
+    /* =========================================================
+       彈窗與本地離線 SVG QR Code（qrcode-generator + ECC L）
+       ========================================================= */
     const stationModal = document.getElementById('station-modal');
     const qrCodeModal = document.getElementById('qrcode-modal');
     const qrCodeDisplay = document.getElementById('qrcode-display');
     const startupModal = document.getElementById('startup-modal');
 
-    let currentSeatIdBase = '';
-
     function openStationModal(seatIdBase) {
       currentSeatIdBase = seatIdBase;
-      stationModal.dataset.seatId = seatIdBase;
+      const parts = seatIdBase.split('-');
+      const currentLabel = document.getElementById(`label-${seatIdBase}`);
+      const currentVal = currentLabel ? currentLabel.textContent : '';
+
+      const subEl = document.getElementById('stationModalSub');
+      if (subEl && parts.length === 2) {
+        subEl.textContent = `第 ${parts[0]} 車 ・ ${parts[1]} 號座${currentVal ? `（目前：${currentVal}）` : ''}`;
+      }
+
       const buttonContainer = document.getElementById('modal-station-buttons');
       buttonContainer.innerHTML = '';
 
@@ -1584,32 +2423,42 @@
       const availableStations = currentStations.filter((_, index) => index > filterIndex);
 
       const clearButton = document.createElement('button');
+      clearButton.type = 'button';
+      clearButton.className = 'modal-station-btn clear-btn';
       clearButton.textContent = '清除';
-      clearButton.style.background = '#f44336';
       clearButton.onclick = () => setStationForSeat('', currentSeatIdBase);
       buttonContainer.appendChild(clearButton);
+
       availableStations.forEach(station => {
         const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'modal-station-btn' + (currentVal === station ? ' current-choice' : '');
         button.textContent = station;
         button.onclick = () => setStationForSeat(station, currentSeatIdBase);
         buttonContainer.appendChild(button);
       });
 
-      stationModal.style.display = 'block';
+      stationModal.classList.add('open');
     }
 
     function closeStationModal() {
-      stationModal.style.display = 'none';
+      stationModal.classList.remove('open');
       currentSeatIdBase = '';
     }
 
     function closeQRCodeModal() {
-      qrCodeModal.style.display = 'none';
+      qrCodeModal.classList.remove('open');
       qrCodeDisplay.innerHTML = '';
     }
 
     function closeStartupModal() {
-      startupModal.style.display = 'none';
+      const dontShow = document.getElementById('startup-dont-show');
+      if (dontShow && dontShow.checked) {
+        try {
+          localStorage.setItem(STARTUP_MODAL_DISMISSED_KEY, '1');
+        } catch (_) {}
+      }
+      startupModal.classList.remove('open');
     }
 
     function setStationForSeat(stationName, seatIdBase) {
@@ -1620,27 +2469,41 @@
       saveState();
     }
 
+    function generateOfflineQrSvg(text) {
+      if (typeof qrcode !== 'function') {
+        throw new Error('QR 函式庫未載入');
+      }
+      if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+        qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+      }
+      const qr = qrcode(0, 'L');
+      qr.addData(text, 'Byte');
+      qr.make();
+      return qr.createSvgTag({ cellSize: 1, margin: 4, scalable: true });
+    }
+
     function showHandoverQRCode() {
       const dataToEncode = generateExportUrl();
-      const encodedData = encodeURIComponent(dataToEncode);
-      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&ecc=M&format=svg&data=${encodedData}`;
+      try {
+        window.history.replaceState(null, '', dataToEncode);
+      } catch (_) {}
 
       qrCodeDisplay.innerHTML = '';
-
-      const qrImage = document.createElement('img');
-      qrImage.src = qrApiUrl;
-      qrImage.alt = '交班 QR Code';
-      qrImage.style.cssText = 'width: 100%; max-width: 400px; height: auto;';
-
-      qrCodeDisplay.appendChild(qrImage);
-      qrCodeModal.style.display = 'block';
+      try {
+        qrCodeDisplay.innerHTML = generateOfflineQrSvg(dataToEncode);
+      } catch (err) {
+        console.error('QR generation error:', err);
+        qrCodeDisplay.innerHTML = '<div style="padding:20px;color:#dc2626;font-weight:700;">QR Code 生成失敗，請改用「存檔」複製網址</div>';
+      }
+      qrCodeModal.classList.add('open');
     }
 
     function showMessage(message) {
       const messageBox = document.getElementById('message-box');
       messageBox.textContent = message;
       messageBox.classList.add('show');
-      setTimeout(() => messageBox.classList.remove('show'), 2500);
+      clearTimeout(messageTimer);
+      messageTimer = setTimeout(() => messageBox.classList.remove('show'), 2500);
     }
 
     function scrollToTop() {
@@ -1651,34 +2514,19 @@
       window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
     }
 
-    function filterTrainButtons(query) {
-      const quickImportArea = document.querySelector('.quick-import-area:not(.station-filter-area)');
-      const buttonGroups = quickImportArea.querySelectorAll('.quick-import-buttons');
+    stationModal.addEventListener('click', (e) => {
+      if (e.target === stationModal) closeStationModal();
+    });
+    qrCodeModal.addEventListener('click', (e) => {
+      if (e.target === qrCodeModal) closeQRCodeModal();
+    });
+    startupModal.addEventListener('click', (e) => {
+      if (e.target === startupModal) closeStartupModal();
+    });
 
-      buttonGroups.forEach(group => {
-        const label = group.previousElementSibling;
-        let anyVisible = false;
-
-        group.querySelectorAll('button').forEach(button => {
-          const trainNumber = button.textContent.replace('次', '');
-          const show = !query || trainNumber.includes(query);
-          button.style.display = show ? '' : 'none';
-          if (show) anyVisible = true;
-        });
-
-        if (label) label.style.display = anyVisible ? '' : 'none';
-      });
-    }
-
-    window.onclick = function (event) {
-      if (event.target == stationModal) closeStationModal();
-      if (event.target == qrCodeModal) closeQRCodeModal();
-      if (event.target == startupModal) closeStartupModal();
-    }
-
-    const PORTAL_URL = 'https://jhc63.github.io/tra/';
-    const PORTAL_TIP_KEY = 'tra_portal_tip_dismissed_nrseat';
-
+    /* =========================================================
+       RailKit 書籤提醒橫幅
+       ========================================================= */
     function initPortalBanner() {
       const banner = document.getElementById('portal-bookmark-banner');
       if (!banner) return;
@@ -1698,23 +2546,7 @@
     }
 
     async function copyPortalUrl(btn) {
-      let ok = false;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(PORTAL_URL);
-          ok = true;
-        } catch (_) {}
-      }
-      if (!ok) {
-        const ta = document.createElement('textarea');
-        ta.value = PORTAL_URL;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { ok = document.execCommand('copy'); } catch (_) {}
-        document.body.removeChild(ta);
-      }
+      const ok = await copyToClipboard(PORTAL_URL);
       if (ok) {
         showMessage('✅ 已複製 RailKit 網址');
         if (btn) {
@@ -1731,11 +2563,17 @@
       }
     }
 
-    window.onload = function () {
+    window.addEventListener('hashchange', function () {
+      if (location.hash && location.hash.length > 1) {
+        loadSettingsFromHash();
+      }
+    });
+
+    window.addEventListener('load', function () {
+      initTheme();
       initPortalBanner();
       loadSettingsFromHash();
-    };
+    });
   </script>
 </body>
-
 </html>

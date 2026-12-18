@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>編組QR Code</title>
-    <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+    <script src="./lib/qrcode-generator.min.js"></script>
     <style>
         :root { 
             --bg-color: #f3f6f9; --surface: #ffffff; --text-primary: #1e293b; 
@@ -173,7 +173,8 @@
         .qrcode-item:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
         .text-content { font-family: 'Courier New', Courier, monospace; font-size: 18px; margin-bottom: 16px; font-weight: 800; color: var(--text-primary); letter-spacing: 1px; }
         .car-number { font-weight: 700; font-size: 14px; margin-top: 16px; color: var(--accent); background: rgba(59,130,246,0.1); padding: 6px 12px; border-radius: 12px; display: inline-block; }
-        .qr-canvas { display: flex; justify-content: center; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .qr-canvas { display: flex; justify-content: center; align-items: center; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .qr-canvas svg { width: 150px; max-width: 100%; height: auto; display: block; shape-rendering: crispEdges; }
         @keyframes popIn { to { opacity: 1; transform: scale(1); } }
 
         /* 第二組專屬樣式 */
@@ -249,7 +250,7 @@
         <div id="group2">
             <div class="controls-wrapper">
                 <div class="input-group">
-                    <input type="text" inputmode="numeric" id="inputNumber2" placeholder="請輸入第二組 500 型車號" autocomplete="off">
+                    <input type="text" inputmode="numeric" id="inputNumber2" placeholder="請輸入第二組 500 / 600 型車號" autocomplete="off">
                 </div>
                 <div class="status-panel">
                     <div id="statusMessage2" class="wait-msg">等待輸入...</div>
@@ -271,10 +272,12 @@
         const AppState = { rawString: '', isReversed: false, currentRuleKey: null };
         const AppState2 = { rawString: '', isReversed: false, currentRuleKey: null };
         
-        const REVERSIBLE_TYPES = ['500', '700', '800', '900'];
+        const REVERSIBLE_TYPES = ['500', '600', '700', '800', '900'];
+        const FOUR_CAR_TYPES = ['500', '600'];
 
         const TrainFormationStrategies = {
             '500': (n) => ({ name: '500型 (注意EMC/EM方向)', cars: [`45EMC${n}`, `45EP${n}`, `45ET${n}`, `45EM${n}`] }),
+            '600': (n) => ({ name: '600型 (注意EMC/EM方向)', cars: [`45EMC${n}`, `45EP${n}`, `45ET${n}`, `45EM${n}`] }),
             '700': (n) => ({ name: '700型', cars: [`45EMC${n}`, `45EP${n}`, `40ET${n}`, `45EM${n}`, `45EM${n+1}`, `40ET${n+1}`, `45EP${n+1}`, `45EMC${n+1}`] }),
             '800': (n) => ({ name: '800型', cars: [`45ED${n}`, `50EMA${n}`, `50EP${n}`, `50EMB${n}`, `50EMB${n+1}`, `50EP${n+1}`, `50EMA${n+1}`, `45ED${n+1}`] }),
             '900': (n) => ({ name: '900型', cars: [`50ED${n}`, `50EM${n}`, `45EP${n}`, `50EM${n+1}`, `45EM${n+2}`, `45EP${n+1}`, `50EM${n+3}`, `45EP${n+2}`, `50EM${n+4}`, `50ED${n+1}`] }),
@@ -296,15 +299,16 @@
             if (rawNum >= 1001 && rawNum <= 1948) return 'TAROKO';
             if (rawNum >= 801 && rawNum <= 898) return '800';
             if (rawNum >= 701 && rawNum <= 798) return '700';
+            if (rawNum >= 601 && rawNum <= 699) return '600';
             if (rawNum >= 501 && rawNum <= 599) return '500';
             return null; 
         }
 
         /**
          * 核心渲染邏輯抽象化 (Core Render Engine)
-         * 包含防撞檢測 (Collision Detection) 與 500型例外處理 (Routing Bypass)
+         * 包含防撞檢測 (Collision Detection) 與 500/600型例外處理 (Routing Bypass)
          */
-        function processRender(state, displayEl, statusEl, toggleBtnEl, startIndex = 0, mustBe500 = false, conflictValue = null) {
+        function processRender(state, displayEl, statusEl, toggleBtnEl, startIndex = 0, mustBeFourCar = false, conflictValue = null) {
             // 【Bug 修復】：當輸入長度不足或為空時，強制重置 RuleKey，避免狀態殘留
             if (!state.rawString || state.rawString.length < 3) {
                 displayEl.innerHTML = '';
@@ -330,11 +334,11 @@
             const ruleKey = detectTrainRule(rawNum);
             state.currentRuleKey = ruleKey;
             
-            // 防呆攔截：若指定僅限 500 型，其他車型拋錯
-            if (mustBe500 && ruleKey !== '500') {
+            // 防呆攔截：若指定僅限 500 / 600 型，其他車型拋錯
+            if (mustBeFourCar && !FOUR_CAR_TYPES.includes(ruleKey)) {
                 displayEl.innerHTML = '';
                 statusEl.className = 'error-msg';
-                statusEl.textContent = `輸入 [${rawNum}] 無效：此欄位僅限 500 型`;
+                statusEl.textContent = `輸入 [${rawNum}] 無效：此欄位僅限 500 / 600 型`;
                 toggleBtnEl.classList.remove('visible');
                 return;
             }
@@ -347,8 +351,8 @@
                 return;
             }
 
-            // 500型繞過偶數降階機制，維持原車號
-            const baseNum = (ruleKey === '500') ? rawNum : (rawNum % 2 === 0 ? rawNum - 1 : rawNum);
+            // 500 / 600型繞過偶數降階機制，維持原車號
+            const baseNum = FOUR_CAR_TYPES.includes(ruleKey) ? rawNum : (rawNum % 2 === 0 ? rawNum - 1 : rawNum);
             const isAutoCorrected = rawNum !== baseNum;
 
             if (REVERSIBLE_TYPES.includes(ruleKey)) {
@@ -390,14 +394,23 @@
                     <div class="car-number">第 ${startIndex + index + 1} 車</div>
                 `;
                 
-                new QRCode(item.querySelector('.qr-canvas'), {
-                    text: text, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M 
-                });
+                renderOfflineQrSvg(item.querySelector('.qr-canvas'), text);
                 
                 fragment.appendChild(item);
             });
 
             displayEl.appendChild(fragment);
+        }
+
+        function renderOfflineQrSvg(containerEl, text) {
+            if (typeof qrcode !== 'function') return;
+            if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+                qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+            }
+            const qr = qrcode(0, 'L');
+            qr.addData(text, 'Byte');
+            qr.make();
+            containerEl.innerHTML = qr.createSvgTag({ cellSize: 1, margin: 4, scalable: true });
         }
 
         // 渲染管線總成
@@ -411,8 +424,8 @@
             // 根據第一組結果動態決策第二組狀態
             const group2 = document.getElementById('group2');
             
-            // 若第一組的 RuleKey 為 500 才顯示第二組；否則執行徹底清空 (Garbage Collection)
-            if (AppState.currentRuleKey === '500') {
+            // 若第一組的 RuleKey 為 500 / 600 才顯示第二組；否則執行徹底清空 (Garbage Collection)
+            if (FOUR_CAR_TYPES.includes(AppState.currentRuleKey)) {
                 group2.style.display = 'block';
                 const display2 = document.getElementById('qrcodeDisplay2');
                 const status2 = document.getElementById('statusMessage2');
