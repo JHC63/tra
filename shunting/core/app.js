@@ -249,7 +249,7 @@
 
     const name = XY.STATION_META?.name || stationId;
     elStationBadgeText.textContent = name;
-    document.title = `${name} 調車安全 EP 盤 | RailKit`;
+    document.title = `${name} 調車EP盤 | RailKit`;
     svg.setAttribute('aria-label', `${name}調車場站互動地圖`);
 
     clearRoute(false);

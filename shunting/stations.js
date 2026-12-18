@@ -1,5 +1,5 @@
 /**
- * RailKit 調車安全 EP 盤 — 車站清單註冊表
+ * RailKit 調車EP盤 — 車站清單註冊表
  * ------------------------------------------------------------
  * 新增車站時只需：
  *   1. 在 shunting/stations/<台鐵站碼>-<小寫拼音>/ 放入 index.html、station-data.js、cad-overlay.js
