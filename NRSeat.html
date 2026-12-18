@@ -45,13 +45,164 @@
       padding: 20px;
     }
 
+    .portal-topbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .portal-home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: white;
+      color: var(--jr-blue-dark);
+      border: 2px solid rgba(0, 102, 204, 0.35);
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      transition: all 0.2s ease;
+    }
+
+    .portal-home-link:hover {
+      background: var(--jr-blue);
+      color: white;
+      border-color: var(--jr-blue);
+      transform: translateY(-1px);
+    }
+
+    .portal-bookmark-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #ffffff;
+      border: 2px solid #bfdbfe;
+      border-left: 6px solid var(--jr-blue);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 102, 204, 0.1);
+    }
+
+    .portal-bookmark-banner.hidden {
+      display: none;
+    }
+
+    .portal-banner-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .portal-banner-icon {
+      font-size: 22px;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .portal-banner-text {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--jr-text);
+    }
+
+    .portal-banner-text strong {
+      color: var(--jr-blue-dark);
+    }
+
+    .portal-banner-sub {
+      display: block;
+      font-size: 14px;
+      color: #555555;
+      margin-top: 2px;
+    }
+
+    .portal-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .portal-banner-actions .portal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      margin: 0;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      box-shadow: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .portal-banner-actions .portal-btn-primary {
+      background: var(--jr-blue);
+      color: #ffffff;
+    }
+
+    .portal-banner-actions .portal-btn-primary:hover {
+      background: var(--jr-blue-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0, 102, 204, 0.25);
+    }
+
+    .portal-banner-actions .portal-btn-secondary {
+      background: var(--jr-blue-light);
+      color: var(--jr-blue-dark);
+      border-color: var(--jr-blue);
+    }
+
+    .portal-banner-actions .portal-btn-secondary:hover {
+      background: var(--jr-blue);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .portal-banner-actions .portal-btn-secondary.copied {
+      background: #2e7d32;
+      border-color: #2e7d32;
+      color: #ffffff;
+    }
+
+    .portal-banner-actions .portal-dismiss-btn {
+      background: transparent;
+      color: #666666;
+      border: none;
+      margin: 0;
+      padding: 4px 8px;
+      font-size: 22px;
+      line-height: 1;
+      border-radius: 6px;
+      box-shadow: none;
+    }
+
+    .portal-banner-actions .portal-dismiss-btn:hover {
+      background: rgba(0, 0, 0, 0.08);
+      color: #222222;
+      transform: none;
+      box-shadow: none;
+    }
+
     .header {
       background: linear-gradient(135deg, var(--jr-blue) 0%, var(--jr-blue-dark) 100%);
       color: white;
       padding: 30px 20px;
       text-align: center;
       border-radius: 12px;
-      margin-bottom: 30px;
+      margin-bottom: 20px;
       box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
     }
 
@@ -642,15 +793,48 @@
         margin: 20% auto;
         padding: 25px 20px;
       }
+
+      .portal-bookmark-banner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        position: relative;
+        padding: 14px 38px 14px 14px;
+      }
+
+      .portal-banner-actions .portal-dismiss-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+      }
     }
   </style>
 </head>
 
 <body>
   <div class="container">
+    <div class="portal-topbar">
+      <a href="./" class="portal-home-link">🏠 RailKit</a>
+    </div>
+
     <div class="header">
       <h1>🚄 自由座管理</h1>
       <p> Non-reserved Seat Management </p>
+    </div>
+
+    <div id="portal-bookmark-banner" class="portal-bookmark-banner" role="region" aria-label="入口網書籤提醒">
+      <div class="portal-banner-info">
+        <span class="portal-banner-icon" aria-hidden="true">⭐</span>
+        <div class="portal-banner-text">
+          <strong>小提醒：可以直接將「RailKit」加入書籤！</strong>
+          <span class="portal-banner-sub">收藏 RailKit 入口網即可一次存取「自由座管理」與「編組 QR Code」，日後開啟更方便。</span>
+        </div>
+      </div>
+      <div class="portal-banner-actions">
+        <a href="./" class="portal-btn portal-btn-primary">前往 RailKit</a>
+        <button type="button" class="portal-btn portal-btn-secondary" onclick="copyPortalUrl(this)">複製 RailKit 網址</button>
+        <button type="button" class="portal-dismiss-btn" onclick="dismissPortalBanner()" aria-label="關閉提醒" title="不再顯示">&times;</button>
+      </div>
     </div>
 
     <div class="tabs">
@@ -745,8 +929,9 @@
       <div style="text-align: left; line-height: 1.8; font-size: var(--font-size-base);">
         <p style="color: #f44336; font-weight: 700; margin: 15px 0;">1. 勿在 LINE 直接點擊網址使用本網頁！</p>
         <p style="margin: 15px 0;">2. 本網頁是以網址紀錄當下表格狀態，驗票後或接班時記得先點擊「存檔」按鈕，並請不要關閉網頁以防資料遺失。</p>
-        <p style="margin: 15px 0;">3. <a href="https://jhc63.github.io/tra/newcarriageqr.html" target="_blank"
-            style="color: var(--jr-blue); text-decoration: underline;">列車編組QRcode生成</a></p>
+        <p style="margin: 15px 0;">3. ⭐ 建議直接將 <a href="./"
+            style="color: var(--jr-blue); text-decoration: underline; font-weight: 700;">RailKit</a> 加入書籤或主畫面，即可快速切換本頁與 <a href="./newcarriageqr.html" target="_blank"
+            style="color: var(--jr-blue); text-decoration: underline;">列車編組 QR Code</a>。</p>
         <p style="margin: 15px 0;">4.祝各位師傅跑車平安順風。</p>
       </div>
       <div style="text-align: center; margin-top: 25px;">
@@ -1491,7 +1676,63 @@
       if (event.target == startupModal) closeStartupModal();
     }
 
+    const PORTAL_URL = 'https://jhc63.github.io/tra/';
+    const PORTAL_TIP_KEY = 'tra_portal_tip_dismissed_nrseat';
+
+    function initPortalBanner() {
+      const banner = document.getElementById('portal-bookmark-banner');
+      if (!banner) return;
+      try {
+        if (localStorage.getItem(PORTAL_TIP_KEY) === '1') {
+          banner.classList.add('hidden');
+        }
+      } catch (_) {}
+    }
+
+    function dismissPortalBanner() {
+      const banner = document.getElementById('portal-bookmark-banner');
+      if (banner) banner.classList.add('hidden');
+      try {
+        localStorage.setItem(PORTAL_TIP_KEY, '1');
+      } catch (_) {}
+    }
+
+    async function copyPortalUrl(btn) {
+      let ok = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(PORTAL_URL);
+          ok = true;
+        } catch (_) {}
+      }
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = PORTAL_URL;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+      if (ok) {
+        showMessage('✅ 已複製 RailKit 網址');
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = '✓ 已複製網址';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove('copied');
+          }, 2200);
+        }
+      } else {
+        showMessage('⚠️ 複製失敗，請手動複製網址');
+      }
+    }
+
     window.onload = function () {
+      initPortalBanner();
       loadSettingsFromHash();
     };
   </script>

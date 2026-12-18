@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="RailKit">
+    <meta name="theme-color" content="#0052a3">
+    <title>RailKit</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230052a3'/><path d='M20 14h24a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z' fill='none' stroke='%23ffffff' stroke-width='4'/><rect x='20' y='20' width='24' height='12' rx='2' fill='%23ffffff'/><circle cx='23' cy='40' r='2.8' fill='%23ffffff'/><circle cx='41' cy='40' r='2.8' fill='%23ffffff'/><path d='M22 48l-6 7M42 48l6 7M19 52h26' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/></svg>">
+    <style>
+        :root {
+            --brand-dark: #0b3b75;
+            --brand: #0066cc;
+            --brand-light: #e8f2ff;
+            --accent: #0ea5e9;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #059669;
+            --warning-bg: #fffbeb;
+            --warning-border: #fde68a;
+            --warning-text: #92400e;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+            --shadow-hover: 0 16px 36px rgba(0, 102, 204, 0.16);
+            --radius-md: 14px;
+            --radius-lg: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(160deg, #f8fafc 0%, #e2e8f0 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            padding: 28px 16px 48px;
+        }
+
+        .page {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 65%, #1d7fe2 100%);
+            color: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 36px 32px;
+            box-shadow: 0 14px 32px rgba(0, 82, 163, 0.28);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            bottom: -80px;
+            left: -40px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+
+        .hero h1 {
+            font-size: clamp(26px, 4.5vw, 36px);
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            line-height: 1.25;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.92);
+            max-width: 600px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .hero-btn-primary {
+            background: #ffffff;
+            color: var(--brand-dark);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+        }
+
+        .hero-btn-primary:hover {
+            background: #f8fafc;
+            transform: translateY(-2px);
+        }
+
+        .hero-btn-ghost {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+        }
+
+        .hero-btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .hero-btn svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+        }
+
+        /* Section Title */
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+
+        .section-heading h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-count {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--brand);
+            background: var(--brand-light);
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        /* Tool Cards */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .tool-card {
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 26px 24px;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+            position: relative;
+        }
+
+        .tool-card:hover,
+        .tool-card:focus-visible {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--brand);
+            outline: none;
+        }
+
+        .tool-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .tool-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tool-icon.qr {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1d4ed8;
+        }
+
+        .tool-icon.seat {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #047857;
+        }
+
+        .tool-icon svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        .tool-tag {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .tool-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .tool-desc {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .tool-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--brand);
+        }
+
+        .tool-cta-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--brand-light);
+            transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .tool-card:hover .tool-cta-arrow {
+            transform: translateX(4px);
+            background: var(--brand);
+            color: #ffffff;
+        }
+
+        /* Bookmark Guide Card */
+        .bookmark-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--brand);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .bookmark-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .bookmark-header h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .bookmark-intro {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .bookmark-steps {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .step-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .step-platform {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--brand-dark);
+            margin-bottom: 4px;
+        }
+
+        .step-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .line-warning {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .url-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+
+        .url-text {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--brand-dark);
+            word-break: break-all;
+        }
+
+        .copy-small-btn {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--brand);
+            background: var(--brand);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .copy-small-btn:hover {
+            background: var(--brand-dark);
+            transform: translateY(-1px);
+        }
+
+        .copy-small-btn.copied {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            padding-top: 8px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            transform: translateX(-50%) translateY(16px);
+            background: rgba(15, 23, 42, 0.94);
+            color: #ffffff;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 1000;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 16px 12px 36px;
+            }
+
+            .hero {
+                padding: 26px 20px;
+                margin-bottom: 22px;
+            }
+
+            .tools-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .bookmark-steps {
+                grid-template-columns: 1fr;
+            }
+
+            .tool-card {
+                padding: 22px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="hero">
+            <div class="hero-inner">
+                <span class="hero-badge">🚆 TRA CREW SUITE</span>
+                <h1>RailKit</h1>
+                <p class="hero-subtitle">台鐵車勤隨身套件。建議直接將 RailKit 加入書籤或手機主畫面，日後一鍵快速開啟所有工具！</p>
+                <div class="hero-actions">
+                    <button type="button" class="hero-btn hero-btn-primary" id="heroCopyBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        複製 RailKit 網址
+                    </button>
+                    <a href="#bookmark-guide" class="hero-btn hero-btn-ghost">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                        如何加入書籤
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <section aria-label="工具列表">
+            <div class="section-heading">
+                <h2>🧰 常用工具</h2>
+                <span class="section-count">共 2 項工具</span>
+            </div>
+
+            <div class="tools-grid">
+                <a href="./newcarriageqr.html" class="tool-card">
+                    <div class="tool-card-top">
+                        <div class="tool-icon qr" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                                <path d="M14 14h3v3h-3z"></path>
+                                <path d="M20 14v3h-3"></path>
+                                <path d="M14 20h7"></path>
+                            </svg>
+                        </div>
+                        <span class="tool-tag">編組查詢</span>
+                    </div>
+                    <h3 class="tool-title">編組 QR Code</h3>
+                    <p class="tool-desc">輸入車號即時產生列車各車廂編組 QR Code，支援 500／700／800／900／3000 型、太魯閣、普悠瑪及編組首尾互換。</p>
+                    <div class="tool-cta">
+                        <span>開啟編組 QR Code</span>
+                        <span class="tool-cta-arrow" aria-hidden="true">→</span>
+                    </div>
+                </a>
+
+                <a href="./NRSeat.html" class="tool-card">
+                    <div class="tool-card-top">
+                        <div class="tool-icon seat" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"></path>
+                                <path d="M3 12h18v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"></path>
+                                <path d="M6 19v2"></path>
+                                <path d="M18 19v2"></path>
+                            </svg>
+                        </div>
+                        <span class="tool-tag">座位紀錄</span>
+                    </div>
+                    <h3 class="tool-title">自由座管理</h3>
+                    <p class="tool-desc">管理自由座車廂座位與下車站標記，支援停靠站篩選、車廂視角切換、網址存檔與交班 QR Code 生成。</p>
+                    <div class="tool-cta">
+                        <span>開啟自由座管理</span>
+                        <span class="tool-cta-arrow" aria-hidden="true">→</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section id="bookmark-guide" class="bookmark-card" aria-label="加入書籤教學">
+            <div class="bookmark-header">
+                <span aria-hidden="true" style="font-size: 22px;">⭐</span>
+                <h3>直接將 RailKit 加入書籤，使用更順手</h3>
+            </div>
+            <p class="bookmark-intro">收藏單一 RailKit 網址即可快速切換所有工具，不必個別記住多個連結，未來新增工具時也能立即使用。</p>
+
+            <div class="bookmark-steps">
+                <div class="step-box">
+                    <div class="step-platform">📱 iPhone (Safari)</div>
+                    <div class="step-text">點擊畫面下方「分享」圖示，選擇「加入書籤」或「加入主畫面」。</div>
+                </div>
+                <div class="step-box">
+                    <div class="step-platform">🤖 Android (Chrome)</div>
+                    <div class="step-text">點擊右上角「⋮」選單，點選「☆」加入書籤或「加到主畫面」。</div>
+                </div>
+                <div class="step-box">
+                    <div class="step-platform">💻 電腦瀏覽器</div>
+                    <div class="step-text">按下 <strong>Ctrl + D</strong>（Mac 為 <strong>⌘ + D</strong>）即可加入瀏覽器書籤。</div>
+                </div>
+            </div>
+
+            <div class="line-warning">
+                <span aria-hidden="true">⚠️</span>
+                <span>建議使用 Safari 或 Chrome 開啟本頁並加入書籤，避免在 LINE 內建瀏覽器直接使用工具。</span>
+            </div>
+
+            <div class="url-bar">
+                <span class="url-text" id="portalUrlText">https://jhc63.github.io/tra/</span>
+                <button type="button" class="copy-small-btn" id="guideCopyBtn">📋 複製網址</button>
+            </div>
+        </section>
+
+        <footer>
+            祝各位師傅跑車平安順風
+        </footer>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        const PORTAL_URL = 'https://jhc63.github.io/tra/';
+        let toastTimer = null;
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+        }
+
+        function copyTextFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                return true;
+            } catch (_) {
+                return false;
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        async function copyPortalUrl(triggerBtn) {
+            let copied = false;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(PORTAL_URL);
+                    copied = true;
+                } catch (_) {
+                    copied = copyTextFallback(PORTAL_URL);
+                }
+            } else {
+                copied = copyTextFallback(PORTAL_URL);
+            }
+
+            if (copied) {
+                showToast('✅ 已複製 RailKit 網址，歡迎加入書籤！');
+                if (triggerBtn && triggerBtn.id === 'guideCopyBtn') {
+                    const originalText = triggerBtn.textContent;
+                    triggerBtn.textContent = '✓ 已複製';
+                    triggerBtn.classList.add('copied');
+                    setTimeout(() => {
+                        triggerBtn.textContent = originalText;
+                        triggerBtn.classList.remove('copied');
+                    }, 2000);
+                }
+            } else {
+                showToast('⚠️ 複製失敗，請手動複製網址');
+            }
+        }
+
+        document.getElementById('heroCopyBtn').addEventListener('click', function () {
+            copyPortalUrl(this);
+        });
+        document.getElementById('guideCopyBtn').addEventListener('click', function () {
+            copyPortalUrl(this);
+        });
+    </script>
+</body>
+</html>
