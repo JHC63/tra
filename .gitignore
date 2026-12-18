@@ -1,0 +1,7 @@
+# Station CAD extraction work files (crops, verification overlays, reports)
+_cad_work/
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>調車安全 EP 盤 | RailKit</title>
+  <style>
+    :root {
+      --bg: #070b11;
+      --surface: #0f1724;
+      --surface-elevated: #182336;
+      --border: rgba(56, 78, 108, 0.55);
+      --border-hover: #38bdf8;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --accent-bg: rgba(56, 189, 248, 0.14);
+      --success: #22c55e;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top right, #112240 0%, var(--bg) 58%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 20px 16px 48px;
+    }
+
+    .page {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .back-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .resume-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .resume-btn:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .resume-btn[hidden] {
+      display: none;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f1e36 0%, #152b4d 60%, #0d3a5c 100%);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 30px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(24px, 4.5vw, 34px);
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 640px;
+    }
+
+    /* RailKit Bookmark Reminder */
+    .portal-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 22px;
+    }
+
+    .portal-banner.hidden {
+      display: none;
+    }
+
+    .portal-banner-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .portal-banner-text {
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .portal-banner-text strong {
+      color: var(--accent);
+    }
+
+    .portal-banner-sub {
+      display: block;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .portal-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn-primary {
+      background: var(--accent-dark);
+      color: #ffffff;
+    }
+
+    .pill-btn-primary:hover {
+      background: var(--accent);
+      color: #07131f;
+    }
+
+    .pill-btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .pill-btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .pill-btn-secondary.copied {
+      background: var(--success);
+      border-color: var(--success);
+      color: #052e16;
+    }
+
+    .dismiss-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 20px;
+      line-height: 1;
+      padding: 4px 6px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .dismiss-btn:hover {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-primary);
+    }
+
+    /* Filter Bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-title h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .count-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .search-input {
+      width: 280px;
+      max-width: 100%;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Station Cards Grid */
+    .stations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .station-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .station-card:hover,
+    .station-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.22);
+      outline: none;
+    }
+
+    .station-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .code-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    .turnout-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(148, 163, 184, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .station-name {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .last-used-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    .station-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .zone-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .zone-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+    }
+
+    .card-cta {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(56, 78, 108, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        padding: 22px 18px;
+      }
+
+      .portal-banner {
+        flex-direction: column;
+        align-items: stretch;
+        position: relative;
+        padding-right: 36px;
+      }
+
+      .dismiss-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <a href="../index.html" class="back-link">🏠 返回 RailKit</a>
+      <a href="#" id="resumeStationLink" class="resume-btn" hidden>⚡ 繼續上次車站：<span id="resumeStationName"></span></a>
+    </div>
+
+    <header class="hero">
+      <span class="hero-badge">🔀 SHUNTING EP MAP</span>
+      <h1>調車安全 EP 盤</h1>
+      <p>各車站獨立互動場站圖，支援任意兩點排路、開通方向顏色提示、背向轉轍器出軌警示、180° 視角翻轉與原圖 PDF 疊合校對。</p>
+    </header>
+
+    <section id="portalBanner" class="portal-banner" aria-label="RailKit 書籤提醒">
+      <div class="portal-banner-info">
+        <span aria-hidden="true" style="font-size: 20px; line-height: 1.3;">⭐</span>
+        <div class="portal-banner-text">
+          <strong>小提醒：可以直接將「RailKit」加入書籤！</strong>
+          <span class="portal-banner-sub">收藏 RailKit 即可一站存取調車安全 EP 盤、編組 QR Code 與自由座管理。</span>
+        </div>
+      </div>
+      <div class="portal-banner-actions">
+        <a href="../index.html" class="pill-btn pill-btn-primary">前往 RailKit</a>
+        <button type="button" id="copyPortalBtn" class="pill-btn pill-btn-secondary">複製 RailKit 網址</button>
+        <button type="button" id="dismissBannerBtn" class="dismiss-btn" aria-label="關閉提醒" title="不再顯示">&times;</button>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="toolbar-title">
+        <h2>🚉 選擇車站</h2>
+        <span id="stationCountChip" class="count-chip"></span>
+      </div>
+      <input type="search" id="stationSearch" class="search-input" placeholder="搜尋站名或站碼（如 4200、永康）" autocomplete="off" />
+    </div>
+
+    <section id="stationsGrid" class="stations-grid" aria-label="車站清單"></section>
+  </main>
+
+  <script src="./stations.js"></script>
+  <script>
+    (function () {
+      const PORTAL_URL = 'https://jhc63.github.io/tra/';
+      const TIP_KEY = 'tra_portal_tip_dismissed_shunting';
+      const stations = Array.isArray(window.SHUNTING_STATIONS) ? window.SHUNTING_STATIONS : [];
+      const grid = document.getElementById('stationsGrid');
+      const countChip = document.getElementById('stationCountChip');
+      const searchInput = document.getElementById('stationSearch');
+      const resumeLink = document.getElementById('resumeStationLink');
+      const resumeName = document.getElementById('resumeStationName');
+
+      let lastUsedId = null;
+      try {
+        lastUsedId = localStorage.getItem('tra_shunting_station');
+      } catch (_) {}
+
+      const lastStation = stations.find((s) => s.id === lastUsedId);
+      if (lastStation) {
+        resumeLink.href = `./stations/${lastStation.folder}/index.html`;
+        resumeName.textContent = `${lastStation.code} ${lastStation.name}`;
+        resumeLink.hidden = false;
+      }
+
+      function render(query) {
+        const q = (query || '').trim().toLowerCase();
+        const filtered = stations.filter((st) => {
+          if (!q) return true;
+          return (
+            st.name.toLowerCase().includes(q) ||
+            st.code.toLowerCase().includes(q) ||
+            st.id.toLowerCase().includes(q) ||
+            (st.line || '').toLowerCase().includes(q)
+          );
+        });
+
+        countChip.textContent = q
+          ? `符合 ${filtered.length} / ${stations.length} 站`
+          : `共 ${stations.length} 站（由北至南）`;
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="empty-state">找不到符合「${query}」的車站</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((st) => {
+            const isLast = st.id === lastUsedId;
+            const zonesHtml = (st.zones || [])
+              .map((z) => `<span class="zone-tag">${z}</span>`)
+              .join('');
+            return `
+              <a class="station-card" href="./stations/${st.folder}/index.html">
+                <div class="station-card-top">
+                  <span class="code-badge">${st.code}</span>
+                  <span class="turnout-badge">${st.turnouts} 座轉轍器</span>
+                </div>
+                <div class="station-name">
+                  <span>${st.name}</span>
+                  ${isLast ? '<span class="last-used-tag">上次查看</span>' : ''}
+                </div>
+                <div class="station-meta">${st.northDir} ↔ ${st.southDir}</div>
+                <div class="zone-tags">${zonesHtml}</div>
+                <div class="card-cta">
+                  <span>開啟 ${st.name} EP 盤</span>
+                  <span aria-hidden="true">→</span>
+                </div>
+              </a>
+            `;
+          })
+          .join('');
+      }
+
+      searchInput.addEventListener('input', (e) => render(e.target.value));
+      render('');
+
+      // Bookmark banner controls
+      const banner = document.getElementById('portalBanner');
+      const copyBtn = document.getElementById('copyPortalBtn');
+      const dismissBtn = document.getElementById('dismissBannerBtn');
+
+      try {
+        if (localStorage.getItem(TIP_KEY) === '1' && banner) {
+          banner.classList.add('hidden');
+        }
+      } catch (_) {}
+
+      dismissBtn.addEventListener('click', () => {
+        banner.classList.add('hidden');
+        try { localStorage.setItem(TIP_KEY, '1'); } catch (_) {}
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        let ok = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(PORTAL_URL); ok = true; } catch (_) {}
+        }
+        if (!ok) {
+          const ta = document.createElement('textarea');
+          ta.value = PORTAL_URL;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { ok = document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+        if (ok) {
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = '✓ 已複製網址';
+          copyBtn.classList.add('copied');
+          setTimeout(() => {
+            copyBtn.textContent = orig;
+            copyBtn.classList.remove('copied');
+          }, 2200);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

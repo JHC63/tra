@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="ep">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>永康站 調車安全 EP 盤 | RailKit</title>
+  <link rel="stylesheet" href="../../core/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 全螢幕互動 SVG EP 盤畫布 -->
+    <main class="map-stage" id="mapStage">
+      <svg id="stationSvg" class="station-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="永康站調車場站互動地圖">
+        <defs>
+          <filter id="routeGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <pattern id="crossingHazard" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="4" height="8" fill="#facc15" />
+            <rect x="4" width="4" height="8" fill="#18181b" />
+          </pattern>
+        </defs>
+        <g id="layerCadOverlay"></g>
+        <g id="layerLandmarks"></g>
+        <g id="layerTracks"></g>
+        <g id="layerCrossings"></g>
+        <g id="layerRoute"></g>
+        <g id="layerLengths"></g>
+        <g id="layerLabels"></g>
+        <g id="layerTurnouts"></g>
+        <g id="layerPins"></g>
+      </svg>
+    </main>
+
+    <!-- 頂部極簡浮動列：車站快速切換＋方位＋翻轉＋清除＋抽屜選單 -->
+    <header class="floating-top-bar">
+      <div class="brand-wrap">
+        <div class="brand-chip">
+          <button id="btnStationQuick" class="station-badge-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="stationBadgeText">永康站</span>
+            <span class="badge-caret" aria-hidden="true">▾</span>
+          </button>
+          <span id="orientationBadge" class="orientation-pill">上N下S</span>
+          <span id="activeZoneChip" class="zone-chip" hidden></span>
+        </div>
+        <div id="stationPopover" class="station-popover" role="listbox" aria-label="快速切換車站" hidden></div>
+      </div>
+      <div class="top-actions">
+        <button id="btnFlip" class="fab-btn fab-btn-primary" type="button" aria-label="180度翻轉視角">⇅ 翻轉</button>
+        <button id="btnClear" class="fab-btn fab-btn-clear" type="button" aria-label="清除進路" disabled>✕ 清除</button>
+        <button id="btnMenu" class="fab-btn fab-btn-icon" type="button" aria-label="開啟設定與分區抽屜" aria-expanded="false" aria-controls="settingsDrawer">☰</button>
+      </div>
+    </header>
+
+    <!-- 底部情境浮動膠囊與可展開核對抽屜 -->
+    <div id="bottomDock" class="bottom-dock dock-idle" aria-live="polite">
+      <div id="idleHintPill" class="idle-hint-pill">點選軌道任意位置設起點</div>
+
+      <aside id="routeDrawer" class="route-drawer drawer-collapsed" hidden>
+        <button id="sheetToggle" class="drawer-pill-header" type="button" aria-expanded="false">
+          <span class="handle-pill"></span>
+          <div class="pill-main-row">
+            <span class="status-dot" id="drawerStatusDot"></span>
+            <strong id="sheetTitle" class="pill-summary-text"></strong>
+            <span id="sheetToggleBadge" class="pill-toggle-badge">核對 ▲</span>
+          </div>
+          <div id="sheetSubRow" class="pill-sub-row"></div>
+        </button>
+        <div id="sheetBody" class="drawer-body"></div>
+      </aside>
+    </div>
+
+    <!-- 右側滑出式設定與分區收納抽屜 -->
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+    <aside id="settingsDrawer" class="settings-drawer" aria-label="車站與圖面設定" aria-hidden="true">
+      <div class="settings-header">
+        <strong>車站與設定</strong>
+        <button id="btnCloseMenu" class="drawer-close-btn" type="button" aria-label="關閉選單">✕</button>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">切換車站</div>
+        <div id="stationGrid" class="zone-grid" role="tablist" aria-label="車站切換"></div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">獨立分區聚焦</div>
+        <div id="zoneGrid" class="zone-grid" role="tablist" aria-label="獨立分區顯示"></div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">圖面輔助</div>
+        <div class="toggle-list">
+          <button id="btnLengths" class="toggle-row" type="button" aria-pressed="false">
+            <span>顯示股道有效長</span>
+            <span class="toggle-switch" aria-hidden="true"></span>
+          </button>
+          <button id="btnOverlay" class="toggle-row" type="button" aria-pressed="false">
+            <span>疊合原圖 PDF 校對</span>
+            <span class="toggle-switch" aria-hidden="true"></span>
+          </button>
+          <button id="btnTheme" class="toggle-row" type="button" aria-pressed="false">
+            <span>高對比日間模式</span>
+            <span class="toggle-switch" aria-hidden="true"></span>
+          </button>
+          <button id="btnZoomReset" class="toggle-row toggle-row-action" type="button">
+            <span>重置地圖縮放位置</span>
+            <span class="row-action-tag">⟲ 重置</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">開通方向與方位</div>
+        <div class="legend-card">
+          <div class="legend-grid">
+            <span class="leg-item"><i class="dot dot-straight"></i>直行</span>
+            <span class="leg-item"><i class="dot dot-left"></i>往左開</span>
+            <span class="leg-item"><i class="dot dot-right"></i>往右開</span>
+            <span class="leg-item"><i class="dot dot-trailing"></i>背向警示</span>
+          </div>
+          <div class="side-hint-row">
+            目前方位：<strong id="sideHint">左:西 右:東(車站)</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">導覽</div>
+        <div class="drawer-nav-links">
+          <a href="../../index.html" class="drawer-nav-btn">📋 所有車站</a>
+          <a href="../../../index.html" class="drawer-nav-btn">🏠 RailKit</a>
+        </div>
+        <div class="drawer-bookmark-note">
+          ⭐ 建議直接將 <strong>RailKit</strong> 入口網加入書籤，日後可一站開啟所有工具與車站。
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="../../stations.js"></script>
+  <script src="./cad-overlay.js"></script>
+  <script src="./station-data.js"></script>
+  <script src="../../core/router.js"></script>
+  <script src="../../core/app.js"></script>
+</body>
+</html>
