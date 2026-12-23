@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="ep">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>永康站 EP 盤</title>
+  <style>
+/* =========================================================
+   台鐵調車安全 EP 盤 — 零面板極簡純圖版
+   全螢幕地圖・僅留翻轉/清除/日間 3 鈕・道岔僅顯示編號＋純箭頭
+   ========================================================= */
+
+:root {
+  --bg: #070b11;
+  --track: #425670;
+  --track-main: #728fb3;
+  --track-unused: #7f4f54;
+  --route: #38bdf8;
+  --route-core: #f0f9ff;
+  --sw-bg: #131e30;
+  --sw-stroke: #5b7596;
+  --sw-text: #cbd5e1;
+  --dir-straight: #22c55e;
+  --dir-left: #38bdf8;
+  --dir-right: #f59e0b;
+  --danger: #ef4444;
+  --unused-text: #f87171;
+  --text: #f1f5f9;
+  --label: #cbd5e1;
+  --label-end: #f1f5f9;
+  --len-text: #7dd3fc;
+  --landmark-fill: rgba(51, 65, 85, 0.34);
+  --landmark-stroke: #475569;
+  --bld-fill: rgba(30, 41, 59, 0.48);
+  --bld-stroke: #3b4f6b;
+  --station-fill: rgba(56, 189, 248, 0.12);
+  --station-stroke: #38bdf8;
+  --landmark-text: #64748b;
+  --dir-text: #38bdf8;
+  --xing-text: #facc15;
+  --watermark: rgba(148, 163, 184, 0.8);
+  --watermark-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  --fab-bg: rgba(15, 23, 36, 0.86);
+  --fab-border: rgba(100, 130, 170, 0.55);
+  --fab-text: #f8fafc;
+  --fab-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --halo: rgba(7, 11, 17, 0.92);
+}
+
+[data-theme="day"] {
+  --bg: #f1f5f9;
+  --track: #64748b;
+  --track-main: #1e293b;
+  --track-unused: #dc2626;
+  --route: #0284c7;
+  --route-core: #ffffff;
+  --sw-bg: #ffffff;
+  --sw-stroke: #334155;
+  --sw-text: #0f172a;
+  --dir-straight: #16a34a;
+  --dir-left: #0284c7;
+  --dir-right: #d97706;
+  --danger: #dc2626;
+  --unused-text: #dc2626;
+  --text: #0f172a;
+  --label: #334155;
+  --label-end: #0f172a;
+  --len-text: #0369a1;
+  --landmark-fill: rgba(148, 163, 184, 0.28);
+  --landmark-stroke: #64748b;
+  --bld-fill: rgba(203, 213, 225, 0.6);
+  --bld-stroke: #64748b;
+  --station-fill: rgba(2, 132, 199, 0.12);
+  --station-stroke: #0284c7;
+  --landmark-text: #475569;
+  --dir-text: #0369a1;
+  --xing-text: #b45309;
+  --watermark: rgba(15, 23, 42, 0.72);
+  --watermark-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  --fab-bg: rgba(255, 255, 255, 0.94);
+  --fab-border: rgba(100, 116, 139, 0.55);
+  --fab-text: #0f172a;
+  --fab-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+  --halo: rgba(241, 245, 249, 0.95);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  touch-action: none;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.station-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  cursor: crosshair;
+}
+
+/* 極淡站名方位浮水印 */
+.watermark {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 14px;
+  z-index: 10;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--watermark);
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  text-shadow: var(--watermark-shadow);
+}
+
+/* 僅 3 顆浮動鈕：翻轉、清除、日間模式 */
+.float-actions {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  gap: 7px;
+}
+
+.fab {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--fab-border);
+  background: var(--fab-bg);
+  color: var(--fab-text);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: var(--fab-shadow);
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.fab:active { transform: scale(0.93); }
+
+.fab-flip {
+  background: #0369a1;
+  border-color: rgba(56, 189, 248, 0.8);
+  color: #ffffff;
+}
+
+.fab-clear {
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.65);
+}
+
+.fab-clear:disabled {
+  opacity: 0.3;
+  color: #64748b;
+  border-color: var(--fab-border);
+  cursor: default;
+}
+
+.fab-icon {
+  width: 36px;
+  padding: 0;
+  font-size: 15px;
+}
+
+/* 僅無法直達時閃現極簡提示 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(120, 53, 15, 0.92);
+  border: 1px solid rgba(245, 158, 11, 0.75);
+  color: #fef3c7;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+/* 排路聚焦降噪 */
+.has-route .track-line,
+.has-route .turnout-group:not(.on-route),
+.has-route .platform-rect,
+.has-route .building-rect,
+.has-route .landmark-text {
+  opacity: 0.3;
+}
+
+.track-line {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.track-line.main-line {
+  stroke: var(--track-main);
+  stroke-width: 3;
+}
+
+.track-line.unused-line {
+  stroke: var(--track-unused);
+  stroke-width: 1.9;
+  stroke-dasharray: 4.5 3.5;
+  opacity: 0.85;
+}
+
+.track-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18;
+  stroke-linecap: round;
+  cursor: pointer;
+}
+
+.route-glow {
+  fill: none;
+  stroke: var(--route);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: url(#routeGlow);
+  pointer-events: none;
+}
+
+.route-flow {
+  fill: none;
+  stroke: var(--route-core);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 5 6;
+  animation: routeFlow 0.72s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes routeFlow {
+  from { stroke-dashoffset: 11; }
+  to { stroke-dashoffset: 0; }
+}
+
+.blade-hl {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.blade-straight { stroke: var(--dir-straight); }
+.blade-left { stroke: var(--dir-left); }
+.blade-right { stroke: var(--dir-right); }
+
+/* 地標 */
+.platform-rect {
+  fill: var(--landmark-fill);
+  stroke: var(--landmark-stroke);
+  stroke-width: 0.9;
+  rx: 2.5;
+  pointer-events: none;
+}
+
+.building-rect {
+  fill: var(--bld-fill);
+  stroke: var(--bld-stroke);
+  stroke-width: 0.9;
+  rx: 2.5;
+  pointer-events: none;
+}
+
+.building-rect.primary {
+  fill: var(--station-fill);
+  stroke: var(--station-stroke);
+  stroke-width: 1.1;
+}
+
+.landmark-text {
+  fill: var(--landmark-text);
+  font-size: 6px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.landmark-text.primary { fill: var(--dir-text); font-size: 6.8px; font-weight: 800; }
+
+.direction-text {
+  fill: var(--dir-text);
+  font-size: 8.5px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+/* 股道名與有效長 */
+.track-label {
+  fill: var(--label);
+  font-size: 6.8px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--halo);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.track-label.end-label { fill: var(--label-end); }
+.track-label.unused-label { fill: var(--unused-text); }
+
+.track-len {
+  fill: var(--len-text);
+  font-size: 5.8px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--halo);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.buffer-stop {
+  stroke: var(--danger);
+  stroke-width: 1.9;
+  stroke-linecap: square;
+  pointer-events: none;
+}
+
+/* 平交道 */
+.crossing-band {
+  stroke: url(#crossingHazard);
+  stroke-width: 5.2;
+  opacity: 0.86;
+  pointer-events: none;
+}
+
+.crossing-band.active {
+  stroke-width: 7.5;
+  animation: xPulse 0.95s ease-in-out infinite;
+}
+
+@keyframes xPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.crossing-text {
+  fill: var(--xing-text);
+  font-size: 6.4px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--halo);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+
+/* 轉轍器：進路道岔圓內僅顯示「編號 + 放大箭頭」，背向套紅圈 */
+.turnout-stem {
+  stroke: var(--sw-stroke);
+  stroke-width: 0.9;
+  pointer-events: none;
+}
+
+.turnout-dot {
+  fill: var(--track-main);
+  pointer-events: none;
+}
+
+.dir-straight .turnout-dot { fill: var(--dir-straight); }
+.dir-left .turnout-dot { fill: var(--dir-left); }
+.dir-right .turnout-dot { fill: var(--dir-right); }
+
+.turnout-circle {
+  fill: var(--sw-bg);
+  stroke: var(--sw-stroke);
+  stroke-width: 1.1;
+}
+
+.turnout-id {
+  fill: var(--sw-text);
+  font-size: 5.6px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.on-route .turnout-circle {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+[data-theme="day"] .on-route .turnout-circle {
+  stroke: #0f172a;
+  stroke-width: 1.3;
+}
+
+.dir-straight .turnout-circle { fill: var(--dir-straight); }
+.dir-left .turnout-circle { fill: var(--dir-left); }
+.dir-right .turnout-circle { fill: var(--dir-right); }
+
+.dir-straight .turnout-id, .dir-straight .turnout-dir { fill: #052e16; }
+.dir-left .turnout-id, .dir-left .turnout-dir { fill: #082f49; }
+.dir-right .turnout-id, .dir-right .turnout-dir { fill: #451a03; }
+
+[data-theme="day"] .dir-straight .turnout-id,
+[data-theme="day"] .dir-straight .turnout-dir,
+[data-theme="day"] .dir-left .turnout-id,
+[data-theme="day"] .dir-left .turnout-dir,
+[data-theme="day"] .dir-right .turnout-id,
+[data-theme="day"] .dir-right .turnout-dir {
+  fill: #ffffff;
+}
+
+.on-route .turnout-id { font-size: 5.3px; font-weight: 900; }
+
+.turnout-dir {
+  font-size: 6.8px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.trail-ring {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 2.1;
+  pointer-events: none;
+}
+
+.trail-pulse {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 1.6;
+  animation: trailPulse 1.25s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes trailPulse {
+  0% { r: 10; opacity: 0.95; }
+  100% { r: 18; opacity: 0; }
+}
+
+/* 起終圖釘 */
+.pin-circle { stroke: #ffffff; stroke-width: 1.8; }
+.pin-start .pin-circle { fill: #0284c7; }
+.pin-end .pin-circle { fill: #7c3aed; }
+.pin-text {
+  fill: #ffffff;
+  font-size: 7.5px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+/* 電腦滑鼠貼軌預覽 */
+.hover-ring { fill: rgba(56, 189, 248, 0.25); stroke: #38bdf8; stroke-width: 1.4; pointer-events: none; }
+.hover-dot { fill: #ffffff; stroke: #0284c7; stroke-width: 1.2; pointer-events: none; }
+
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <svg id="stationSvg" class="station-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="永康站調車場站互動地圖">
+      <defs>
+        <filter id="routeGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <pattern id="crossingHazard" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="4" height="8" fill="#facc15" />
+          <rect x="4" width="4" height="8" fill="#18181b" />
+        </pattern>
+      </defs>
+      <g id="layerLandmarks"></g>
+      <g id="layerTracks"></g>
+      <g id="layerCrossings"></g>
+      <g id="layerRoute"></g>
+      <g id="layerLabels"></g>
+      <g id="layerTurnouts"></g>
+      <g id="layerPins"></g>
+    </svg>
+
+    <div id="watermark" class="watermark">永康站 · 上N下S</div>
+
+    <div class="float-actions">
+      <button id="btnFlip" class="fab fab-flip" type="button">⇅ 翻轉</button>
+      <button id="btnClear" class="fab fab-clear" type="button" disabled>✕ 清除</button>
+      <button id="btnTheme" class="fab fab-icon" type="button" aria-label="切換日夜間模式">☀️</button>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+  </div>
+
+  <script>/* station-data.js */
+/**
+ * 永康站場站拓撲與幾何資料 — 100% 原始 AutoCAD PDF 向量精準座標版
+ *
+ * 座標來源：直接由 永康.pdf (107年7月更新版) 內部 AutoCAD 向量線段抽取（精度 0.1 pt）
+ * 原始頁框：595 × 842（原圖原生即為 上N下S、左西右東！）
+ *   - 上 N 下 S：screenX = x,        screenY = y     （左:西 調車場／右:東 永康車站）
+ *   - 上 S 下 N：screenX = 595 - x,  screenY = 842 - y （純 180° 旋轉，與疊圖 0.00mm 誤差完全吻合）
+ *
+ * 全站規模：
+ *   - 轉轍器總數：22 座（北端 11 座：11A/B, 13, 15A/B, 17, 19, 21, 23, 25, 27；
+ *                       南端 11 座：12A/B, 14, 16, 18, 20A/B, 22, 24, 26, 32）
+ *   - 重要平交道：四維路平交道 (K351+801.50)，橫跨 (1)東主正線、(2)西主正線、統一支線(停用)
+ *   - 停用支線警示：21號北向往中國石油公司支線(已不使用)、32號南向往統一支線(已不使用)
+ */
+
+(function (global) {
+  const XY = (global.XY = global.XY || {});
+
+  const CAD_W = 595;
+  const CAD_H = 842;
+
+  const STATION_META = {
+    name: '永康站',
+    northDirLabel: '往北（新市方向）',
+    southDirLabel: '往南（台南方向）',
+    sideHintNS: '左:西 右:東(車站)',
+    sideHintSN: '左:東(車站) 右:西',
+  };
+
+  function toScreen(x, y, orientation = 'NS') {
+    if (orientation === 'SN') {
+      return { x: CAD_W - x, y: CAD_H - y };
+    }
+    return { x, y };
+  }
+
+  /**
+   * 節點定義
+   * - pdfX, pdfY: 精確 AutoCAD 軌道交會點座標（上N下S原圖座標 0..595 x 0..842）
+   * - cx, cy:     轉轍器圓圈標記中心（對應原圖旁側圓圈位置，全站最小中心距 18.6 pt，0 重疊）
+   * - zones:      所屬分區（north / south / yard，供上方分區獨立隔離顯示）
+   */
+  const NODES = {
+    // ========================
+    // 北端進出線 (往新市)
+    // ========================
+    N_EAST_MAIN: {
+      id: 'N_EAST_MAIN',
+      type: 'track',
+      label: '往新市(東正線)',
+      shortLabel: '東正線',
+      pdfX: 311.8,
+      pdfY: 45.0,
+      labelPdfX: 329.0,
+      labelPdfY: 49.0,
+      pullout: true,
+      zones: ['north'],
+    },
+    N_WEST_MAIN: {
+      id: 'N_WEST_MAIN',
+      type: 'track',
+      label: '往新市(西正線)',
+      shortLabel: '西正線',
+      pdfX: 283.0,
+      pdfY: 43.7,
+      labelPdfX: 266.0,
+      labelPdfY: 49.0,
+      pullout: true,
+      zones: ['north'],
+    },
+
+    // ========================
+    // 北端轉轍器群 (11A/B, 13, 15A/B, 17, 19, 21, 23, 25, 27)
+    // ========================
+    SW_11A: {
+      id: 'SW_11A',
+      type: 'turnout',
+      label: '11A',
+      pdfX: 311.9,
+      pdfY: 86.6,
+      cx: 323.0,
+      cy: 82.9,
+      facing: 'N_EAST_MAIN',
+      normal: 'TRK_1',
+      reverse: 'SW_11B',
+      pair: '11B',
+      zones: ['north'],
+    },
+    SW_11B: {
+      id: 'SW_11B',
+      type: 'turnout',
+      label: '11B',
+      pdfX: 283.3,
+      pdfY: 117.2,
+      cx: 272.3,
+      cy: 120.8,
+      facing: 'SW_13',
+      normal: 'N_WEST_MAIN',
+      reverse: 'SW_11A',
+      pair: '11A',
+      zones: ['north'],
+    },
+    SW_13: {
+      id: 'SW_13',
+      type: 'turnout',
+      label: '13',
+      pdfX: 283.4,
+      pdfY: 138.9,
+      cx: 294.2,
+      cy: 136.1,
+      facing: 'SW_11B',
+      normal: 'TRK_2',
+      reverse: 'SW_15A',
+      zones: ['north'],
+    },
+    SW_15A: {
+      id: 'SW_15A',
+      type: 'turnout',
+      label: '15A',
+      pdfX: 243.6,
+      pdfY: 182.9,
+      cx: 254.9,
+      cy: 179.2,
+      facing: 'SW_13',
+      normal: 'TRK_3',
+      reverse: 'SW_15B',
+      pair: '15B',
+      zones: ['north', 'yard'],
+    },
+    SW_15B: {
+      id: 'SW_15B',
+      type: 'turnout',
+      label: '15B',
+      pdfX: 213.4,
+      pdfY: 200.6,
+      cx: 203.1,
+      cy: 203.3,
+      facing: 'SW_17',
+      normal: 'TRK_2A',
+      reverse: 'SW_15A',
+      pair: '15A',
+      zones: ['north', 'yard'],
+    },
+    SW_17: {
+      id: 'SW_17',
+      type: 'turnout',
+      label: '17',
+      pdfX: 213.5,
+      pdfY: 214.0,
+      cx: 224.8,
+      cy: 211.0,
+      facing: 'SW_15B',
+      normal: 'TRK_4',
+      reverse: 'SW_19',
+      zones: ['north', 'yard'],
+    },
+    SW_19: {
+      id: 'SW_19',
+      type: 'turnout',
+      label: '19',
+      pdfX: 182.0,
+      pdfY: 248.4,
+      cx: 193.3,
+      cy: 245.7,
+      facing: 'SW_17',
+      normal: 'TRK_5',
+      reverse: 'SW_21',
+      zones: ['north', 'yard'],
+    },
+    SW_21: {
+      id: 'SW_21',
+      type: 'turnout',
+      label: '21',
+      pdfX: 144.0,
+      pdfY: 271.4,
+      cx: 133.3,
+      cy: 275.2,
+      facing: 'SW_23',
+      normal: 'TRK_CPC',
+      reverse: 'SW_19',
+      specialWarning: '21號直向（往北）為中國石油公司支線（已不使用），務必確認往側線開通，嚴禁誤入停用支線！',
+      zones: ['north', 'yard'],
+    },
+    SW_23: {
+      id: 'SW_23',
+      type: 'turnout',
+      label: '23',
+      pdfX: 144.1,
+      pdfY: 286.2,
+      cx: 155.3,
+      cy: 283.9,
+      facing: 'SW_21',
+      normal: 'TRK_6',
+      reverse: 'SW_25',
+      zones: ['north', 'yard'],
+    },
+    SW_25: {
+      id: 'SW_25',
+      type: 'turnout',
+      label: '25',
+      pdfX: 112.7,
+      pdfY: 304.1,
+      cx: 112.2,
+      cy: 292.0,
+      facing: 'SW_23',
+      normal: 'SW_27',
+      reverse: 'TRK_7',
+      zones: ['north', 'yard'],
+    },
+    SW_27: {
+      id: 'SW_27',
+      type: 'turnout',
+      label: '27',
+      pdfX: 82.4,
+      pdfY: 321.3,
+      cx: 82.1,
+      cy: 308.8,
+      facing: 'SW_25',
+      normal: 'TRK_135M',
+      reverse: 'TRK_MIL',
+      zones: ['north', 'yard'],
+    },
+
+    // ========================
+    // 北端側線端點 (2A牽出線、中油停用支線)
+    // ========================
+    TRK_2A: {
+      id: 'TRK_2A',
+      type: 'track',
+      label: '2A 牽出線',
+      shortLabel: '2A',
+      pdfX: 213.4,
+      pdfY: 156.8,
+      bufferStop: true,
+      pullout: true,
+      length: '45m',
+      zones: ['north', 'yard'],
+    },
+    TRK_CPC: {
+      id: 'TRK_CPC',
+      type: 'track',
+      label: '中油支線(已不使用)',
+      shortLabel: '中油(停用)',
+      pdfX: 144.0,
+      pdfY: 226.0,
+      bufferStop: true,
+      zones: ['north', 'yard'],
+    },
+
+    // ========================
+    // 站場中央股道節點 ((1)~(7)、軍用月台 A汽、135m 西側環線)
+    // ========================
+    TRK_1: {
+      id: 'TRK_1',
+      type: 'track',
+      label: '(1) 東主正線',
+      shortLabel: '(1)東主正線',
+      pdfX: 324.0,
+      pdfY: 365.0,
+      length: '788m',
+      zones: ['north', 'south'],
+    },
+    TRK_2: {
+      id: 'TRK_2',
+      type: 'track',
+      label: '(2) 西主正線',
+      shortLabel: '(2)西主正線',
+      pdfX: 295.2,
+      pdfY: 418.0,
+      length: '691m',
+      zones: ['north', 'south'],
+    },
+    TRK_3: {
+      id: 'TRK_3',
+      type: 'track',
+      label: '(3) 股道',
+      shortLabel: '(3)',
+      pdfX: 244.0,
+      pdfY: 392.0,
+      length: '603m',
+      zones: ['north', 'south', 'yard'],
+    },
+    TRK_4: {
+      id: 'TRK_4',
+      type: 'track',
+      label: '(4) 股道',
+      shortLabel: '(4)',
+      pdfX: 213.8,
+      pdfY: 392.0,
+      length: '440m',
+      zones: ['north', 'south', 'yard'],
+    },
+    TRK_5: {
+      id: 'TRK_5',
+      type: 'track',
+      label: '(5) 股道',
+      shortLabel: '(5)',
+      pdfX: 182.5,
+      pdfY: 392.0,
+      length: '390m',
+      zones: ['north', 'south', 'yard'],
+    },
+    TRK_6: {
+      id: 'TRK_6',
+      type: 'track',
+      label: '(6) 股道',
+      shortLabel: '(6)',
+      pdfX: 144.4,
+      pdfY: 370.0,
+      length: '218m',
+      zones: ['north', 'south', 'yard'],
+    },
+    TRK_7: {
+      id: 'TRK_7',
+      type: 'track',
+      label: '(7) 股道',
+      shortLabel: '(7)',
+      pdfX: 113.1,
+      pdfY: 370.0,
+      length: '190m',
+      zones: ['north', 'south', 'yard'],
+    },
+    TRK_MIL: {
+      id: 'TRK_MIL',
+      type: 'track',
+      label: '軍用月台 (A汽)',
+      shortLabel: '軍用月台',
+      pdfX: 83.2,
+      pdfY: 407.9,
+      bufferStop: true,
+      length: '74m',
+      zones: ['north', 'yard'],
+    },
+    TRK_135M: {
+      id: 'TRK_135M',
+      type: 'track',
+      label: '西側環線 (135m)',
+      shortLabel: '135m線',
+      pdfX: 51.9,
+      pdfY: 378.0,
+      length: '135m',
+      zones: ['north', 'south', 'yard'],
+    },
+
+    // ========================
+    // 南端轉轍器群 (26, 24, 22, 20B/A, 18, 32, 16, 14, 12B/A)
+    // ========================
+    SW_26: {
+      id: 'SW_26',
+      type: 'turnout',
+      label: '26',
+      pdfX: 144.7,
+      pdfY: 440.0,
+      cx: 155.3,
+      cy: 443.1,
+      facing: 'SW_24',
+      normal: 'TRK_6',
+      reverse: 'TRK_7',
+      zones: ['south', 'yard'],
+    },
+    SW_24: {
+      id: 'SW_24',
+      type: 'turnout',
+      label: '24',
+      pdfX: 144.8,
+      pdfY: 472.8,
+      cx: 142.1,
+      cy: 484.8,
+      facing: 'SW_22',
+      normal: 'TRK_135M',
+      reverse: 'SW_26',
+      zones: ['south', 'yard'],
+    },
+    SW_22: {
+      id: 'SW_22',
+      type: 'turnout',
+      label: '22',
+      pdfX: 182.8,
+      pdfY: 495.2,
+      cx: 193.3,
+      cy: 498.6,
+      facing: 'SW_20B',
+      normal: 'TRK_5',
+      reverse: 'SW_24',
+      zones: ['south', 'yard'],
+    },
+    SW_20B: {
+      id: 'SW_20B',
+      type: 'turnout',
+      label: '20B',
+      pdfX: 182.6,
+      pdfY: 512.3,
+      cx: 171.4,
+      cy: 509.1,
+      facing: 'SW_22',
+      normal: 'TRK_78M',
+      reverse: 'SW_20A',
+      pair: '20A',
+      zones: ['south', 'yard'],
+    },
+    SW_20A: {
+      id: 'SW_20A',
+      type: 'turnout',
+      label: '20A',
+      pdfX: 214.1,
+      pdfY: 529.9,
+      cx: 224.8,
+      cy: 532.3,
+      facing: 'SW_18',
+      normal: 'TRK_4',
+      reverse: 'SW_20B',
+      pair: '20B',
+      zones: ['south', 'yard'],
+    },
+    TRK_78M: {
+      id: 'TRK_78M',
+      type: 'track',
+      label: '20B-32區間 (78m)',
+      shortLabel: '78m',
+      pdfX: 182.5,
+      pdfY: 543.0,
+      pullout: true,
+      zones: ['south', 'yard'],
+    },
+    SW_18: {
+      id: 'SW_18',
+      type: 'turnout',
+      label: '18',
+      pdfX: 214.2,
+      pdfY: 554.0,
+      cx: 224.8,
+      cy: 550.9,
+      facing: 'SW_20A',
+      normal: 'SW_16',
+      reverse: 'SW_32',
+      zones: ['south', 'yard'],
+    },
+    SW_32: {
+      id: 'SW_32',
+      type: 'turnout',
+      label: '32',
+      pdfX: 182.3,
+      pdfY: 573.7,
+      cx: 171.4,
+      cy: 577.6,
+      facing: 'TRK_UNI',
+      normal: 'TRK_78M',
+      reverse: 'SW_18',
+      specialWarning: '32號南向為統一支線（已不使用）且橫跨四維路平交道，嚴禁誤入停用支線！',
+      zones: ['south', 'yard'],
+    },
+    TRK_UNI: {
+      id: 'TRK_UNI',
+      type: 'track',
+      label: '統一支線(已不使用)',
+      shortLabel: '統一(停用)',
+      pdfX: 182.3,
+      pdfY: 717.0,
+      bufferStop: true,
+      zones: ['south'],
+    },
+    SW_16: {
+      id: 'SW_16',
+      type: 'turnout',
+      label: '16',
+      pdfX: 244.3,
+      pdfY: 585.5,
+      cx: 232.9,
+      cy: 589.9,
+      facing: 'SW_14',
+      normal: 'TRK_3',
+      reverse: 'SW_18',
+      zones: ['south', 'yard'],
+    },
+    SW_14: {
+      id: 'SW_14',
+      type: 'turnout',
+      label: '14',
+      pdfX: 285.4,
+      pdfY: 631.1,
+      cx: 274.1,
+      cy: 634.1,
+      facing: 'SW_12B',
+      normal: 'TRK_2',
+      reverse: 'SW_16',
+      zones: ['south'],
+    },
+    SW_12B: {
+      id: 'SW_12B',
+      type: 'turnout',
+      label: '12B',
+      pdfX: 283.4,
+      pdfY: 731.9,
+      cx: 272.2,
+      cy: 726.8,
+      facing: 'SW_14',
+      normal: 'S_WEST_MAIN',
+      reverse: 'SW_12A',
+      pair: '12A',
+      zones: ['south'],
+    },
+    SW_12A: {
+      id: 'SW_12A',
+      type: 'turnout',
+      label: '12A',
+      pdfX: 312.3,
+      pdfY: 760.3,
+      cx: 323.0,
+      cy: 763.2,
+      facing: 'S_EAST_MAIN',
+      normal: 'TRK_1',
+      reverse: 'SW_12B',
+      pair: '12B',
+      zones: ['south'],
+    },
+
+    // ========================
+    // 南端進出線 (往台南)
+    // ========================
+    S_EAST_MAIN: {
+      id: 'S_EAST_MAIN',
+      type: 'track',
+      label: '往台南(東正線)',
+      shortLabel: '東正線',
+      pdfX: 312.6,
+      pdfY: 819.4,
+      labelPdfX: 330.0,
+      labelPdfY: 814.0,
+      pullout: true,
+      zones: ['south'],
+    },
+    S_WEST_MAIN: {
+      id: 'S_WEST_MAIN',
+      type: 'track',
+      label: '往台南(西正線)',
+      shortLabel: '西正線',
+      pdfX: 283.8,
+      pdfY: 820.8,
+      labelPdfX: 266.0,
+      labelPdfY: 814.0,
+      pullout: true,
+      zones: ['south'],
+    },
+  };
+
+  /**
+   * 線段定義（所有 waypoints 皆直接取自 永康.pdf 向量折點）
+   */
+  const EDGES = [
+    // ---- (1) 東主正線 & 11A-11B 北渡線 ----
+    { from: 'N_EAST_MAIN', to: 'SW_11A', trackName: '(1)東主正線', mainLine: true },
+    { from: 'N_WEST_MAIN', to: 'SW_11B', trackName: '(2)西主正線', mainLine: true },
+    { from: 'SW_11A', to: 'SW_11B', trackName: '11A-11B渡線' },
+    {
+      from: 'SW_11A',
+      to: 'TRK_1',
+      trackName: '(1)東主正線',
+      mainLine: true,
+      length: '788m',
+      waypoints: [[312.2, 243.4], [324.0, 276.4]],
+    },
+    {
+      from: 'TRK_1',
+      to: 'SW_12A',
+      trackName: '(1)東主正線',
+      mainLine: true,
+      crossing: '四維路平交道 (K351+801.50)',
+      waypoints: [[324.0, 516.5], [312.2, 651.5]],
+    },
+    { from: 'SW_12A', to: 'S_EAST_MAIN', trackName: '(1)東主正線', mainLine: true },
+
+    // ---- (2) 西主正線 & 12A-12B 南渡線 ----
+    { from: 'SW_11B', to: 'SW_13', trackName: '(2)西主正線', mainLine: true },
+    {
+      from: 'SW_13',
+      to: 'TRK_2',
+      trackName: '(2)西主正線',
+      mainLine: true,
+      length: '691m',
+      waypoints: [[283.4, 243.2], [295.2, 276.2]],
+    },
+    {
+      from: 'TRK_2',
+      to: 'SW_14',
+      trackName: '(2)西主正線',
+      mainLine: true,
+      waypoints: [[295.2, 516.5]],
+    },
+    {
+      from: 'SW_14',
+      to: 'SW_12B',
+      trackName: '(2)西主正線',
+      mainLine: true,
+      crossing: '四維路平交道 (K351+801.50)',
+      waypoints: [[283.8, 651.1]],
+    },
+    { from: 'SW_12B', to: 'SW_12A', trackName: '12A-12B渡線' },
+    { from: 'SW_12B', to: 'S_WEST_MAIN', trackName: '(2)西主正線', mainLine: true },
+
+    // ---- (3) 股道 (603m) ----
+    { from: 'SW_13', to: 'SW_15A', trackName: '13-15A連絡線', waypoints: [[243.6, 169.0]] },
+    { from: 'SW_15A', to: 'TRK_3', trackName: '(3)股道', length: '603m' },
+    { from: 'TRK_3', to: 'SW_16', trackName: '(3)股道' },
+    { from: 'SW_16', to: 'SW_14', trackName: '16-14連絡線', waypoints: [[244.3, 600.0]] },
+
+    // ---- (4) 股道 (440m) & 2A 牽出線 (45m) ----
+    { from: 'SW_15A', to: 'SW_15B', trackName: '15A-15B渡線' },
+    { from: 'TRK_2A', to: 'SW_15B', trackName: '2A牽出線', length: '45m' },
+    { from: 'SW_15B', to: 'SW_17', trackName: '(4)股道' },
+    { from: 'SW_17', to: 'TRK_4', trackName: '(4)股道', length: '440m' },
+    { from: 'TRK_4', to: 'SW_20A', trackName: '(4)股道' },
+    { from: 'SW_20A', to: 'SW_18', trackName: '(4)股道' },
+    { from: 'SW_18', to: 'SW_16', trackName: '18-16連絡線', waypoints: [[214.2, 569.5]] },
+
+    // ---- (5) 股道 (390m) & 20A/B 關節式渡線 & 78m & 統一支線(停用) ----
+    { from: 'SW_17', to: 'SW_19', trackName: '17-19連絡線', waypoints: [[182.0, 232.0]] },
+    { from: 'SW_19', to: 'TRK_5', trackName: '(5)股道', length: '390m' },
+    { from: 'TRK_5', to: 'SW_22', trackName: '(5)股道' },
+    { from: 'SW_22', to: 'SW_20B', trackName: '(5)股道' },
+    { from: 'SW_20B', to: 'SW_20A', trackName: '20A-20B渡線(8WK5)' },
+    { from: 'SW_20B', to: 'TRK_78M', trackName: '20B-32區間(78m)', length: '78m' },
+    { from: 'TRK_78M', to: 'SW_32', trackName: '20B-32區間(78m)' },
+    { from: 'SW_18', to: 'SW_32', trackName: '18-32連絡線' },
+    {
+      from: 'SW_32',
+      to: 'TRK_UNI',
+      trackName: '統一支線(已不使用)',
+      crossing: '四維路平交道 (K351+801.50)',
+    },
+
+    // ---- (6) 股道 (218m) & 中油支線(停用) ----
+    { from: 'SW_19', to: 'SW_21', trackName: '19-21連絡線' },
+    { from: 'TRK_CPC', to: 'SW_21', trackName: '中油支線(已不使用)' },
+    { from: 'SW_21', to: 'SW_23', trackName: '(6)股道' },
+    { from: 'SW_23', to: 'TRK_6', trackName: '(6)股道', length: '218m' },
+    { from: 'TRK_6', to: 'SW_26', trackName: '(6)股道' },
+    { from: 'SW_26', to: 'SW_24', trackName: '(6)股道' },
+
+    // ---- (7) 股道 (190m) & 軍用月台 (74m) & 135m 西側環線 ----
+    { from: 'SW_23', to: 'SW_25', trackName: '23-25西梯線' },
+    { from: 'SW_25', to: 'TRK_7', trackName: '(7)股道', length: '190m' },
+    { from: 'TRK_7', to: 'SW_26', trackName: '(7)股道', waypoints: [[113.4, 423.0]] },
+    { from: 'SW_25', to: 'SW_27', trackName: '25-27西梯線' },
+    { from: 'SW_27', to: 'TRK_MIL', trackName: '軍用月台(A汽)', length: '74m' },
+    { from: 'SW_27', to: 'TRK_135M', trackName: '西側環線(135m)', length: '135m', waypoints: [[51.5, 338.4]] },
+    { from: 'TRK_135M', to: 'SW_24', trackName: '西側環線(135m)', waypoints: [[52.3, 418.1]] },
+    { from: 'SW_24', to: 'SW_22', trackName: '24-22連絡線' },
+  ];
+
+  const LANDMARKS = {
+    platforms: [
+      {
+        id: 'PLAT_1',
+        label: '第一月台',
+        pdfX1: 336.2,
+        pdfY1: 331.0,
+        pdfX2: 361.2,
+        pdfY2: 451.3,
+        zones: ['north', 'south'],
+      },
+      {
+        id: 'PLAT_2',
+        label: '第二月台',
+        pdfX1: 256.7,
+        pdfY1: 331.0,
+        pdfX2: 281.8,
+        pdfY2: 453.6,
+        zones: ['north', 'south', 'yard'],
+      },
+      {
+        id: 'PLAT_MIL',
+        label: 'A汽',
+        pdfX1: 79.2,
+        pdfY1: 406.8,
+        pdfX2: 86.9,
+        pdfY2: 422.2,
+        zones: ['north', 'yard'],
+      },
+    ],
+    crossings: [
+      {
+        id: 'XING_SIWEI',
+        label: '四維路平交道',
+        pdfX1: 168.0,
+        pdfY1: 641.8,
+        pdfX2: 342.0,
+        pdfY2: 641.8,
+        labelPdfX: 378.0,
+        labelPdfY: 641.8,
+        zones: ['south'],
+      },
+    ],
+    buildings: [
+      {
+        id: 'BLD_STATION',
+        label: '永康車站',
+        pdfX: 380.0,
+        pdfY: 460.8,
+        w: 28,
+        h: 41,
+        primary: true,
+        zones: ['south'],
+      },
+      {
+        id: 'BLD_MAINT',
+        label: '道班房',
+        pdfX: 376.5,
+        pdfY: 367.5,
+        w: 17,
+        h: 38,
+        zones: ['north', 'south'],
+      },
+    ],
+    directions: [
+      {
+        id: 'DIR_N',
+        label: '↑ 往新市 (北 N)',
+        flippedLabel: '↓ 往新市 (北 N)',
+        pdfX: 298.0,
+        pdfY: 28.0,
+        zones: ['north'],
+      },
+      {
+        id: 'DIR_S',
+        label: '↓ 往台南 (南 S)',
+        flippedLabel: '↑ 往台南 (南 S)',
+        pdfX: 298.0,
+        pdfY: 834.0,
+        zones: ['south'],
+      },
+    ],
+  };
+
+  function isNodeInZone(node, zoneId) {
+    if (zoneId === 'all') return true;
+    return Array.isArray(node.zones) && node.zones.includes(zoneId);
+  }
+
+  function isEdgeInZone(edge, zoneId) {
+    if (zoneId === 'all') return true;
+    const n1 = NODES[edge.from];
+    const n2 = NODES[edge.to];
+    return isNodeInZone(n1, zoneId) && isNodeInZone(n2, zoneId);
+  }
+
+  function getZoneViewBox(zoneId, orientation = 'NS') {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    const include = (px, py) => {
+      const p = toScreen(px, py, orientation);
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    };
+
+    Object.values(NODES).forEach((n) => {
+      if (isNodeInZone(n, zoneId)) {
+        include(n.pdfX, n.pdfY);
+        if (n.cx != null) include(n.cx, n.cy);
+      }
+    });
+    LANDMARKS.directions.forEach((d) => {
+      if (zoneId === 'all' || d.zones.includes(zoneId)) include(d.pdfX, d.pdfY);
+    });
+    LANDMARKS.buildings.forEach((b) => {
+      if (zoneId === 'all' || b.zones.includes(zoneId)) include(b.pdfX + b.w / 2, b.pdfY);
+    });
+
+    const w = Math.max(120, maxX - minX);
+    const h = Math.max(140, maxY - minY);
+    const padX = Math.max(22, w * 0.09);
+    const padY = Math.max(46, h * 0.085);
+    return {
+      x: minX - padX,
+      y: minY - padY,
+      w: w + padX * 2,
+      h: h + padY * 2,
+    };
+  }
+
+  XY.CAD_W = CAD_W;
+  XY.CAD_H = CAD_H;
+  XY.STATION_META = STATION_META;
+  XY.toScreen = toScreen;
+  XY.NODES = NODES;
+  XY.EDGES = EDGES;
+  XY.LANDMARKS = LANDMARKS;
+  XY.isNodeInZone = isNodeInZone;
+  XY.isEdgeInZone = isEdgeInZone;
+  XY.getZoneViewBox = getZoneViewBox;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>/* router.js */
+/**
+ * 新營站調車進路演算與開通方向分析引擎（支援軌道任意兩點排路）
+ *
+ * 核心能力：
+ * 1. snapToTrack(screenX, screenY, orientation, zoneId)：將使用者點擊位置貼合至最近的有效軌道線段。
+ * 2. findRouteBetweenPoints(pStart, pEnd, orientation)：支援軌道上任意兩點（含同線段、跨多道岔）的單段無折返排路。
+ * 3. 開通方向判讀（不使用定／反位術語）：
+ *    - 'straight' (綠)：直行開通
+ *    - 'left'     (藍)：往左開通（依當前畫面視角動態計算，翻轉 180° 後自動更新）
+ *    - 'right'    (黃)：往右開通（依當前畫面視角動態計算，翻轉 180° 後自動更新）
+ * 4. 危險判讀：背向轉轍器（擠岔／出軌高風險）、平交道、58 號台糖共用道岔、止衝擋。
+ */
+
+(function (global) {
+  const XY = (global.XY = global.XY || {});
+  const { NODES, EDGES, toScreen, isEdgeInZone } = XY;
+
+  const ADJ = {};
+  const EDGE_MAP = new Map();
+
+  function edgeKey(a, b) {
+    return a < b ? `${a}__${b}` : `${b}__${a}`;
+  }
+
+  function initGraph() {
+    Object.keys(NODES).forEach((id) => {
+      ADJ[id] = [];
+    });
+    EDGES.forEach((edge, idx) => {
+      if (!NODES[edge.from] || !NODES[edge.to]) return;
+      ADJ[edge.from].push(edge.to);
+      ADJ[edge.to].push(edge.from);
+      EDGE_MAP.set(edgeKey(edge.from, edge.to), { ...edge, index: idx });
+    });
+  }
+
+  initGraph();
+
+  function getEdge(a, b) {
+    return EDGE_MAP.get(edgeKey(a, b)) || null;
+  }
+
+  /**
+   * 取得一條線段在 PDF 原始座標系下的完整折線頂點陣列 [[px, py], ...]
+   */
+  function getEdgeRawPdfPoints(edge, forward = true) {
+    const n1 = NODES[edge.from];
+    const n2 = NODES[edge.to];
+    const wps = edge.waypoints ? edge.waypoints : [];
+    const pts = [[n1.pdfX, n1.pdfY], ...wps, [n2.pdfX, n2.pdfY]];
+    return forward ? pts : pts.reverse();
+  }
+
+  /**
+   * 沿著折線依比例 t (0..1) 內插求座標，或擷取 t1..t2 的子折線
+   */
+  function slicePolyline(pts, tStart, tEnd) {
+    const segLens = [];
+    let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const len = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      segLens.push(len);
+      total += len;
+    }
+    if (total === 0) return [pts[0], pts[pts.length - 1]];
+
+    const reverse = tStart > tEnd;
+    const a = Math.min(tStart, tEnd) * total;
+    const b = Math.max(tStart, tEnd) * total;
+
+    const out = [];
+    let acc = 0;
+    for (let i = 0; i < segLens.length; i++) {
+      const sLen = segLens[i];
+      const sStart = acc;
+      const sEnd = acc + sLen;
+
+      if (sEnd >= a && sStart <= b) {
+        const localA = Math.max(0, (a - sStart) / (sLen || 1));
+        const localB = Math.min(1, (b - sStart) / (sLen || 1));
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const ptA = [p1[0] + (p2[0] - p1[0]) * localA, p1[1] + (p2[1] - p1[1]) * localA];
+        const ptB = [p1[0] + (p2[0] - p1[0]) * localB, p1[1] + (p2[1] - p1[1]) * localB];
+        if (out.length === 0) out.push(ptA);
+        out.push(ptB);
+      }
+      acc = sEnd;
+    }
+    if (out.length < 2) {
+      out.push(pts[0], pts[pts.length - 1]);
+    }
+    return reverse ? out.reverse() : out;
+  }
+
+  function pointOnPolyline(pts, t) {
+    const sliced = slicePolyline(pts, t, t);
+    return sliced[0];
+  }
+
+  /**
+   * 將螢幕 SVG 座標 (sx, sy) 投影至最近的可見軌道線段上
+   */
+  function snapToTrack(sx, sy, orientation = 'NS', zoneId = 'all', maxDist = 42) {
+    let best = null;
+
+    EDGES.forEach((edge, edgeIndex) => {
+      if (!isEdgeInZone(edge, zoneId)) return;
+      const rawPdf = getEdgeRawPdfPoints(edge, true);
+      const screenPts = rawPdf.map(([px, py]) => toScreen(px, py, orientation));
+
+      let totalLen = 0;
+      const segLens = [];
+      for (let i = 0; i < screenPts.length - 1; i++) {
+        const len = Math.hypot(screenPts[i + 1].x - screenPts[i].x, screenPts[i + 1].y - screenPts[i].y);
+        segLens.push(len);
+        totalLen += len;
+      }
+      if (totalLen === 0) return;
+
+      let accLen = 0;
+      for (let i = 0; i < screenPts.length - 1; i++) {
+        const p1 = screenPts[i];
+        const p2 = screenPts[i + 1];
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const lenSq = dx * dx + dy * dy;
+        let u = lenSq > 0 ? ((sx - p1.x) * dx + (sy - p1.y) * dy) / lenSq : 0;
+        u = Math.max(0, Math.min(1, u));
+
+        const projX = p1.x + dx * u;
+        const projY = p1.y + dy * u;
+        const dist = Math.hypot(sx - projX, sy - projY);
+
+        if (dist <= maxDist && (!best || dist < best.dist)) {
+          const t = Math.max(0.02, Math.min(0.98, (accLen + segLens[i] * u) / totalLen));
+          const [pdfX, pdfY] = pointOnPolyline(rawPdf, t);
+          best = {
+            edgeIndex,
+            t,
+            pdfX,
+            pdfY,
+            dist,
+            trackName: edge.trackName,
+            from: edge.from,
+            to: edge.to,
+          };
+        }
+        accLen += segLens[i];
+      }
+    });
+
+    return best;
+  }
+
+  /**
+   * 轉轍器無折返物理限制：回傳從 prevId 進入 currId 後合法的下一個節點清單
+   */
+  function getAllowedNextNodes(prevId, currId) {
+    const node = NODES[currId];
+    if (!node) return [];
+    if (node.type === 'turnout') {
+      if (prevId === node.facing) {
+        return [node.normal, node.reverse].filter(Boolean);
+      }
+      if (prevId === node.normal || prevId === node.reverse) {
+        return node.facing ? [node.facing] : [];
+      }
+      return [];
+    }
+    return (ADJ[currId] || []).filter((nextId) => nextId !== prevId);
+  }
+
+  /**
+   * 依當前畫面方向計算轉轍器的「開通方向」（完全不用定/反位字眼）
+   * - 直行 (straight) → 綠色
+   * - 往左開 (left)   → 天藍色
+   * - 往右開 (right)  → 琥珀黃
+   */
+  function computeOpenDirection(turnoutNode, usedLegId, orientation) {
+    // 若使用直行股 (normal)，標示為「直行」
+    if (usedLegId === turnoutNode.normal) {
+      const pS = toScreen(turnoutNode.pdfX, turnoutNode.pdfY, orientation);
+      const targetNode = NODES[usedLegId];
+      const pT = toScreen(targetNode.pdfX, targetNode.pdfY, orientation);
+      const dy = pT.y - pS.y;
+      return {
+        openDir: 'straight',
+        openArrow: dy < 0 ? '↑' : '↓',
+        openLabel: '直行',
+      };
+    }
+
+    // 若使用分歧股 (reverse)，依當前畫面視角判斷該分歧股在轉轍器的「左」或「右」側
+    const pS = toScreen(turnoutNode.pdfX, turnoutNode.pdfY, orientation);
+    const edge = getEdge(turnoutNode.id, usedLegId);
+    let targetPdf;
+    if (edge && edge.waypoints && edge.waypoints.length > 0) {
+      targetPdf = edge.from === turnoutNode.id ? edge.waypoints[0] : edge.waypoints[edge.waypoints.length - 1];
+    } else {
+      const tNode = NODES[usedLegId];
+      targetPdf = [tNode.pdfX, tNode.pdfY];
+    }
+    const pT = toScreen(targetPdf[0], targetPdf[1], orientation);
+    const dx = pT.x - pS.x;
+    const dy = pT.y - pS.y;
+
+    if (dx < -2) {
+      return {
+        openDir: 'left',
+        openArrow: dy < 0 ? '↖' : '↙',
+        openLabel: '往左開',
+      };
+    }
+    if (dx > 2) {
+      return {
+        openDir: 'right',
+        openArrow: dy < 0 ? '↗' : '↘',
+        openLabel: '往右開',
+      };
+    }
+
+    // 垂直分歧時的備援：以外積判斷左右
+    const pF = toScreen(NODES[turnoutNode.facing].pdfX, NODES[turnoutNode.facing].pdfY, orientation);
+    const vx = pS.x - pF.x;
+    const vy = pS.y - pF.y;
+    const cross = vx * dy - vy * dx;
+    const isLeft = cross < 0;
+    return {
+      openDir: isLeft ? 'left' : 'right',
+      openArrow: isLeft ? '←' : '→',
+      openLabel: isLeft ? '往左開' : '往右開',
+    };
+  }
+
+  /**
+   * 計算軌道上「任意兩點」間的單段無折返進路
+   * @param {object} pStart { edgeIndex, t, pdfX, pdfY, trackName }
+   * @param {object} pEnd   { edgeIndex, t, pdfX, pdfY, trackName }
+   * @param {'NS'|'SN'} orientation
+   */
+  function findRouteBetweenPoints(pStart, pEnd, orientation = 'NS') {
+    if (!pStart || !pEnd) return null;
+
+    // 情況 A：兩點在同一條線段上 → 直接畫出子線段（不經過任何轉轍器）
+    if (pStart.edgeIndex === pEnd.edgeIndex) {
+      const edge = EDGES[pStart.edgeIndex];
+      const rawPts = getEdgeRawPdfPoints(edge, true);
+      const subPdfPts = slicePolyline(rawPts, pStart.t, pEnd.t);
+      const crossings = edge.crossing ? [edge.crossing] : [];
+      return buildRouteResult({
+        pStart,
+        pEnd,
+        segments: [{ edge, pdfPts: subPdfPts }],
+        nodePath: [],
+        crossings,
+        endBufferStop: false,
+        orientation,
+      });
+    }
+
+    // 情況 B：不同線段 → 以有向狀態 (prev -> curr) 執行 Dijkstra
+    const startEdge = EDGES[pStart.edgeIndex];
+    const endEdge = EDGES[pEnd.edgeIndex];
+
+    const pq = [];
+    const bestCost = new Map();
+
+    // 從起點線段的兩個方向啟動：
+    // 方向 1：往 startEdge.to 前進（視為從 startEdge.from 進入 startEdge.to）
+    // 方向 2：往 startEdge.from 前進（視為從 startEdge.to 進入 startEdge.from）
+    const initMoves = [
+      { prev: startEdge.from, curr: startEdge.to, startExit: startEdge.to },
+      { prev: startEdge.to, curr: startEdge.from, startExit: startEdge.from },
+    ];
+
+    for (const m of initMoves) {
+      const key = `${m.prev}->${m.curr}`;
+      bestCost.set(key, 10);
+      pq.push({
+        cost: 10,
+        prev: m.prev,
+        curr: m.curr,
+        nodes: [m.prev, m.curr],
+      });
+    }
+
+    let solutionNodes = null;
+
+    while (pq.length > 0) {
+      pq.sort((a, b) => a.cost - b.cost);
+      const top = pq.shift();
+      const { cost, prev, curr, nodes } = top;
+
+      // 檢查是否剛踏上終點線段 endEdge
+      const edgeTraversed = getEdge(prev, curr);
+      if (edgeTraversed && edgeTraversed.index === pEnd.edgeIndex) {
+        solutionNodes = nodes;
+        break;
+      }
+
+      const nextList = getAllowedNextNodes(prev, curr);
+      for (const nextId of nextList) {
+        // 允許終點線段的另一端出現在起點線段鄰接以外；禁止重複經過同一節點
+        if (nodes.slice(1).includes(nextId)) continue;
+
+        let stepCost = 10;
+        const currNode = NODES[curr];
+        if (currNode && currNode.type === 'turnout') {
+          const isReverse =
+            (prev === currNode.facing && nextId === currNode.reverse) ||
+            (prev === currNode.reverse && nextId === currNode.facing);
+          if (isReverse) stepCost += 3;
+        }
+
+        const newCost = cost + stepCost;
+        const stateKey = `${curr}->${nextId}`;
+        if (bestCost.has(stateKey) && bestCost.get(stateKey) <= newCost) continue;
+        bestCost.set(stateKey, newCost);
+        pq.push({
+          cost: newCost,
+          prev: curr,
+          curr: nextId,
+          nodes: [...nodes, nextId],
+        });
+      }
+    }
+
+    if (!solutionNodes) return null;
+
+    // 組裝精確截切首尾後的線段列表
+    const segments = [];
+    const crossingsSet = new Set();
+
+    for (let i = 0; i < solutionNodes.length - 1; i++) {
+      const a = solutionNodes[i];
+      const b = solutionNodes[i + 1];
+      const edge = getEdge(a, b);
+      if (!edge) continue;
+
+      const forward = a === edge.from;
+      const rawPts = getEdgeRawPdfPoints(edge, true);
+
+      let pdfPts;
+      if (i === 0) {
+        // 第一段：從 pStart.t 到 a->b 的終端 (1 或 0)
+        const targetT = forward ? 1 : 0;
+        pdfPts = slicePolyline(rawPts, pStart.t, targetT);
+      } else if (i === solutionNodes.length - 2) {
+        // 最後一段：從 a->b 的起始端 (0 或 1) 到 pEnd.t
+        const fromT = forward ? 0 : 1;
+        pdfPts = slicePolyline(rawPts, fromT, pEnd.t);
+      } else {
+        pdfPts = forward ? rawPts : [...rawPts].reverse();
+      }
+
+      if (edge.crossing) crossingsSet.add(edge.crossing);
+      segments.push({ edge, pdfPts });
+    }
+
+    // 檢查終點附近是否指向止衝擋端點
+    const lastA = solutionNodes[solutionNodes.length - 2];
+    const lastB = solutionNodes[solutionNodes.length - 1];
+    const endBufferStop = Boolean(NODES[lastB]?.bufferStop);
+
+    return buildRouteResult({
+      pStart,
+      pEnd,
+      segments,
+      nodePath: solutionNodes,
+      crossings: Array.from(crossingsSet),
+      endBufferStop,
+      endBufferNode: endBufferStop ? NODES[lastB] : null,
+      orientation,
+    });
+  }
+
+  /**
+   * 建構完整路線分析結果（開通方向、背向警示、風險總覽）
+   */
+  function buildRouteResult({
+    pStart,
+    pEnd,
+    segments,
+    nodePath,
+    crossings,
+    endBufferStop,
+    endBufferNode,
+    orientation,
+  }) {
+    const turnouts = [];
+    const turnoutMap = {};
+
+    for (let i = 1; i < nodePath.length - 1; i++) {
+      const prevId = nodePath[i - 1];
+      const currId = nodePath[i];
+      const nextId = nodePath[i + 1];
+      const node = NODES[currId];
+      if (!node || node.type !== 'turnout') continue;
+
+      const isFacing = prevId === node.facing;
+      const approach = isFacing ? 'facing' : 'trailing';
+      const usedLegId = isFacing ? nextId : prevId;
+      const dirInfo = computeOpenDirection(node, usedLegId, orientation);
+
+      const item = {
+        seq: turnouts.length + 1,
+        id: currId,
+        label: node.label,
+        openDir: dirInfo.openDir,     // 'straight' | 'left' | 'right'
+        openArrow: dirInfo.openArrow, // '↑' | '↓' | '↖' | '↙' | '↗' | '↘'
+        openLabel: dirInfo.openLabel, // '直行' | '往左開' | '往右開'
+        usedLegId,
+        approach,
+        isTrailing: approach === 'trailing',
+        pair: node.pair || null,
+        specialWarning: node.specialWarning || null,
+      };
+      turnouts.push(item);
+      turnoutMap[currId] = item;
+    }
+
+    // CAD 座標系中 pdfY 增加＝往南，減少＝往北（可由 STATION_META 自訂鄰站方向文字）
+    const meta = XY.STATION_META || {};
+    const deltaPdfY = pEnd.pdfY - pStart.pdfY;
+    let directionText = '橫向移車';
+    if (deltaPdfY > 10) directionText = meta.southDirLabel || '往南';
+    else if (deltaPdfY < -10) directionText = meta.northDirLabel || '往北';
+
+    const trailingTurnouts = turnouts.filter((t) => t.isTrailing);
+    const specialTurnouts = turnouts.filter((t) => t.specialWarning);
+
+    const risks = [];
+    if (trailingTurnouts.length > 0) {
+      risks.push({
+        level: 'danger',
+        title: `背向轉轍器 ${trailingTurnouts.length} 處（嚴防擠岔出軌）`,
+        detail: trailingTurnouts.map((t) => `${t.label}號(${t.openArrow}${t.openLabel})`).join('、'),
+      });
+    }
+    specialTurnouts.forEach((t) => {
+      risks.push({
+        level: 'danger',
+        title: `${t.label}號 特殊道岔警示`,
+        detail: t.specialWarning,
+      });
+    });
+    if (crossings.length > 0) {
+      risks.push({
+        level: 'warning',
+        title: `行經平交道：${crossings.join('、')}`,
+        detail: '確認遮斷警報正常與平交道淨空。',
+      });
+    }
+    if (endBufferStop && endBufferNode) {
+      risks.push({
+        level: 'warning',
+        title: `前方為止衝擋（${endBufferNode.label}）`,
+        detail: '注意控速與末端距離，嚴防衝撞止衝擋。',
+      });
+    }
+
+    return {
+      pStart,
+      pEnd,
+      segments,
+      nodePath,
+      turnouts,
+      turnoutMap,
+      directionText,
+      crossings,
+      trailingCount: trailingTurnouts.length,
+      risks,
+    };
+  }
+
+  /**
+   * 當兩點無法單段直達時，自動推薦可折返的牽出線（以該線段中點為目標）
+   */
+  function suggestReversalPullouts(pStart, pEnd, orientation = 'NS', zoneId = 'all') {
+    const suggestions = [];
+    const seen = new Set();
+
+    EDGES.forEach((edge, idx) => {
+      if (!isEdgeInZone(edge, zoneId)) return;
+      const n1 = NODES[edge.from];
+      const n2 = NODES[edge.to];
+      const pullNode = n1.pullout ? n1 : n2.pullout ? n2 : null;
+      if (!pullNode || seen.has(pullNode.id)) return;
+      seen.add(pullNode.id);
+
+      const rawPts = getEdgeRawPdfPoints(edge, true);
+      const t = pullNode.id === edge.from ? 0.15 : 0.85;
+      const [pdfX, pdfY] = pointOnPolyline(rawPts, t);
+      const midPt = { edgeIndex: idx, t, pdfX, pdfY, trackName: pullNode.label };
+
+      const leg1 = findRouteBetweenPoints(pStart, midPt, orientation);
+      if (!leg1) return;
+      const leg2 = findRouteBetweenPoints(midPt, pEnd, orientation);
+      if (!leg2) return;
+
+      suggestions.push({
+        id: pullNode.id,
+        label: pullNode.label,
+        point: midPt,
+        totalSwitches: leg1.turnouts.length + leg2.turnouts.length,
+      });
+    });
+
+    suggestions.sort((a, b) => a.totalSwitches - b.totalSwitches);
+    return suggestions.slice(0, 4);
+  }
+
+  XY.getEdge = getEdge;
+  XY.getEdgeRawPdfPoints = getEdgeRawPdfPoints;
+  XY.snapToTrack = snapToTrack;
+  XY.findRouteBetweenPoints = findRouteBetweenPoints;
+  XY.suggestReversalPullouts = suggestReversalPullouts;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>/* app.js */
+(function () {
+  const {
+    NODES,
+    EDGES,
+    LANDMARKS,
+    toScreen,
+    getZoneViewBox,
+    getEdge,
+    getEdgeRawPdfPoints,
+    snapToTrack,
+    findRouteBetweenPoints,
+  } = window.XY;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const state = {
+    orientation: 'NS',
+    theme: 'ep',
+    startPt: null,
+    endPt: null,
+    route: null,
+    viewBox: { x: 40, y: 20, w: 400, h: 820 },
+  };
+
+  const svg = document.getElementById('stationSvg');
+  const elWatermark = document.getElementById('watermark');
+  const elBtnFlip = document.getElementById('btnFlip');
+  const elBtnClear = document.getElementById('btnClear');
+  const elBtnTheme = document.getElementById('btnTheme');
+  const elToast = document.getElementById('toast');
+
+  const layers = {
+    landmarks: document.getElementById('layerLandmarks'),
+    tracks: document.getElementById('layerTracks'),
+    crossings: document.getElementById('layerCrossings'),
+    route: document.getElementById('layerRoute'),
+    labels: document.getElementById('layerLabels'),
+    turnouts: document.getElementById('layerTurnouts'),
+    pins: document.getElementById('layerPins'),
+  };
+
+  function el(tag, attrs = {}, text = null) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+    }
+    if (text !== null) node.textContent = text;
+    return node;
+  }
+
+  function isUnusedNode(n) {
+    return Boolean(n && (n.unused || (n.label && (n.label.includes('停用') || n.label.includes('已不使用')))));
+  }
+
+  function isUnusedEdge(e) {
+    return Boolean(
+      e.unused ||
+        (e.trackName && (e.trackName.includes('停用') || e.trackName.includes('已不使用'))) ||
+        isUnusedNode(NODES[e.from]) ||
+        isUnusedNode(NODES[e.to])
+    );
+  }
+
+  function ptsToD(pdfPts) {
+    return pdfPts
+      .map(([px, py], i) => {
+        const p = toScreen(px, py, state.orientation);
+        return (i === 0 ? 'M' : 'L') + ' ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+      })
+      .join(' ');
+  }
+
+  function clientToSvg(cx, cy) {
+    const ctm = svg.getScreenCTM();
+    if (ctm) {
+      const pt = svg.createSVGPoint();
+      pt.x = cx;
+      pt.y = cy;
+      const r = pt.matrixTransform(ctm.inverse());
+      return { x: r.x, y: r.y };
+    }
+    const rect = svg.getBoundingClientRect();
+    return {
+      x: state.viewBox.x + ((cx - rect.left) / (rect.width || 1)) * state.viewBox.w,
+      y: state.viewBox.y + ((cy - rect.top) / (rect.height || 1)) * state.viewBox.h,
+    };
+  }
+
+  function unitsPerPx() {
+    const ctm = svg.getScreenCTM();
+    if (ctm && ctm.a > 0) return 1 / ctm.a;
+    const rect = svg.getBoundingClientRect();
+    return Math.max(state.viewBox.w / (rect.width || 1), state.viewBox.h / (rect.height || 1));
+  }
+
+  function fitBox(box) {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return { ...box };
+    const ca = rect.width / rect.height;
+    const ba = box.w / box.h;
+    if (ca > ba) {
+      const nw = box.h * ca;
+      return { x: box.x - (nw - box.w) / 2, y: box.y, w: nw, h: box.h };
+    }
+    const nh = box.w / ca;
+    return { x: box.x, y: box.y - (nh - box.h) / 2, w: box.w, h: nh };
+  }
+
+  function applyViewBox() {
+    const { x, y, w, h } = state.viewBox;
+    svg.setAttribute('viewBox', x.toFixed(1) + ' ' + y.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1));
+  }
+
+  function resetView() {
+    state.viewBox = fitBox(getZoneViewBox('all', state.orientation));
+    applyViewBox();
+  }
+
+  function zoomBy(factor, cx = null, cy = null) {
+    const anchor =
+      cx !== null && cy !== null
+        ? clientToSvg(cx, cy)
+        : { x: state.viewBox.x + state.viewBox.w / 2, y: state.viewBox.y + state.viewBox.h / 2 };
+    const nw = Math.min(1400, Math.max(70, state.viewBox.w * factor));
+    const scale = nw / state.viewBox.w;
+    state.viewBox.x = anchor.x - (anchor.x - state.viewBox.x) * scale;
+    state.viewBox.y = anchor.y - (anchor.y - state.viewBox.y) * scale;
+    state.viewBox.w = nw;
+    state.viewBox.h = state.viewBox.h * scale;
+    applyViewBox();
+  }
+
+  function render() {
+    Object.values(layers).forEach((g) => (g.innerHTML = ''));
+
+    const isNS = state.orientation === 'NS';
+    const meta = window.XY.STATION_META || { name: '台鐵場站' };
+    elWatermark.textContent = meta.name + ' · ' + (isNS ? '上N下S' : '上S下N');
+    elBtnClear.disabled = !state.startPt && !state.endPt;
+    svg.classList.toggle('has-route', Boolean(state.route));
+
+    if (state.startPt && state.endPt && !state.route) {
+      elToast.hidden = false;
+      elToast.textContent = '需折返・請先改點牽出線';
+    } else {
+      elToast.hidden = true;
+    }
+
+    // 1. 地標
+    for (const p of LANDMARKS.platforms) {
+      const a = toScreen(p.pdfX1, p.pdfY1, state.orientation);
+      const b = toScreen(p.pdfX2, p.pdfY2, state.orientation);
+      const x = Math.min(a.x, b.x);
+      const y = Math.min(a.y, b.y);
+      const w = Math.abs(b.x - a.x);
+      const h = Math.abs(b.y - a.y);
+      layers.landmarks.appendChild(el('rect', { x, y, width: w, height: h, class: 'platform-rect' }));
+      layers.landmarks.appendChild(el('text', { x: x + w / 2, y: y + h / 2, class: 'landmark-text' }, p.label));
+    }
+
+    for (const b of LANDMARKS.buildings) {
+      const c = toScreen(b.pdfX, b.pdfY, state.orientation);
+      layers.landmarks.appendChild(
+        el('rect', {
+          x: c.x - b.w / 2,
+          y: c.y - b.h / 2,
+          width: b.w,
+          height: b.h,
+          class: b.primary ? 'building-rect primary' : 'building-rect',
+        })
+      );
+      layers.landmarks.appendChild(
+        el('text', { x: c.x, y: c.y, class: b.primary ? 'landmark-text primary' : 'landmark-text' }, b.label)
+      );
+    }
+
+    for (const d of LANDMARKS.directions) {
+      const c = toScreen(d.pdfX, d.pdfY, state.orientation);
+      layers.landmarks.appendChild(
+        el('text', { x: c.x, y: c.y, class: 'direction-text' }, isNS ? d.label : d.flippedLabel)
+      );
+    }
+
+    // 2. 軌道（停用支線自動改以虛線呈現）
+    EDGES.forEach((edge, idx) => {
+      const d = ptsToD(getEdgeRawPdfPoints(edge, true));
+      const unused = isUnusedEdge(edge);
+      const cls = unused ? 'track-line unused-line' : edge.mainLine ? 'track-line main-line' : 'track-line';
+      layers.tracks.appendChild(el('path', { d, class: cls }));
+      layers.tracks.appendChild(el('path', { d, class: 'track-hit', 'data-edge': idx }));
+    });
+
+    // 3. 平交道
+    const activeCrossings = new Set(state.route?.crossings || []);
+    for (const x of LANDMARKS.crossings) {
+      const a = toScreen(x.pdfX1, x.pdfY1, state.orientation);
+      const b = toScreen(x.pdfX2, x.pdfY2, state.orientation);
+      const hit = [...activeCrossings].some((c) => c.includes(x.label.slice(0, 4)));
+      layers.crossings.appendChild(
+        el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: hit ? 'crossing-band active' : 'crossing-band' })
+      );
+      const lp = toScreen(x.labelPdfX, x.labelPdfY, state.orientation);
+      layers.crossings.appendChild(
+        el('text', { x: lp.x, y: lp.y, class: 'crossing-text' }, hit ? '⚠ ' + x.label : x.label)
+      );
+    }
+
+    // 4. 發光進路 + 開通股亮線
+    const tMap = state.route?.turnoutMap || {};
+    if (state.route) {
+      for (const seg of state.route.segments) {
+        const d = ptsToD(seg.pdfPts);
+        layers.route.appendChild(el('path', { d, class: 'route-glow' }));
+        layers.route.appendChild(el('path', { d, class: 'route-flow' }));
+      }
+      for (const t of state.route.turnouts) {
+        const sw = NODES[t.id];
+        const edge = getEdge(t.id, t.usedLegId);
+        if (!edge) continue;
+        const pS = toScreen(sw.pdfX, sw.pdfY, state.orientation);
+        let nextPdf;
+        if (edge.waypoints && edge.waypoints.length) {
+          nextPdf = edge.from === t.id ? edge.waypoints[0] : edge.waypoints[edge.waypoints.length - 1];
+        } else {
+          const nn = NODES[t.usedLegId];
+          nextPdf = [nn.pdfX, nn.pdfY];
+        }
+        const pN = toScreen(nextPdf[0], nextPdf[1], state.orientation);
+        const dx = pN.x - pS.x;
+        const dy = pN.y - pS.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const len = Math.min(18, dist * 0.7);
+        layers.route.appendChild(
+          el('line', {
+            x1: pS.x,
+            y1: pS.y,
+            x2: pS.x + (dx / dist) * len,
+            y2: pS.y + (dy / dist) * len,
+            class: 'blade-hl blade-' + t.openDir,
+          })
+        );
+      }
+    }
+
+    // 5. 股道標籤＋直接內建有效長＋止衝擋
+    for (const n of Object.values(NODES)) {
+      if (n.type !== 'track') continue;
+      const pt = toScreen(n.pdfX, n.pdfY, state.orientation);
+      const unused = isUnusedNode(n);
+
+      if (n.bufferStop) {
+        layers.labels.appendChild(
+          el('line', { x1: pt.x - 4.5, y1: pt.y, x2: pt.x + 4.5, y2: pt.y, class: 'buffer-stop' })
+        );
+      }
+      if (n.hideLabel) continue;
+
+      const hasLen = Boolean(n.length && !n.shortLabel.includes(n.length));
+      const labelCls = unused
+        ? 'track-label unused-label'
+        : n.bufferStop
+        ? 'track-label end-label'
+        : 'track-label';
+
+      const lpt = toScreen(
+        n.labelPdfX != null ? n.labelPdfX : n.pdfX,
+        n.labelPdfY != null ? n.labelPdfY : n.pdfY,
+        state.orientation
+      );
+
+      if (n.bufferStop) {
+        const isNorth = n.pdfY < 420;
+        const sign = (isNorth && isNS) || (!isNorth && !isNS) ? -1 : 1;
+        const ty = lpt.y + sign * 8.5;
+        const text = hasLen ? n.shortLabel + ' ' + n.length : n.shortLabel;
+        layers.labels.appendChild(el('text', { x: lpt.x, y: ty, class: labelCls }, text));
+      } else {
+        layers.labels.appendChild(el('text', { x: lpt.x, y: lpt.y, class: labelCls }, n.shortLabel));
+        if (hasLen) {
+          layers.labels.appendChild(el('text', { x: lpt.x, y: lpt.y + 8.5, class: 'track-len' }, n.length));
+        }
+      }
+    }
+
+    // 6. 轉轍器（進路道岔圓內僅顯示「編號 + 放大箭頭」，背向套紅圈）
+    const swNodes = Object.values(NODES).filter((n) => n.type === 'turnout');
+    swNodes.sort((a, b) => (tMap[a.id] ? 1 : 0) - (tMap[b.id] ? 1 : 0));
+
+    for (const n of swNodes) {
+      const j = toScreen(n.pdfX, n.pdfY, state.orientation);
+      const c = toScreen(n.cx != null ? n.cx : n.pdfX, n.cy != null ? n.cy : n.pdfY, state.orientation);
+      const info = tMap[n.id];
+
+      const g = el('g', {
+        class: info ? 'turnout-group on-route dir-' + info.openDir : 'turnout-group',
+      });
+      g.appendChild(el('line', { x1: j.x, y1: j.y, x2: c.x, y2: c.y, class: 'turnout-stem' }));
+      g.appendChild(el('circle', { cx: j.x, cy: j.y, r: info ? 2.6 : 1.7, class: 'turnout-dot' }));
+
+      if (info && info.isTrailing) {
+        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 10.6, class: 'trail-ring' }));
+        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 10.6, class: 'trail-pulse' }));
+      }
+
+      if (info) {
+        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 8.6, class: 'turnout-circle' }));
+        g.appendChild(el('text', { x: c.x, y: c.y - 2.8, class: 'turnout-id' }, n.label));
+        g.appendChild(el('text', { x: c.x, y: c.y + 3.2, class: 'turnout-dir' }, info.openArrow));
+      } else {
+        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 5.4, class: 'turnout-circle' }));
+        g.appendChild(el('text', { x: c.x, y: c.y + 0.3, class: 'turnout-id' }, n.label));
+      }
+
+      layers.turnouts.appendChild(g);
+    }
+
+    // 7. 起／終圖釘
+    const drawPin = (pt, text, cls) => {
+      if (!pt) return;
+      const p = toScreen(pt.pdfX, pt.pdfY, state.orientation);
+      const g = el('g', { class: cls });
+      g.appendChild(el('circle', { cx: p.x, cy: p.y, r: 8, class: 'pin-circle' }));
+      g.appendChild(el('text', { x: p.x, y: p.y + 0.3, class: 'pin-text' }, text));
+      layers.pins.appendChild(g);
+    };
+    drawPin(state.startPt, '起', 'pin-start');
+    drawPin(state.endPt, '終', 'pin-end');
+  }
+
+  let hoverEl = null;
+  function clearHover() {
+    if (hoverEl && hoverEl.parentNode) hoverEl.parentNode.removeChild(hoverEl);
+    hoverEl = null;
+  }
+
+  function showHover(cx, cy) {
+    clearHover();
+    const s = clientToSvg(cx, cy);
+    const snap = snapToTrack(s.x, s.y, state.orientation, 'all', Math.max(6, unitsPerPx() * 20));
+    if (!snap) return;
+    const p = toScreen(snap.pdfX, snap.pdfY, state.orientation);
+    const g = el('g');
+    g.appendChild(el('circle', { cx: p.x, cy: p.y, r: 7, class: 'hover-ring' }));
+    g.appendChild(el('circle', { cx: p.x, cy: p.y, r: 3, class: 'hover-dot' }));
+    layers.pins.appendChild(g);
+    hoverEl = g;
+  }
+
+  function onTap(cx, cy) {
+    clearHover();
+    const s = clientToSvg(cx, cy);
+    const snap = snapToTrack(s.x, s.y, state.orientation, 'all', Math.max(8, unitsPerPx() * 28));
+    if (!snap) return;
+
+    if (!state.startPt || (state.startPt && state.endPt)) {
+      state.startPt = snap;
+      state.endPt = null;
+      state.route = null;
+    } else {
+      state.endPt = snap;
+      state.route = findRouteBetweenPoints(state.startPt, state.endPt, state.orientation);
+    }
+    render();
+  }
+
+  const ptrs = new Map();
+  let downPos = null, lastSingle = null, lastDist = null, lastMid = null, dragging = false, multi = false;
+
+  svg.addEventListener('pointerdown', (e) => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) {
+      downPos = lastSingle = { x: e.clientX, y: e.clientY };
+      dragging = false;
+      multi = false;
+      lastDist = null;
+    } else if (ptrs.size === 2) {
+      multi = true;
+      dragging = true;
+      const [a, b] = Array.from(ptrs.values());
+      lastDist = Math.hypot(b.x - a.x, b.y - a.y);
+      lastMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    }
+  });
+
+  svg.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId)) {
+      if (e.pointerType === 'mouse') showHover(e.clientX, e.clientY);
+      return;
+    }
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const upp = unitsPerPx();
+    if (ptrs.size === 1 && lastSingle && !multi) {
+      if (downPos && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) {
+        dragging = true;
+        clearHover();
+      }
+      if (dragging) {
+        state.viewBox.x -= (e.clientX - lastSingle.x) * upp;
+        state.viewBox.y -= (e.clientY - lastSingle.y) * upp;
+        applyViewBox();
+      }
+      lastSingle = { x: e.clientX, y: e.clientY };
+    } else if (ptrs.size === 2) {
+      clearHover();
+      const [a, b] = Array.from(ptrs.values());
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (lastDist && dist > 10) zoomBy(lastDist / dist, mid.x, mid.y);
+      if (lastMid) {
+        const s = unitsPerPx();
+        state.viewBox.x -= (mid.x - lastMid.x) * s;
+        state.viewBox.y -= (mid.y - lastMid.y) * s;
+        applyViewBox();
+      }
+      lastDist = dist;
+      lastMid = mid;
+    }
+  });
+
+  const onUp = (e, allowTap) => {
+    const tracked = ptrs.has(e.pointerId);
+    ptrs.delete(e.pointerId);
+    if (allowTap && tracked && !dragging && !multi && ptrs.size === 0) onTap(e.clientX, e.clientY);
+    if (!allowTap && e.pointerType === 'mouse') clearHover();
+    if (ptrs.size === 1) {
+      const [r] = Array.from(ptrs.values());
+      lastSingle = { x: r.x, y: r.y };
+      lastDist = null;
+    } else if (ptrs.size === 0) {
+      lastSingle = downPos = lastDist = null;
+    }
+  };
+
+  svg.addEventListener('pointerup', (e) => onUp(e, true));
+  svg.addEventListener('pointercancel', (e) => onUp(e, false));
+  svg.addEventListener('pointerleave', (e) => onUp(e, false));
+  svg.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      zoomBy(e.deltaY > 0 ? 1.14 : 0.88, e.clientX, e.clientY);
+    },
+    { passive: false }
+  );
+
+  elBtnFlip.addEventListener('click', () => {
+    state.orientation = state.orientation === 'NS' ? 'SN' : 'NS';
+    if (state.startPt && state.endPt) {
+      state.route = findRouteBetweenPoints(state.startPt, state.endPt, state.orientation);
+    }
+    resetView();
+    render();
+  });
+
+  elBtnClear.addEventListener('click', () => {
+    state.startPt = state.endPt = state.route = null;
+    render();
+  });
+
+  elBtnTheme.addEventListener('click', () => {
+    state.theme = state.theme === 'ep' ? 'day' : 'ep';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    elBtnTheme.textContent = state.theme === 'ep' ? '☀️' : '🌙';
+  });
+
+  window.addEventListener('resize', resetView);
+
+  resetView();
+  render();
+})();
+
+</script>
+</body>
+</html>
