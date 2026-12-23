@@ -258,6 +258,21 @@ function highlightSelectedCard(scroll) {
   }
 }
 
+function locationSortRank(v, selectedCity) {
+  const isLocal = v.locationType === 'exact' || v.locationType === 'multi';
+  if (selectedCity && selectedCity !== '__ONLINE__') {
+    const exactInCity =
+      v.city === selectedCity ||
+      (v.locations || []).some((l) => l.city === selectedCity);
+    if (exactInCity && isLocal) return 0;
+    if (exactInCity) return 1;
+    return 2;
+  }
+  if (isLocal) return 0;
+  if (v.locationType === 'nationwide') return 1;
+  return 2;
+}
+
 /* ==================== Filtering & Rendering ==================== */
 function getFilteredVendors({ ignoreCategory = false } = {}) {
   const { query, category, city, showExpired } = state.filters;
@@ -280,6 +295,12 @@ function getFilteredVendors({ ignoreCategory = false } = {}) {
 
   list = [...list].sort((a, b) => {
     if (state.userPos && state.mapOpen) return (a._dist ?? 99999) - (b._dist ?? 99999);
+    const sa = a._status.rank <= 2 ? 0 : a._status.rank;
+    const sb = b._status.rank <= 2 ? 0 : b._status.rank;
+    if (sa !== sb) return sa - sb;
+    const la = locationSortRank(a, city);
+    const lb = locationSortRank(b, city);
+    if (la !== lb) return la - lb;
     return a._status.rank - b._status.rank;
   });
 
@@ -483,8 +504,8 @@ function populateCities() {
   const sorted = [...set].sort((a, b) => (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) - (order.indexOf(b) === -1 ? 99 : order.indexOf(b)));
   el.citySelect.innerHTML = [
     `<option value="">全部地區</option>`,
-    `<option value="__ONLINE__">🌐 線上／全台通用</option>`,
     ...sorted.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`),
+    `<option value="__ONLINE__">🌐 線上／全台通用</option>`,
   ].join('');
 }
 
