@@ -568,16 +568,37 @@ body { display: flex; flex-direction: column; }
 }
 
 @media (max-width: 860px) {
-  .header-inner { padding: 10px 12px; }
-  .brand h1 { font-size: 15px; }
-  .header-btn { padding: 5px 9px; font-size: 12px; }
+  .header-inner {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .brand {
+    width: 100%;
+    gap: 8px;
+  }
+  .brand h1 {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .header-btn {
+    justify-content: center;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
   .controls-inner { padding: 10px 12px; }
   .search-row { flex-direction: column; gap: 8px; }
   .city-select { padding: 9px 10px; }
   .workspace.mode-list .list-panel { padding: 12px 12px 28px; }
   .vendor-list { grid-template-columns: 1fr; }
 
-  .workspace.mode-map { display: block; height: calc(100vh - 188px); }
+  .workspace.mode-map { display: block; height: calc(100vh - 220px); }
   .workspace.mode-map .list-panel { display: none; }
   .workspace.mode-map .map-panel { height: 100%; }
 
