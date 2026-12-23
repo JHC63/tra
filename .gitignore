@@ -1,5 +1,6 @@
 # Station CAD extraction work files (crops, verification overlays, reports)
 _cad_work/
+welfare/data/ls_*.json
 
 # OS & Editor artifacts
 .DS_Store

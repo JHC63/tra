@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f2a4a" />
+  <title>特約商店查詢｜RailKit</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f2a4a'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='34'>🎁</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- 地圖套件（若公司內網封鎖外部 CDN，清單查詢功能仍可 100% 獨立運作） -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <a class="back-link" href="../index.html" title="返回 RailKit 入口網">← RailKit</a>
+        <h1>臺鐵特約商店查詢</h1>
+      </div>
+
+      <div class="header-actions">
+        <button id="copyTaxBtn" class="header-btn" type="button" title="點擊複製臺鐵統編">
+          統編 <strong>07524729</strong> 📋
+        </button>
+        <button id="toggleMapBtn" class="header-btn header-btn-map" type="button">
+          🗺️ 地圖模式
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="搜尋與分類">
+    <div class="controls-inner">
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input id="searchInput" type="search" placeholder="搜尋商店、優惠、縣市或分會（如：饗賓、喜來登、嘉義分會）…" autocomplete="off" />
+          <button id="clearSearchBtn" class="clear-btn hidden" type="button" aria-label="清除搜尋">✕</button>
+        </div>
+
+        <select id="citySelect" class="city-select" aria-label="篩選縣市">
+          <option value="">全部地區</option>
+        </select>
+      </div>
+
+      <div id="categoryTabs" class="category-tabs" role="tablist" aria-label="特約類別"></div>
+    </div>
+  </section>
+
+  <main class="workspace mode-list" id="workspace">
+    <section class="list-panel" id="listPanel">
+      <div class="list-bar">
+        <span class="list-count">共 <strong id="shownCount">0</strong> 家特約</span>
+        <label class="expired-toggle">
+          <input id="showExpiredToggle" type="checkbox" />
+          <span>顯示已逾期（<span id="expiredCount">0</span>）</span>
+        </label>
+      </div>
+
+      <div id="vendorList" class="vendor-list" aria-live="polite">
+        <div class="empty-state">載入特約資料中…</div>
+      </div>
+
+      <footer class="app-footer">
+        <span>資料每週自動同步自 <a id="driveRootLink" href="https://drive.google.com/drive/folders/16w_dDT7gbMbWUOujBpZAFi6XM1PygcIz" target="_blank" rel="noopener noreferrer">臺鐵公開雲端資料夾</a> 與地方分會清冊（上次更新：<span id="syncTimeText">—</span>）</span>
+        <span class="sep">·</span>
+        <span>實際優惠內容與效期請以特約 PDF 原檔及門市現場公告為準</span>
+      </footer>
+    </section>
+
+    <section class="map-panel" id="mapPanel" aria-label="特約地圖">
+      <div id="map"></div>
+      <div class="map-tools">
+        <button id="nearbyBtn" class="map-tool-btn" type="button">📍 找我附近</button>
+        <button id="resetMapBtn" class="map-tool-btn" type="button">🇹🇼 全台</button>
+        <button id="closeMapBtn" class="map-tool-btn map-tool-close" type="button">✕ 返回清單</button>
+      </div>
+      <div class="map-counter">地圖標記 <strong id="visiblePinCount">0</strong> 個據點</div>
+    </section>
+  </main>
+
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-meta">
+          <span id="detailCat" class="pill"></span>
+          <span id="detailBranch" class="branch-pill hidden"></span>
+          <span id="detailStatus" class="status-pill"></span>
+        </div>
+        <button class="modal-close" data-close="detailModal" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <div id="previewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-card modal-preview">
+      <div class="modal-header">
+        <div class="preview-head-info">
+          <h3 id="previewTitle">檔案預覽</h3>
+          <span class="preview-hint">若畫面無法載入（如部分手機或公司網路限制），請點右側「開啟原檔」</span>
+        </div>
+        <div class="preview-head-actions">
+          <a id="previewExternalLink" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">↗ 開啟原檔</a>
+          <button class="modal-close" data-close="previewModal" type="button" aria-label="關閉">✕</button>
+        </div>
+      </div>
+      <div class="preview-frame-wrap">
+        <iframe id="previewIframe" title="特約原檔預覽" allow="autoplay"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="RailKit">
     <meta name="theme-color" content="#0052a3">
@@ -201,7 +202,7 @@
         /* Tool Cards */
         .tools-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 20px;
             margin-bottom: 28px;
         }
@@ -259,6 +260,11 @@
         .tool-icon.shunting {
             background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
             color: #0369a1;
+        }
+
+        .tool-icon.welfare {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #b45309;
         }
 
         .tool-icon svg {
@@ -519,7 +525,7 @@
         <section aria-label="工具列表">
             <div class="section-heading">
                 <h2>🧰 常用工具</h2>
-                <span class="section-count">共 3 項工具</span>
+                <span class="section-count">共 4 項工具</span>
             </div>
 
             <div class="tools-grid">
@@ -581,6 +587,27 @@
                     <p class="tool-desc">各車站獨立調車模擬地圖（新營、永康等），支援任意兩點排路、開通方向提示、背向轉轍器警示與原圖校對。</p>
                     <div class="tool-cta">
                         <span>進入車站選單</span>
+                        <span class="tool-cta-arrow" aria-hidden="true">→</span>
+                    </div>
+                </a>
+
+                <a href="./welfare/index.html" class="tool-card">
+                    <div class="tool-card-top">
+                        <div class="tool-icon welfare" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 12v10H4V12"></path>
+                                <path d="M2 7h20v5H2z"></path>
+                                <path d="M12 22V7"></path>
+                                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+                                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+                            </svg>
+                        </div>
+                        <span class="tool-tag">員眷福利</span>
+                    </div>
+                    <h3 class="tool-title">特約商店查詢</h3>
+                    <p class="tool-desc">整合臺鐵公司、工會、職福會及地方分會（嘉義分會等）特約優惠，支援關鍵字搜尋、台灣地圖定位與原檔 PDF 查看，每週自動同步。</p>
+                    <div class="tool-cta">
+                        <span>開啟特約查詢</span>
                         <span class="tool-cta-arrow" aria-hidden="true">→</span>
                     </div>
                 </a>
