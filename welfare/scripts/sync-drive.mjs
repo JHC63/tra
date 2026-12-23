@@ -714,18 +714,33 @@ async function main() {
   const branchVendors = await loadBranchVendors();
   const allVendors = [...vendors, ...branchVendors];
 
+  const cityOrder = [
+    '基隆市', '台北市', '新北市', '桃園市', '新竹市', '新竹縣', '苗栗縣',
+    '台中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣',
+    '台南市', '高雄市', '屏東縣', '宜蘭縣', '花蓮縣', '台東縣',
+    '澎湖縣', '金門縣', '連江縣', '多縣市', '全台', '線上／全台',
+  ];
   const catOrder = { 食: 1, 衣: 2, 住: 3, 行: 4, 育樂: 5, 其他: 6 };
-  const locOrder = { exact: 0, multi: 0, nationwide: 1, online: 2 };
+  const regionRank = (v) => {
+    if (v.locationType === 'online') return 99;
+    if (v.locationType === 'nationwide') return 98;
+    const i = cityOrder.indexOf(v.city);
+    return i === -1 ? 90 : i;
+  };
   allVendors.sort((a, b) => {
-    const la = locOrder[a.locationType] ?? 2;
-    const lb = locOrder[b.locationType] ?? 2;
-    if (la !== lb) return la - lb;
+    const ra = regionRank(a);
+    const rb = regionRank(b);
+    if (ra !== rb) return ra - rb;
     const ca = catOrder[a.category] || 9;
     const cb = catOrder[b.category] || 9;
     if (ca !== cb) return ca - cb;
-    if (Boolean(a.branchLabel) !== Boolean(b.branchLabel)) return a.branchLabel ? 1 : -1;
-    if (a.code && b.code) return a.code.localeCompare(b.code);
-    return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+    const pa = a.isPermanent ? 0 : 1;
+    const pb = b.isPermanent ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    if (a.expiryDate && b.expiryDate && a.expiryDate !== b.expiryDate) {
+      return b.expiryDate.localeCompare(a.expiryDate);
+    }
+    return (a.name || '').localeCompare(b.name || '', 'zh-Hant');
   });
 
   const syncedAt = new Date().toISOString();

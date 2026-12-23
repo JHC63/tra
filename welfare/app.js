@@ -258,19 +258,39 @@ function highlightSelectedCard(scroll) {
   }
 }
 
-function locationSortRank(v, selectedCity) {
-  const isLocal = v.locationType === 'exact' || v.locationType === 'multi';
+const CITY_ORDER = [
+  '基隆市', '台北市', '新北市', '桃園市', '新竹市', '新竹縣', '苗栗縣',
+  '台中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣',
+  '台南市', '高雄市', '屏東縣', '宜蘭縣', '花蓮縣', '台東縣',
+  '澎湖縣', '金門縣', '連江縣', '多縣市', '全台', '線上／全台',
+];
+const CAT_ORDER = { 食: 1, 衣: 2, 住: 3, 行: 4, 育樂: 5, 其他: 6 };
+
+function getRegionRank(v, selectedCity) {
   if (selectedCity && selectedCity !== '__ONLINE__') {
     const exactInCity =
       v.city === selectedCity ||
       (v.locations || []).some((l) => l.city === selectedCity);
-    if (exactInCity && isLocal) return 0;
+    if (exactInCity && (v.locationType === 'exact' || v.locationType === 'multi')) return 0;
     if (exactInCity) return 1;
-    return 2;
+    if (v.locationType === 'nationwide') return 2;
+    return 3;
   }
-  if (isLocal) return 0;
-  if (v.locationType === 'nationwide') return 1;
-  return 2;
+  if (v.locationType === 'online') return 99;
+  if (v.locationType === 'nationwide') return 98;
+  const idx = CITY_ORDER.indexOf(v.city);
+  return idx === -1 ? 90 : idx;
+}
+
+function getExpirySortScore(v) {
+  // 數值越小排越前：永久(0) > 有效中(1) > 即將到期(2) > 剛到期緩衝(3) > 已逾期(4)
+  const key = v._status.key;
+  const tier =
+    key === 'permanent' ? 0 :
+    key === 'active' ? 1 :
+    key === 'expiring' ? 2 :
+    key === 'grace' ? 3 : 4;
+  return tier;
 }
 
 /* ==================== Filtering & Rendering ==================== */
@@ -293,15 +313,28 @@ function getFilteredVendors({ ignoreCategory = false } = {}) {
     return true;
   });
 
+  // 內容頁排序：地區 > 分類 > 效期
   list = [...list].sort((a, b) => {
     if (state.userPos && state.mapOpen) return (a._dist ?? 99999) - (b._dist ?? 99999);
-    const sa = a._status.rank <= 2 ? 0 : a._status.rank;
-    const sb = b._status.rank <= 2 ? 0 : b._status.rank;
-    if (sa !== sb) return sa - sb;
-    const la = locationSortRank(a, city);
-    const lb = locationSortRank(b, city);
-    if (la !== lb) return la - lb;
-    return a._status.rank - b._status.rank;
+
+    // 1. 地區（由北到南→東部→多縣市→全台連鎖→線上／全台）
+    const ra = getRegionRank(a, city);
+    const rb = getRegionRank(b, city);
+    if (ra !== rb) return ra - rb;
+
+    // 2. 分類（食 > 衣 > 住 > 行 > 育樂 > 其他）
+    const ca = CAT_ORDER[a.category] || 9;
+    const cb = CAT_ORDER[b.category] || 9;
+    if (ca !== cb) return ca - cb;
+
+    // 3. 效期（永久 > 有效中 > 即將到期 > 剛到期緩衝 > 已逾期；同層級效期越長越前）
+    const ea = getExpirySortScore(a);
+    const eb = getExpirySortScore(b);
+    if (ea !== eb) return ea - eb;
+    if (a.expiryDate && b.expiryDate && a.expiryDate !== b.expiryDate) {
+      return b.expiryDate.localeCompare(a.expiryDate);
+    }
+    return (a.name || '').localeCompare(b.name || '', 'zh-Hant');
   });
 
   return list;
