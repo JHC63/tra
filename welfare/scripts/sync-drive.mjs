@@ -715,7 +715,11 @@ async function main() {
   const allVendors = [...vendors, ...branchVendors];
 
   const catOrder = { 食: 1, 衣: 2, 住: 3, 行: 4, 育樂: 5, 其他: 6 };
+  const locOrder = { exact: 0, multi: 0, nationwide: 1, online: 2 };
   allVendors.sort((a, b) => {
+    const la = locOrder[a.locationType] ?? 2;
+    const lb = locOrder[b.locationType] ?? 2;
+    if (la !== lb) return la - lb;
     const ca = catOrder[a.category] || 9;
     const cb = catOrder[b.category] || 9;
     if (ca !== cb) return ca - cb;
