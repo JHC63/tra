@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
 
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <header class="app-header">
@@ -58,6 +58,11 @@
 
   <main class="workspace mode-list" id="workspace">
     <section class="list-panel" id="listPanel">
+      <div class="notice-banner" role="note">
+        <span aria-hidden="true">⚠️</span>
+        <span>實際優惠內容與效期請以<strong>特約 PDF 原檔</strong>及<strong>門市現場公告</strong>為準。</span>
+      </div>
+
       <div class="list-bar">
         <span class="list-count">共 <strong id="shownCount">0</strong> 家特約</span>
         <label class="expired-toggle">
@@ -72,8 +77,6 @@
 
       <footer class="app-footer">
         <span>資料每週自動同步自 <a id="driveRootLink" href="https://drive.google.com/drive/folders/16w_dDT7gbMbWUOujBpZAFi6XM1PygcIz" target="_blank" rel="noopener noreferrer">臺鐵公開雲端資料夾</a> 與地方分會清冊（上次更新：<span id="syncTimeText">—</span>）</span>
-        <span class="sep">·</span>
-        <span>實際優惠內容與效期請以特約 PDF 原檔及門市現場公告為準</span>
       </footer>
     </section>
 
