@@ -3,12 +3,12 @@
     "title": "臺鐵特約商店查詢",
     "driveFolderId": "16w_dDT7gbMbWUOujBpZAFi6XM1PygcIz",
     "driveFolderUrl": "https://drive.google.com/drive/folders/16w_dDT7gbMbWUOujBpZAFi6XM1PygcIz",
-    "syncedAt": "2026-12-24T04:56:53.796Z",
-    "totalVendors": 202,
-    "driveVendors": 202,
-    "branchVendors": 0,
+    "syncedAt": "2026-12-24T04:58:44.837Z",
+    "totalVendors": 231,
+    "driveVendors": 200,
+    "branchVendors": 31,
     "driveDocuments": 306,
-    "totalPins": 155,
+    "totalPins": 184,
     "taxId": "07524729"
   },
   "vendors": [
@@ -3418,6 +3418,894 @@
       ]
     },
     {
+      "id": "BRANCH:嘉義分會:CY01",
+      "code": "CY01",
+      "name": "85度C（嘉義站前店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，飲品全系列9折",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "85度C（嘉義站前店）",
+          "city": "嘉義市",
+          "address": "嘉義市仁愛路578-1號",
+          "lat": 23.4793,
+          "lng": 120.4418
+        }
+      ],
+      "phone": "05-2237888",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY01",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY03",
+      "code": "CY03",
+      "name": "八攻燒肉",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證享三選一：1.每桌招待大牛排 2.每人一支戰斧豬排 3.滿15人第16人免費",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "八攻燒肉",
+          "city": "嘉義市",
+          "address": "嘉義市東區興南里垂楊路233號2樓",
+          "lat": 23.4737,
+          "lng": 120.4495
+        }
+      ],
+      "phone": "05-2253001",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.835Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY03",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.835Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY20",
+      "code": "CY20",
+      "name": "大苑子（嘉義仁愛店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，每杯折抵5元（不含外送）",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "大苑子（嘉義仁愛店）",
+          "city": "嘉義市",
+          "address": "嘉義市西區仁愛路210號",
+          "lat": 23.4748,
+          "lng": 120.4415
+        }
+      ],
+      "phone": "05-2220505",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY20",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY22",
+      "code": "CY22",
+      "name": "大頭雞台林店",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，享9折優惠",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "大頭雞台林店",
+          "city": "嘉義市",
+          "address": "嘉義市東區台林街187號",
+          "lat": 23.4956,
+          "lng": 120.4545
+        }
+      ],
+      "phone": "05-2716111",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.836Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY22",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.836Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY16",
+      "code": "CY16",
+      "name": "小伍妹麻辣涼麵",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，贈小菜一份",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "小伍妹麻辣涼麵",
+          "city": "嘉義市",
+          "address": "嘉義市東區東興里公明路282號",
+          "lat": 23.4811,
+          "lng": 120.4535
+        }
+      ],
+      "phone": "05-2279807",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.836Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY16",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.836Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY04",
+      "code": "CY04",
+      "name": "五魚咖啡",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證結帳，享9折優待",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "五魚咖啡",
+          "city": "嘉義市",
+          "address": "嘉義市西區西榮里中正路552巷1號",
+          "lat": 23.4783,
+          "lng": 120.4447
+        }
+      ],
+      "phone": "0933062404",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY04",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY13",
+      "code": "CY13",
+      "name": "玉津咖啡（嘉義興業店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，單筆95折（外送、禮盒不適用）",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "玉津咖啡（嘉義興業店）",
+          "city": "嘉義市",
+          "address": "嘉義市興業西路145號",
+          "lat": 23.4701,
+          "lng": 120.4426
+        }
+      ],
+      "phone": "05-2860386",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY13",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY14",
+      "code": "CY14",
+      "name": "初八麵食堂",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "憑員工識別證，點購主食享9折優惠",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "初八麵食堂",
+          "city": "嘉義市",
+          "address": "嘉義市東區中山里安樂街188號",
+          "lat": 23.4774,
+          "lng": 120.4547
+        }
+      ],
+      "phone": "05-2166808",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.836Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY14",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.836Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY06",
+      "code": "CY06",
+      "name": "洋菓宅子",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，享95折優待",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "洋菓宅子",
+          "city": "嘉義市",
+          "address": "嘉義市融合街48號",
+          "lat": 23.479,
+          "lng": 120.4565
+        }
+      ],
+      "phone": "0910226362",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY06",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY08",
+      "code": "CY08",
+      "name": "苜見（好吃不胖店／嘉義仁愛店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，消費滿百享95折",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "multi",
+      "locations": [
+        {
+          "label": "苜見 好吃不胖店",
+          "city": "嘉義市",
+          "address": "嘉義市公明路298號",
+          "lat": 23.481,
+          "lng": 120.453
+        },
+        {
+          "label": "苜見 嘉義仁愛店",
+          "city": "嘉義市",
+          "address": "嘉義市仁愛路245號",
+          "lat": 23.4754,
+          "lng": 120.4414
+        }
+      ],
+      "phone": "0902532088",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.835Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY08",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.835Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY07",
+      "code": "CY07",
+      "name": "黑丸嫩仙草（嘉義八德店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，全系列飲品每杯折5元",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "黑丸嫩仙草（嘉義八德店）",
+          "city": "嘉義市",
+          "address": "嘉義市八德路170號",
+          "lat": 23.4852,
+          "lng": 120.4358
+        }
+      ],
+      "phone": "0908960501",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY07",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY24",
+      "code": "CY24",
+      "name": "暖馨幸福料理",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "憑公務機關識別證，內用享9折",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "暖馨幸福料理",
+          "city": "嘉義市",
+          "address": "嘉義市東區保建街83號",
+          "lat": 23.4988,
+          "lng": 120.4508
+        }
+      ],
+      "phone": "05-2789995",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.836Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY24",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.836Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY23",
+      "code": "CY23",
+      "name": "歐蜜斯西點麵包店",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，自製品9折（特價品除外）、生日蛋糕88折、慕斯9折",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "歐蜜斯西點麵包店",
+          "city": "嘉義市",
+          "address": "嘉義市東區民權路118號",
+          "lat": 23.4836,
+          "lng": 120.4573
+        }
+      ],
+      "phone": "05-2777093",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY23",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY12",
+      "code": "CY12",
+      "name": "饗板鐵板燒（民族總店／友愛店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "憑員工識別證：1. 6人同行1人免費 2. 6人以下送饗板私房菜",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "multi",
+      "locations": [
+        {
+          "label": "饗板鐵板燒 民族總店",
+          "city": "嘉義市",
+          "address": "嘉義市民族路56號",
+          "lat": 23.4769,
+          "lng": 120.4608
+        },
+        {
+          "label": "饗板鐵板燒 友愛店",
+          "city": "嘉義市",
+          "address": "嘉義市友愛路17號",
+          "lat": 23.4787,
+          "lng": 120.4352
+        }
+      ],
+      "phone": "05-2770092 / 05-2339996",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.836Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY12",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.836Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY15",
+      "code": "CY15",
+      "name": "MINI.D COFFEE（嘉義興業店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，全品項95折",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "MINI.D COFFEE（嘉義興業店）",
+          "city": "嘉義市",
+          "address": "嘉義市西區興業東路89號",
+          "lat": 23.4701,
+          "lng": 120.4488
+        }
+      ],
+      "phone": "05-2286999",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY15",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY09",
+      "code": "CY09",
+      "name": "王品聚日式鍋物（嘉義垂楊店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，每桌送雪花豬／魚片（任選一份）",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "王品聚日式鍋物（嘉義垂楊店）",
+          "city": "嘉義市",
+          "address": "嘉義市垂楊路455號2樓",
+          "lat": 23.4735,
+          "lng": 120.4446
+        }
+      ],
+      "phone": "05-2220186",
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2027-12-31",
+      "expiryLabel": "116.12.31 止",
+      "updatedAt": "2026-12-24T04:58:44.836Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY09",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.836Z",
+          "expiryDate": "2027-12-31",
+          "expiryLabel": "116.12.31 止",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY10",
+      "code": "CY10",
+      "name": "王品青花驕麻辣鍋（嘉義中山店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，贈牛培根一盤（可換豬肉）",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "王品青花驕麻辣鍋（嘉義中山店）",
+          "city": "嘉義市",
+          "address": "嘉義市西區番社里中山路370號1樓",
+          "lat": 23.4796,
+          "lng": 120.4465
+        }
+      ],
+      "phone": "05-2288867",
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2027-11-15",
+      "expiryLabel": "116.11.15 止",
+      "updatedAt": "2026-12-24T04:58:44.836Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY10",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.836Z",
+          "expiryDate": "2027-11-15",
+          "expiryLabel": "116.11.15 止",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY02",
+      "code": "CY02",
+      "name": "沐鏡人（嘉義仁愛店）",
+      "category": "衣",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，商品9折、配鏡買一送一（二擇一）",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "沐鏡人（嘉義仁愛店）",
+          "city": "嘉義市",
+          "address": "嘉義市西區書院里仁愛路484號",
+          "lat": 23.4776,
+          "lng": 120.4417
+        }
+      ],
+      "phone": "05-2278088",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY02",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY29",
+      "code": "CY29",
+      "name": "旅天下嘉義民族加盟店－杉禾旅行社",
+      "category": "住",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "東南亞/東北亞/大陸/太平洋小島/印度優惠500元/人；歐美紐澳亞非優惠1000元/人",
+      "highlight": null,
+      "city": "嘉義市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "旅天下嘉義民族加盟店－杉禾旅行社",
+          "city": "嘉義市",
+          "address": "嘉義市西區文化里民族路520號",
+          "lat": 23.4775,
+          "lng": 120.4452
+        }
+      ],
+      "phone": "05-2283799",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY29",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
       "id": "CODE:C068",
       "code": "C068",
       "name": "嘉義智選假日酒店（IHG）",
@@ -3510,6 +4398,236 @@
       ]
     },
     {
+      "id": "BRANCH:嘉義分會:CY18",
+      "code": "CY18",
+      "name": "多那之（嘉朴祥和門市）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證：1.全品項95折 2.單筆滿千9折 3.生日當月蛋糕9折",
+      "highlight": null,
+      "city": "嘉義縣",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "多那之（嘉朴祥和門市）",
+          "city": "嘉義縣",
+          "address": "嘉義縣朴子市大葛里祥和二路西段66號",
+          "lat": 23.4589,
+          "lng": 120.2877
+        }
+      ],
+      "phone": "05-3625222",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY18",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY31",
+      "code": "CY31",
+      "name": "芭茛茶飲（嘉義民雄店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "憑員工識別證，自取85折、外送9折",
+      "highlight": null,
+      "city": "嘉義縣",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "芭茛茶飲（嘉義民雄店）",
+          "city": "嘉義縣",
+          "address": "嘉義縣民雄鄉東榮村和平路43號",
+          "lat": 23.5553,
+          "lng": 120.4307
+        }
+      ],
+      "phone": "05-2060580",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY31",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY27",
+      "code": "CY27",
+      "name": "歐香食品行",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "麵包、點心9折；生日蛋糕85折（特價品除外）",
+      "highlight": null,
+      "city": "嘉義縣",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "歐香食品行",
+          "city": "嘉義縣",
+          "address": "嘉義縣民雄鄉東榮村和平路1號",
+          "lat": 23.5558,
+          "lng": 120.4304
+        }
+      ],
+      "phone": "05-2260499",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY27",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY17",
+      "code": "CY17",
+      "name": "CAMA CAFÉ（嘉義朴子店）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，飲品（含桶裝）全品項限大杯9折；外送95折",
+      "highlight": null,
+      "city": "嘉義縣",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "CAMA CAFÉ（嘉義朴子店）",
+          "city": "嘉義縣",
+          "address": "嘉義縣朴子市大葛里嘉朴路西段55號",
+          "lat": 23.4618,
+          "lng": 120.2858
+        }
+      ],
+      "phone": "05-3627337",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY17",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY28",
+      "code": "CY28",
+      "name": "陳心橙意｜有機草莓園溫室",
+      "category": "育樂",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證：1.一般紅草莓滿550折30 2.特殊品種滿2000贈草莓牛奶冰淇淋乙支",
+      "highlight": null,
+      "city": "嘉義縣",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "陳心橙意｜有機草莓園溫室",
+          "city": "嘉義縣",
+          "address": "嘉義縣太保市新埤里175之8號附1號",
+          "lat": 23.4892,
+          "lng": 120.3652
+        }
+      ],
+      "phone": "0911670663",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY28",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
       "id": "CODE:A003",
       "code": "A003",
       "name": "芝麻先生（嘉振企業）",
@@ -3597,6 +4715,52 @@
           "expiryLabel": "永久自動續約",
           "viewUrl": "https://drive.google.com/file/d/1Oxx3dv3JfXobXguEtysZxAUdkr-YsiPj/view",
           "previewUrl": "https://drive.google.com/file/d/1Oxx3dv3JfXobXguEtysZxAUdkr-YsiPj/preview",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY26",
+      "code": "CY26",
+      "name": "謙成商行（專屬優惠碼 TRA CHIAYI）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "台鐵員工訂購醬料9折（網路專屬優惠碼 TRA CHIAYI）",
+      "highlight": null,
+      "city": "台南市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "謙成商行（專屬優惠碼 TRA CHIAYI）",
+          "city": "台南市",
+          "address": "台南市麻豆區麻柚路520號",
+          "lat": 23.1852,
+          "lng": 120.2478
+        }
+      ],
+      "phone": "0966132676",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY26",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
           "isPrimary": true
         }
       ]
@@ -3707,101 +4871,7 @@
       ]
     },
     {
-      "id": "PROMO:台南大飯店-2027羊年除夕新春桌宴1",
-      "code": null,
-      "name": "台南大飯店-2027羊年除夕新春桌宴1",
-      "category": "住",
-      "sources": [
-        "臺鐵職福會"
-      ],
-      "branchLabel": null,
-      "summary": "臺鐵員工及眷屬住宿／旅遊特約，訂房方式與房價請見原檔。",
-      "highlight": null,
-      "city": "台南市",
-      "locationType": "exact",
-      "locations": [
-        {
-          "label": "台南大飯店-2027羊年除夕新春桌宴1",
-          "city": "台南市",
-          "address": "台南市（僅供縣市位置參考，確切地址請見特約 PDF）",
-          "lat": 22.9999,
-          "lng": 120.2269,
-          "approx": true
-        }
-      ],
-      "phone": null,
-      "isPermanent": false,
-      "isAutoRenew": false,
-      "expiryDate": "2027-02-01",
-      "expiryLabel": "116.02.01 止",
-      "updatedAt": "2026-12-23T09:56:32.450Z",
-      "primaryUrl": "https://drive.google.com/file/d/1zp9mQykgeiYkJU6f7-IFQgjjgHZtgTPx/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/1zp9mQykgeiYkJU6f7-IFQgjjgHZtgTPx/preview",
-      "documents": [
-        {
-          "id": "1zp9mQykgeiYkJU6f7-IFQgjjgHZtgTPx",
-          "title": "116.02.01止-台南大飯店-2027羊年除夕新春桌宴1",
-          "rawName": "116.02.01止-台南大飯店-2027羊年除夕新春桌宴1.jpg",
-          "fileType": "image",
-          "size": 862663,
-          "modifiedTime": "2026-12-23T09:56:32.450Z",
-          "expiryDate": "2027-02-01",
-          "expiryLabel": "116.02.01 止",
-          "viewUrl": "https://drive.google.com/file/d/1zp9mQykgeiYkJU6f7-IFQgjjgHZtgTPx/view",
-          "previewUrl": "https://drive.google.com/file/d/1zp9mQykgeiYkJU6f7-IFQgjjgHZtgTPx/preview",
-          "isPrimary": true
-        }
-      ]
-    },
-    {
-      "id": "PROMO:台南大飯店-2027羊年除夕新春桌宴2",
-      "code": null,
-      "name": "台南大飯店-2027羊年除夕新春桌宴2",
-      "category": "住",
-      "sources": [
-        "臺鐵職福會"
-      ],
-      "branchLabel": null,
-      "summary": "臺鐵員工及眷屬住宿／旅遊特約，訂房方式與房價請見原檔。",
-      "highlight": null,
-      "city": "台南市",
-      "locationType": "exact",
-      "locations": [
-        {
-          "label": "台南大飯店-2027羊年除夕新春桌宴2",
-          "city": "台南市",
-          "address": "台南市（僅供縣市位置參考，確切地址請見特約 PDF）",
-          "lat": 22.9999,
-          "lng": 120.2269,
-          "approx": true
-        }
-      ],
-      "phone": null,
-      "isPermanent": false,
-      "isAutoRenew": false,
-      "expiryDate": "2027-02-01",
-      "expiryLabel": "116.02.01 止",
-      "updatedAt": "2026-12-23T09:56:34.102Z",
-      "primaryUrl": "https://drive.google.com/file/d/1dEmEeR_BJ87aS8yn4NpBmV1iobnDvA9s/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/1dEmEeR_BJ87aS8yn4NpBmV1iobnDvA9s/preview",
-      "documents": [
-        {
-          "id": "1dEmEeR_BJ87aS8yn4NpBmV1iobnDvA9s",
-          "title": "116.02.01止-台南大飯店-2027羊年除夕新春桌宴2",
-          "rawName": "116.02.01止-台南大飯店-2027羊年除夕新春桌宴2.jpg",
-          "fileType": "image",
-          "size": 396704,
-          "modifiedTime": "2026-12-23T09:56:34.102Z",
-          "expiryDate": "2027-02-01",
-          "expiryLabel": "116.02.01 止",
-          "viewUrl": "https://drive.google.com/file/d/1dEmEeR_BJ87aS8yn4NpBmV1iobnDvA9s/view",
-          "previewUrl": "https://drive.google.com/file/d/1dEmEeR_BJ87aS8yn4NpBmV1iobnDvA9s/preview",
-          "isPrimary": true
-        }
-      ]
-    },
-    {
-      "id": "PROMO:台南大飯店-羊年新春團圓宴",
+      "id": "PROMO:台南大飯店-2027新春桌宴",
       "code": null,
       "name": "台南大飯店-羊年新春團圓宴",
       "category": "住",
@@ -3844,6 +4914,32 @@
           "viewUrl": "https://drive.google.com/file/d/1lmo6_0-Kx1EA1czIqYdCfpQqg7QL5fZQ/view",
           "previewUrl": "https://drive.google.com/file/d/1lmo6_0-Kx1EA1czIqYdCfpQqg7QL5fZQ/preview",
           "isPrimary": true
+        },
+        {
+          "id": "1dEmEeR_BJ87aS8yn4NpBmV1iobnDvA9s",
+          "title": "116.02.01止-台南大飯店-2027羊年除夕新春桌宴2",
+          "rawName": "116.02.01止-台南大飯店-2027羊年除夕新春桌宴2.jpg",
+          "fileType": "image",
+          "size": 396704,
+          "modifiedTime": "2026-12-23T09:56:34.102Z",
+          "expiryDate": "2027-02-01",
+          "expiryLabel": "116.02.01 止",
+          "viewUrl": "https://drive.google.com/file/d/1dEmEeR_BJ87aS8yn4NpBmV1iobnDvA9s/view",
+          "previewUrl": "https://drive.google.com/file/d/1dEmEeR_BJ87aS8yn4NpBmV1iobnDvA9s/preview",
+          "isPrimary": false
+        },
+        {
+          "id": "1zp9mQykgeiYkJU6f7-IFQgjjgHZtgTPx",
+          "title": "116.02.01止-台南大飯店-2027羊年除夕新春桌宴1",
+          "rawName": "116.02.01止-台南大飯店-2027羊年除夕新春桌宴1.jpg",
+          "fileType": "image",
+          "size": 862663,
+          "modifiedTime": "2026-12-23T09:56:32.450Z",
+          "expiryDate": "2027-02-01",
+          "expiryLabel": "116.02.01 止",
+          "viewUrl": "https://drive.google.com/file/d/1zp9mQykgeiYkJU6f7-IFQgjjgHZtgTPx/view",
+          "previewUrl": "https://drive.google.com/file/d/1zp9mQykgeiYkJU6f7-IFQgjjgHZtgTPx/preview",
+          "isPrimary": false
         }
       ]
     },
@@ -4087,6 +5183,52 @@
           "viewUrl": "https://drive.google.com/file/d/13Uu4VPYM130ab3MrdfKncTsq_Y6b67OV/view",
           "previewUrl": "https://drive.google.com/file/d/13Uu4VPYM130ab3MrdfKncTsq_Y6b67OV/preview",
           "isPrimary": false
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY30",
+      "code": "CY30",
+      "name": "紅色焦點影像工作室",
+      "category": "其他",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "憑員工識別證，證件照、商務照現折100元；形象照現折200元",
+      "highlight": null,
+      "city": "台南市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "紅色焦點影像工作室",
+          "city": "台南市",
+          "address": "台南市東區東寧路西段48號1樓",
+          "lat": 22.9906,
+          "lng": 120.2179
+        }
+      ],
+      "phone": "0911-201928",
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY30",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
         }
       ]
     },
@@ -6396,6 +7538,44 @@
       ]
     },
     {
+      "id": "BRANCH:嘉義分會:CY05",
+      "code": "CY05",
+      "name": "聖保羅烘焙花園",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，生日蛋糕享85折",
+      "highlight": null,
+      "city": "全台",
+      "locationType": "nationwide",
+      "locations": [],
+      "phone": null,
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY05",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
       "id": "CODE:A020",
       "code": "A020",
       "name": "正官庄高麗蔘",
@@ -6480,6 +7660,52 @@
       ]
     },
     {
+      "id": "BRANCH:嘉義分會:CY21",
+      "code": "CY21",
+      "name": "北村豆腐家（嘉義分會約・全省適用）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，贈送一份首爾韓式炸雞年糕（全省門市適用）",
+      "highlight": null,
+      "city": "全台",
+      "locationType": "nationwide",
+      "locations": [
+        {
+          "label": "北村豆腐家（嘉義分會約・全省適用）",
+          "city": "嘉義市",
+          "address": "嘉義市西區垂楊路457號2樓（全省適用）",
+          "lat": 23.4735,
+          "lng": 120.4445
+        }
+      ],
+      "phone": "05-2288200",
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2027-12-31",
+      "expiryLabel": "116.12.31 止",
+      "updatedAt": "2026-12-24T04:58:44.836Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY21",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.836Z",
+          "expiryDate": "2027-12-31",
+          "expiryLabel": "116.12.31 止",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
       "id": "CODE:A013",
       "code": "A013",
       "name": "阿默典藏蛋糕（Amo）",
@@ -6555,6 +7781,52 @@
           "viewUrl": "https://drive.google.com/file/d/1xLZ-htrEaiRHD97O6KPA7uFGUIUeE4Np/view",
           "previewUrl": "https://drive.google.com/file/d/1xLZ-htrEaiRHD97O6KPA7uFGUIUeE4Np/preview",
           "isPrimary": false
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY19",
+      "code": "CY19",
+      "name": "狸小路手作烘焙（全省適用）",
+      "category": "食",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證，全品項95折（不含已優惠商品，全省適用）",
+      "highlight": null,
+      "city": "全台",
+      "locationType": "nationwide",
+      "locations": [
+        {
+          "label": "狸小路手作烘焙（全省適用）",
+          "city": "嘉義市",
+          "address": "嘉義市東區民族路327號（全省適用）",
+          "lat": 23.4773,
+          "lng": 120.4519
+        }
+      ],
+      "phone": "05-2232228",
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2027-12-31",
+      "expiryLabel": "116.12.31 止",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY19",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": "2027-12-31",
+          "expiryLabel": "116.12.31 止",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
         }
       ]
     },
@@ -7013,6 +8285,44 @@
       ]
     },
     {
+      "id": "BRANCH:嘉義分會:CY25",
+      "code": "CY25",
+      "name": "旅幸福集團（全省適用）",
+      "category": "住",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "憑員工識別證平日8折（贈送早餐、停車位）",
+      "highlight": null,
+      "city": "全台",
+      "locationType": "nationwide",
+      "locations": [],
+      "phone": null,
+      "isPermanent": true,
+      "isAutoRenew": false,
+      "expiryDate": null,
+      "expiryLabel": "永久有效",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY25",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": null,
+          "expiryLabel": "永久有效",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
       "id": "CODE:C001",
       "code": "C001",
       "name": "雄獅旅行社",
@@ -7160,6 +8470,52 @@
           "expiryLabel": "永久自動續約",
           "viewUrl": "https://drive.google.com/file/d/1JsbfMoGaa4tWieRAgollKovtDKTlzBmQ/view",
           "previewUrl": "https://drive.google.com/file/d/1JsbfMoGaa4tWieRAgollKovtDKTlzBmQ/preview",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "BRANCH:嘉義分會:CY11",
+      "code": "CY11",
+      "name": "Q哥-3C（全省適用）",
+      "category": "行",
+      "sources": [
+        "嘉義分會"
+      ],
+      "branchLabel": "嘉義分會",
+      "summary": "出示員工識別證：1.單價499以下零售9折 2.維修折200 3.買Apple新機折200 4.買二手機折200",
+      "highlight": null,
+      "city": "全台",
+      "locationType": "nationwide",
+      "locations": [
+        {
+          "label": "Q哥-3C（全省適用）",
+          "city": "嘉義市",
+          "address": "嘉義市興業西路368號（全省門市適用）",
+          "lat": 23.4702,
+          "lng": 120.4366
+        }
+      ],
+      "phone": "0924000199",
+      "isPermanent": true,
+      "isAutoRenew": true,
+      "expiryDate": "2027-12-31",
+      "expiryLabel": "116.12.31 止",
+      "updatedAt": "2026-12-24T04:58:44.837Z",
+      "primaryUrl": "./docs/chiayi-union.pdf",
+      "primaryPreviewUrl": "./docs/chiayi-union.pdf",
+      "documents": [
+        {
+          "id": "BRANCH_嘉義分會_CY11",
+          "title": "嘉義分會特約商店清冊與地圖",
+          "rawName": "嘉義分會特約商店清冊與地圖.pdf",
+          "fileType": "pdf",
+          "size": null,
+          "modifiedTime": "2026-12-24T04:58:44.837Z",
+          "expiryDate": "2027-12-31",
+          "expiryLabel": "116.12.31 止",
+          "viewUrl": "./docs/chiayi-union.pdf",
+          "previewUrl": "./docs/chiayi-union.pdf",
           "isPrimary": true
         }
       ]

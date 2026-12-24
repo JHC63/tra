@@ -1,5 +1,17 @@
 [
   {
+    "syncedAt": "2026-12-24T04:58:44.837Z",
+    "mode": "google-drive-api",
+    "totalVendors": 231,
+    "driveVendors": 200,
+    "branchVendors": 31,
+    "driveDocuments": 306,
+    "overrideSheetRules": 0,
+    "aiCallsUsed": 0,
+    "aiCacheHits": 0,
+    "aiSkippedCount": 0
+  },
+  {
     "syncedAt": "2026-12-24T04:56:53.796Z",
     "mode": "google-drive-api",
     "totalVendors": 202,
