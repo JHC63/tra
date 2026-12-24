@@ -1,18 +1,18 @@
 /**
- * 臺鐵特約商店 Google Sheet 自動拉取與初始化腳本（高資安・零寫入私鑰架構）
+ * 臺鐵特約商店 Google Sheet 自動拉取與異動追蹤腳本（高資安・零寫入私鑰架構）
  *
  * 使用方式：
  * 1. 開啟你的臺鐵特約管理 Google 試算表
  * 2. 點選上方選單「擴充功能 → Apps Script」
  * 3. 將本檔案完整貼入 Code.gs 並儲存
  * 4. 回到試算表重新整理，於上方「🚆 臺鐵特約同步」選單點選：
- *    -「🌱 一鍵初始化空白分頁（人工微調／嘉義分會）」→ 僅於分頁空白時匯入初始範本，絕不覆蓋已有資料
- *    -「🔄 立即同步『全部特約總表』」→ 更新分頁 1 全部特約總表
+ *    -「🌱 一鍵初始化空白分頁（人工微調／嘉義分會／異動紀錄）」→ 僅於分頁空白時匯入初始範本，絕不覆蓋已有資料
+ *    -「🔄 立即同步『全部特約總表』」→ 更新分頁 1，並自動比對新舊資料將新增／移除／變更寫入「特約異動紀錄」
  *    -「🔍 載入『AI差異對照』分頁」→ 載入影子對照結果供並排審核
- *    -「⏰ 設定每週一 08:30 自動排程」→ 啟用每週自動更新分頁 1
+ *    -「⏰ 設定每週一 08:30 自動排程」→ 啟用每週自動更新與自動紀錄異動
  *
  * 安全保證：
- * - 每週自動排程僅更新分頁「全部特約總表」，絕不碰觸「人工微調覆寫」與各地方分會分頁
+ * - 每週自動排程僅更新「全部特約總表」並追加紀錄至「特約異動紀錄」，絕不碰觸「人工微調覆寫」與各地方分會分頁
  * - 「一鍵初始化空白分頁」只要偵測到該分頁已有任何資料，即自動跳過絕不覆蓋
  * - 內建防清空保護，來源異常或筆數為 0 時自動中止，不覆蓋現有表格
  */
@@ -26,10 +26,12 @@ const AI_AUDIT_CSV_URL = BASE_DATA_URL + '/ai-audit.csv';
 const TARGET_SHEET_NAME = '全部特約總表';
 const OVERRIDE_SHEET_NAME = '人工微調覆寫';
 const CHIAYI_SHEET_NAME = '嘉義分會';
+const CHANGELOG_SHEET_NAME = '特約異動紀錄';
 const AUDIT_SHEET_NAME = 'AI差異對照';
 
 const EXPECTED_FIRST_HEADER = '來源';
 const MIN_EXPECTED_COLUMNS = 12;
+const MAX_CHANGELOG_ROWS = 2000;
 
 /**
  * 開啟試算表時自動加入自訂選單
@@ -38,7 +40,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('🚆 臺鐵特約同步')
     .addItem('🔄 立即同步「全部特約總表」', 'syncWelfareMasterSheet')
-    .addItem('🌱 一鍵初始化空白分頁（人工微調／嘉義分會）', 'initializeEditableTabsIfEmpty')
+    .addItem('🌱 一鍵初始化空白分頁（人工微調／嘉義分會／異動紀錄）', 'initializeEditableTabsIfEmpty')
     .addItem('🔍 載入「AI差異對照」分頁', 'syncAiAuditSheet')
     .addSeparator()
     .addItem('⏰ 設定每週一 08:30 自動排程', 'installWeeklyTrigger')
@@ -86,7 +88,250 @@ function notifyUser_(msg) {
 }
 
 /**
- * 每週一 08:30 自動從 GitHub Pages 拉取最新 all-vendors.csv 更新分頁 1
+ * 建立廠商唯一比對鍵（避免因重新排序誤判成新增／移除）
+ * 欄位索引：[0]來源,[1]編號,[2]類別,[3]商店名稱,[4]優惠簡介,[5]縣市,[6]地址,[7]電話,[8]效期狀態,[9]到期日,[10]原檔網址,[11]最後更新
+ */
+function buildVendorRowKey_(row) {
+  const source = String(row[0] || '').trim();
+  const code = String(row[1] || '').trim().toUpperCase();
+  const name = String(row[3] || '').trim();
+  const isHq = source.indexOf('臺鐵') === 0 || source.indexOf('台鐵') === 0;
+  if (code) {
+    return 'CODE|' + (isHq ? 'HQ' : source) + '|' + code;
+  }
+  return 'NAME|' + name;
+}
+
+/**
+ * 將表格資料列（不含表頭）轉為 Map（保留重複鍵防撞）
+ */
+function indexVendorRows_(dataRows) {
+  const map = {};
+  const counts = {};
+  for (let i = 0; i < dataRows.length; i++) {
+    const r = dataRows[i];
+    if (!r || (!String(r[3] || '').trim() && !String(r[1] || '').trim())) continue;
+    const baseKey = buildVendorRowKey_(r);
+    counts[baseKey] = (counts[baseKey] || 0) + 1;
+    const key = counts[baseKey] === 1 ? baseKey : baseKey + '#' + counts[baseKey];
+    map[key] = r.map(function (cell) {
+      return String(cell == null ? '' : cell).trim();
+    });
+  }
+  return map;
+}
+
+/**
+ * 截斷過長文字以利異動摘要閱讀
+ */
+function shortText_(str, maxLen) {
+  const s = String(str || '').trim();
+  if (s.length <= maxLen) return s || '（空）';
+  return s.slice(0, maxLen - 1) + '…';
+}
+
+/**
+ * 確保「特約異動紀錄」工作表已建立並套用表頭、凍結首列、條件著色與篩選器
+ */
+function ensureChangelogSheet_(ss) {
+  let sheet = ss.getSheetByName(CHANGELOG_SHEET_NAME);
+  const headers = ['異動時間', '異動類型', '來源', '編號', '類別', '商店名稱', '異動摘要', '原檔網址'];
+
+  if (!sheet) {
+    sheet = ss.insertSheet(CHANGELOG_SHEET_NAME);
+  }
+
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.setFrozenRows(1);
+    sheet
+      .getRange(1, 1, 1, headers.length)
+      .setBackground('#334155')
+      .setFontColor('#ffffff')
+      .setFontWeight('bold')
+      .setVerticalAlignment('middle')
+      .setHorizontalAlignment('center');
+    sheet.setRowHeight(1, 30);
+
+    const colWidths = [150, 105, 110, 75, 65, 210, 380, 230];
+    for (let c = 0; c < colWidths.length; c++) {
+      sheet.setColumnWidth(c + 1, colWidths[c]);
+    }
+    sheet.getRange(1, 1, 1, headers.length).createFilter();
+  }
+
+  // 套用／更新第 2 欄（異動類型）條件著色（套用整欄 B2:B2000，新增列自動生效）
+  const typeRange = sheet.getRange('B2:B' + MAX_CHANGELOG_ROWS);
+  const rules = [
+    SpreadsheetApp.newConditionalFormatRule()
+      .whenTextContains('新增')
+      .setBackground('#dcfce7')
+      .setFontColor('#166534')
+      .setRanges([typeRange])
+      .build(),
+    SpreadsheetApp.newConditionalFormatRule()
+      .whenTextContains('移除')
+      .setBackground('#fee2e2')
+      .setFontColor('#991b1b')
+      .setRanges([typeRange])
+      .build(),
+    SpreadsheetApp.newConditionalFormatRule()
+      .whenTextContains('變更')
+      .setBackground('#fef3c7')
+      .setFontColor('#92400e')
+      .setRanges([typeRange])
+      .build(),
+    SpreadsheetApp.newConditionalFormatRule()
+      .whenTextContains('初始建檔')
+      .setBackground('#e0f2fe')
+      .setFontColor('#075985')
+      .setRanges([typeRange])
+      .build(),
+  ];
+  sheet.setConditionalFormatRules(rules);
+
+  return sheet;
+}
+
+/**
+ * 比對新舊總表並將異動寫入「特約異動紀錄」（最新紀錄插在最上方第 2 列）
+ */
+function recordVendorChanges_(ss, oldDataRows, newDataRows, syncedTime) {
+  const logSheet = ensureChangelogSheet_(ss);
+  const entries = [];
+  const stats = { added: 0, removed: 0, updated: 0 };
+
+  // 若舊總表原本為空（首次同步建檔），僅寫一筆基準紀錄，避免洗版 200+ 筆新增
+  if (!oldDataRows || oldDataRows.length === 0) {
+    entries.push([
+      syncedTime,
+      '📌 初始建檔',
+      '系統',
+      '',
+      '',
+      '全部特約總表',
+      '首次建立基準清冊（共 ' + newDataRows.length + ' 家特約），自下次同步起自動追蹤新增／移除／變更',
+      '',
+    ]);
+  } else {
+    const oldMap = indexVendorRows_(oldDataRows);
+    const newMap = indexVendorRows_(newDataRows);
+
+    // 追蹤的重要欄位（刻意排除第 11 索引「最後更新」，避免分會每日同步產生無意義雜訊）
+    const compareFields = [
+      { idx: 2, label: '類別', short: true },
+      { idx: 3, label: '商店名稱', short: true },
+      { idx: 4, label: '優惠簡介', short: false },
+      { idx: 5, label: '縣市', short: true },
+      { idx: 6, label: '地址', short: false },
+      { idx: 7, label: '電話', short: true },
+      { idx: 8, label: '效期狀態', short: true },
+      { idx: 9, label: '到期日', short: true },
+      { idx: 10, label: '原檔網址', short: false },
+    ];
+
+    // 1. 檢查新增與變更
+    const newKeys = Object.keys(newMap);
+    for (let i = 0; i < newKeys.length; i++) {
+      const k = newKeys[i];
+      const cur = newMap[k];
+      const prev = oldMap[k];
+
+      if (!prev) {
+        stats.added++;
+        const expText = cur[9] ? cur[8] + '／' + cur[9] : cur[8];
+        entries.push([
+          syncedTime,
+          '➕ 新增',
+          cur[0],
+          cur[1],
+          cur[2],
+          cur[3],
+          '新增特約（' + cur[5] + '；效期：' + expText + '）',
+          cur[10],
+        ]);
+      } else {
+        const diffs = [];
+        for (let f = 0; f < compareFields.length; f++) {
+          const cf = compareFields[f];
+          const oldVal = prev[cf.idx] || '';
+          const newVal = cur[cf.idx] || '';
+          if (oldVal !== newVal) {
+            if (cf.short) {
+              diffs.push(cf.label + '：' + shortText_(oldVal, 24) + ' → ' + shortText_(newVal, 24));
+            } else {
+              diffs.push(cf.label + '已更新（新：' + shortText_(newVal, 40) + '）');
+            }
+          }
+        }
+        if (diffs.length > 0) {
+          stats.updated++;
+          entries.push([
+            syncedTime,
+            '✏️ 變更',
+            cur[0],
+            cur[1],
+            cur[2],
+            cur[3],
+            diffs.join('；'),
+            cur[10],
+          ]);
+        }
+      }
+    }
+
+    // 2. 檢查移除
+    const oldKeys = Object.keys(oldMap);
+    for (let i = 0; i < oldKeys.length; i++) {
+      const k = oldKeys[i];
+      if (!newMap[k]) {
+        const prev = oldMap[k];
+        stats.removed++;
+        const expText = prev[9] ? prev[8] + '／' + prev[9] : prev[8];
+        entries.push([
+          syncedTime,
+          '🗑️ 移除',
+          prev[0],
+          prev[1],
+          prev[2],
+          prev[3],
+          '已自總表移除（原縣市：' + prev[5] + '；原效期：' + expText + '）',
+          prev[10],
+        ]);
+      }
+    }
+  }
+
+  if (entries.length > 0) {
+    // 暫時移除舊篩選器以免插入列範圍錯位
+    const existingFilter = logSheet.getFilter();
+    if (existingFilter) {
+      existingFilter.remove();
+    }
+
+    // 將最新異動插在第 2 列（表頭正下方，一開分頁即見最新異動）
+    logSheet.insertRowsAfter(1, entries.length);
+    const writeRange = logSheet.getRange(2, 1, entries.length, 8);
+    writeRange.setValues(entries);
+    writeRange.setVerticalAlignment('top').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+    logSheet.getRange(2, 1, entries.length, 1).setNumberFormat('@');
+    logSheet.getRange(2, 2, entries.length, 1).setHorizontalAlignment('center').setFontWeight('bold');
+    logSheet.getRange(2, 7, entries.length, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+
+    // 控制總列數上限，避免多年累積過大
+    const totalRows = logSheet.getLastRow();
+    if (totalRows > MAX_CHANGELOG_ROWS) {
+      logSheet.deleteRows(MAX_CHANGELOG_ROWS + 1, totalRows - MAX_CHANGELOG_ROWS);
+    }
+
+    logSheet.getRange(1, 1, logSheet.getLastRow(), 8).createFilter();
+  }
+
+  return stats;
+}
+
+/**
+ * 每週一 08:30 自動從 GitHub Pages 拉取最新 all-vendors.csv 更新分頁 1，並自動寫入「特約異動紀錄」
  */
 function syncWelfareMasterSheet() {
   const rows = fetchCsvRows_(MASTER_CSV_URL, '特約總表 CSV');
@@ -99,8 +344,17 @@ function syncWelfareMasterSheet() {
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(TARGET_SHEET_NAME);
+  let oldDataRows = [];
+
   if (!sheet) {
     sheet = ss.insertSheet(TARGET_SHEET_NAME, 0);
+  } else {
+    // 在清空覆寫前，先快照既有資料列供異動比對
+    const lastRow = sheet.getLastRow();
+    const lastCol = sheet.getLastColumn();
+    if (lastRow >= 2 && lastCol >= MIN_EXPECTED_COLUMNS) {
+      oldDataRows = sheet.getRange(2, 1, lastRow - 1, Math.min(lastCol, rows[0].length)).getDisplayValues();
+    }
   }
 
   const existingFilter = sheet.getFilter();
@@ -111,7 +365,7 @@ function syncWelfareMasterSheet() {
   const numRows = rows.length;
   const numCols = rows[0].length;
 
-  // 僅清除「全部特約總表」內容與條件格式（完全不碰其他分頁）
+  // 僅清除「全部特約總表」內容與條件格式（完全不碰人工微調與分會分頁）
   sheet.clearContents();
   sheet.clearConditionalFormatRules();
 
@@ -181,13 +435,23 @@ function syncWelfareMasterSheet() {
   fullRange.createFilter();
 
   const syncedTime = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss');
-  sheet.getRange('A1').setNote('最後自動同步時間：' + syncedTime + '（共 ' + (numRows - 1) + ' 家特約）');
 
-  Logger.log('Synced ' + (numRows - 1) + ' vendors into "' + TARGET_SHEET_NAME + '" at ' + syncedTime);
+  // 自動比對並寫入「特約異動紀錄」工作表
+  const stats = recordVendorChanges_(ss, oldDataRows, rows.slice(1), syncedTime);
+  const diffText =
+    oldDataRows.length === 0
+      ? '首次基準建檔'
+      : '新增 ' + stats.added + '、移除 ' + stats.removed + '、變更 ' + stats.updated;
+
+  sheet.getRange('A1').setNote(
+    '最後自動同步時間：' + syncedTime + '（共 ' + (numRows - 1) + ' 家特約；本次異動：' + diffText + '）'
+  );
+
+  Logger.log('Synced ' + (numRows - 1) + ' vendors into "' + TARGET_SHEET_NAME + '" at ' + syncedTime + ' (' + diffText + ')');
 }
 
 /**
- * 一鍵初始化空白分頁（「人工微調覆寫」與「嘉義分會」）
+ * 一鍵初始化空白分頁（「人工微調覆寫」、「嘉義分會」、「特約異動紀錄」）
  * 安全保護：只要該分頁已有任何內容（getLastRow() > 0），絕對跳過不覆蓋！
  */
 function initializeEditableTabsIfEmpty() {
@@ -257,12 +521,21 @@ function initializeEditableTabsIfEmpty() {
     report.push('• 「' + cfg.name + '」：已自動初始化完成（共寫入 ' + (numRows - 1) + ' 筆範本／資料）。');
   }
 
+  // 一併確保「特約異動紀錄」工作表已建妥表頭與格式
+  const hadChangelog = Boolean(ss.getSheetByName(CHANGELOG_SHEET_NAME) && ss.getSheetByName(CHANGELOG_SHEET_NAME).getLastRow() > 0);
+  ensureChangelogSheet_(ss);
+  report.push(
+    hadChangelog
+      ? '• 「' + CHANGELOG_SHEET_NAME + '」：已存在，保留既有歷史異動紀錄。'
+      : '• 「' + CHANGELOG_SHEET_NAME + '」：已建立工作表與表頭（每次同步總表將自動追蹤新增／移除／變更）。'
+  );
+
   notifyUser_('空白分頁初始化結果：\n\n' + report.join('\n'));
 }
 
 /**
  * 載入 NVIDIA AI 影子差異對照表至獨立分頁「AI差異對照」
- * （僅更新「AI差異對照」分頁，絕不動「全部特約總表」、「人工微調覆寫」與分會分頁）
+ * （僅更新「AI差異對照」分頁，絕不動「全部特約總表」、「人工微調覆寫」、「特約異動紀錄」與分會分頁）
  */
 function syncAiAuditSheet() {
   let rows;
@@ -314,10 +587,8 @@ function syncAiAuditSheet() {
 
   if (numRows > 1) {
     sheet.getRange(2, 1, numRows - 1, numCols).setVerticalAlignment('top').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
-    // 第 4 欄（目前系統簡介）與第 5 欄（NVIDIA實讀簡介）啟用自動換行方便並排比對
     sheet.getRange(2, 4, numRows - 1, 2).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
 
-    // 第 12 欄（差異標記）條件著色
     const diffRange = sheet.getRange(2, 12, numRows - 1, 1);
     diffRange.setHorizontalAlignment('center');
 
@@ -362,7 +633,6 @@ function syncAiAuditSheet() {
     sheet.setConditionalFormatRules(rules);
   }
 
-  // 欄寬：廠商編號,商店名稱,原檔類型,目前系統簡介,NVIDIA實讀簡介,目前到期日,NVIDIA實讀到期日,目前縣市,NVIDIA實讀縣市,目前電話,NVIDIA實讀電話,差異標記,使用模型,原檔網址
   const colWidths = [95, 190, 70, 300, 300, 100, 110, 85, 95, 120, 120, 130, 190, 220];
   for (let c = 0; c < Math.min(colWidths.length, numCols); c++) {
     sheet.setColumnWidth(c + 1, colWidths[c]);
@@ -395,5 +665,5 @@ function installWeeklyTrigger() {
     .inTimezone('Asia/Taipei')
     .create();
 
-  notifyUser_('已完成設定！系統將於每週一上午 08:30 自動更新「' + TARGET_SHEET_NAME + '」。');
+  notifyUser_('已完成設定！系統將於每週一上午 08:30 自動更新「' + TARGET_SHEET_NAME + '」並紀錄異動至「' + CHANGELOG_SHEET_NAME + '」。');
 }
