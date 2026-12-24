@@ -24,52 +24,57 @@
 前往 GitHub Repo **Settings → Secrets and variables → Actions → Repository secrets** 新增 2 組金鑰：
 
 1. **`GOOGLE_DRIVE_API_KEY`**（必填・唯讀）
-   - 至 [Google Cloud Console](https://console.cloud.google.com/) 建立專案 → 啟用 **Google Drive API** → 建立 **API 金鑰**（建議於金鑰限制中勾選僅限 `Google Drive API`）。
+   - 至 [Google Cloud Console](https://console.cloud.google.com/) 建立獨立免費專案（不需綁卡）→ 僅啟用 **Google Drive API** → 建立 **API 金鑰** → 在「API 限制」中勾選**僅限 `Google Drive API`**。
 2. **`NVIDIA_API_KEY`**（選填・免費）
    - 至 [NVIDIA Build (NIM)](https://build.nvidia.com/) 登入並取得免費 API Key（`nvapi-...`）。未設定時系統仍正常同步，僅新檔維持預設導引句。
-3. **（選填）模型名稱熱更新**：若未來 NVIDIA 免費模型更名或退役，可於 **Repository variables** 新增 `NVIDIA_TEXT_MODELS`、`NVIDIA_VISION_MODELS`（以逗號分隔多個備援模型 ID），無需修改程式碼即可即時生效。
+3. **模型名稱熱更新（已內建最新備援清單）**：可在 **Repository variables** 維護 `NVIDIA_TEXT_MODELS`、`NVIDIA_VISION_MODELS`（以逗號分隔多個模型 ID），無需修改程式碼即可即時熱切換。
 
 ---
 
-### 步驟 2：建立 Google Sheet 3 分頁並設定 GitHub Variables
+### 步驟 2：建立 Google 試算表並貼上 `sheet-auto-sync.gs`（一鍵建妥 3 分頁！）
 
-在 Google Sheets 建立一份「臺鐵特約商店管理表」，規劃以下 3 類分頁：
+1. 在 Google Sheets 建立一份空白試算表「臺鐵特約商店管理表」。
+2. 點選上方 **「擴充功能 → Apps Script」**，將 [`welfare/automation/sheet-auto-sync.gs`](./automation/sheet-auto-sync.gs) 完整貼入 `Code.gs` 並儲存（Ctrl+S）。
+3. 回到 Google 試算表重新整理頁面，上方會出現 **「🚆 臺鐵特約同步」** 選單，依序點選：
+   - **「🌱 一鍵初始化空白分頁（人工微調／嘉義分會）」**：自動建立並匯入分頁「`人工微調覆寫`」範本與分頁「`嘉義分會`」31 家現有資料（**有資料時絕不覆蓋**）。
+   - **「🔄 立即同步『全部特約總表』」**：自動建立並寫入分頁 1「`全部特約總表`」與效期條件著色。
+   - **「⏰ 設定每週一 08:30 自動排程」**：完成每週自動拉取排程（僅更新分頁 1，絕不動人工編輯分頁）。
 
-| 分頁名稱 | 用途 | 初始匯入範本 |
-| :--- | :--- | :--- |
-| **`全部特約總表`** | 全自動同步產出（**勿手動編輯**，每週一 08:30 自動覆寫） | 無須匯入（由步驟 3 自動寫入） |
-| **`人工微調覆寫`** | 優先度最高，覆寫總部廠商簡介、地址、電話或效期 | 匯入 `welfare/data/overrides-template.csv` |
-| **`嘉義分會`**（可再增各分會分頁） | 地方分會自行維護特約清單 | 匯入 `welfare/data/branches/chiayi-union.csv` |
+---
 
-完成分頁建立後：
-1. 點選右上角「共用」→ 設為 **「知道連結的任何人 → 檢視者」**。
-2. 取得各分頁網址中的試算表 ID 與分頁 `gid`，組合成 CSV 匯出網址：
+### 步驟 3：將分頁 2／3 網址回填至 GitHub Variables（完成雙向循環）
+
+1. 在 Google 試算表右上角點選「共用」→ 設為 **「知道連結的任何人 → 檢視者」**。
+2. 取得「`人工微調覆寫`」與「`嘉義分會`」（及未來新增分會）各分頁的試算表 ID 與 `gid`，組成 CSV 網址：
    `https://docs.google.com/spreadsheets/d/<試算表ID>/export?format=csv&gid=<分頁GID>`
 3. 前往 GitHub **Settings → Secrets and variables → Actions → Variables** 新增：
    - **`OVERRIDE_SHEET_CSV_URL`**：貼上「`人工微調覆寫`」分頁的 CSV 網址。
    - **`BRANCH_SHEET_CSV_URLS`**：貼上「`嘉義分會`」等各分會分頁的 CSV 網址（多個分頁請用逗號 `,` 分隔；未設定時自動備援讀取本機 `welfare/data/branches/*.csv`）。
 
----
-
-### 步驟 3：貼上 `sheet-auto-sync.gs` 設定每週一 08:30 自動同步
-
-1. 在剛剛建立的 Google 試算表上方點選 **「擴充功能 → Apps Script」**。
-2. 將本專案 [`welfare/automation/sheet-auto-sync.gs`](./automation/sheet-auto-sync.gs) 的完整程式碼貼入 `Code.gs` 並儲存（Ctrl+S）。
-3. 回到 Google 試算表重新整理頁面，上方會出現 **「🚆 臺鐵特約同步」** 選單：
-   - 點選 **「立即同步『全部特約總表』」**（首次需同意授權讀取外部網址與編輯本試算表），確認分頁 1 正常寫入並套用效期著色。
-   - 點選 **「設定每週一 08:30 自動排程」**，即完成全自動排程設定！
-
 > **每週一自動時間軸（台灣時間）**：
 > - **08:00**：GitHub Actions 掃描總部 Drive ＋ NVIDIA 增量解析新檔 ＋ 合併覆寫與分會 Sheet → 產出 `vendors.json` 與 `all-vendors.csv` 推送至 GitHub Pages。
 > - **08:30**：Google Sheet Apps Script 主動拉取 `https://jhc63.github.io/tra/welfare/data/all-vendors.csv` 更新分頁 1「全部特約總表」（完全不動其他分頁）。
-> - 如需臨時更新，隨時可至 GitHub Actions 點擊 **Run workflow** 立即執行。
+
+---
+
+## 進階：AI 影子差異對照體檢（不動線上網站）
+
+若想讓 NVIDIA 重新實讀目前系統上既有總部廠商的 PDF／圖片並與現有資料並排比對，**完全不影響線上網站與精準地圖座標**：
+
+1. 前往 GitHub Repo → **Actions** →「每週自動同步臺鐵特約資料」→ **Run workflow**：
+   - `mode` 選 **`audit`**
+   - `audit_limit` 填入本次最多解析家數（預設 `20`，會將結果快取於 `ai_audit_cache.json`，分批跑不重打）
+2. 執行完成後，回到 Google 試算表點選 **「🚆 臺鐵特約同步 → 🔍 載入『AI差異對照』分頁」**。
+3. 系統會將 **`⚠️ 到期日不同`** 與 **`💡 AI 摘錄較詳細`** 排在最上方；確認 AI 讀得更準的店家，直接複製內容貼進「`人工微調覆寫`」分頁即可安全升級（保留原精準地圖座標）。
 
 ---
 
 ## 本機驗證指令
 
 ```bash
+# 正常同步驗證（離線）
 node welfare/scripts/sync-drive.mjs --from-local
-```
 
-執行後將重新產出 `welfare/data/vendors.json`、`welfare/data/all-vendors.csv`、`welfare/data/ai_cache.json` 與 `welfare/data/sync_log.json`，可離線驗證排序、格式與 UTF-8 BOM 編碼。
+# 影子差異對照驗證（離線）
+node welfare/scripts/sync-drive.mjs --audit --from-local
+```

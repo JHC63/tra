@@ -34,8 +34,10 @@ const DRIVE_ROOT_ID = process.env.DRIVE_FOLDER_ID || '16w_dDT7gbMbWUOujBpZAFi6XM
 const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://jhc63.github.io/tra/welfare').replace(/\/+$/, '');
 const OVERRIDES_PATH = path.join(DATA_DIR, 'vendor_overrides.json');
 const AI_CACHE_PATH = path.join(DATA_DIR, 'ai_cache.json');
+const AI_AUDIT_CACHE_PATH = path.join(DATA_DIR, 'ai_audit_cache.json');
 const VENDORS_OUT_PATH = path.join(DATA_DIR, 'vendors.json');
 const ALL_VENDORS_CSV_PATH = path.join(DATA_DIR, 'all-vendors.csv');
+const AI_AUDIT_CSV_PATH = path.join(DATA_DIR, 'ai-audit.csv');
 const SYNC_LOG_PATH = path.join(DATA_DIR, 'sync_log.json');
 
 const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
@@ -1307,12 +1309,96 @@ function buildAllVendorsCsv(allVendors, now) {
   return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
+function isGenericSummaryText(summary) {
+  const s = String(summary || '').trim();
+  if (!s || s.length < 18) return true;
+  return /詳見(特約\s*)?(PDF|原檔)|請查看\s*(PDF|完整)?原檔|點擊查看/.test(s);
+}
+
+function classifyAuditDiff(vendor, entry) {
+  if (!entry) return { rank: 5, label: '⏳ 待下次分批解析' };
+  if (entry.status !== 'ok' || !entry.data) return { rank: 4, label: '⏭️ 略過／解析失敗' };
+
+  const ai = entry.data;
+  const curExpiry = vendor.expiryDate || (vendor.isPermanent ? '永久' : '');
+  const aiExpiry = ai.expiryDate || (ai.isPermanent ? '永久' : '');
+
+  if (ai.expiryDate && ai.expiryDate !== vendor.expiryDate) {
+    return { rank: 0, label: '⚠️ 到期日不同' };
+  }
+  if (isGenericSummaryText(vendor.summary) && ai.summary && !isGenericSummaryText(ai.summary)) {
+    return { rank: 1, label: '💡 AI 摘錄較詳細' };
+  }
+
+  const normCur = normalizeTextForMatch(vendor.summary);
+  const normAi = normalizeTextForMatch(ai.summary);
+  const cityDiff = Boolean(ai.city && vendor.city && ai.city !== vendor.city);
+  const phoneDiff = Boolean(ai.phone && vendor.phone && ai.phone.replace(/\D/g, '') !== vendor.phone.replace(/\D/g, ''));
+  const expiryFlagDiff = Boolean(aiExpiry && curExpiry && aiExpiry !== curExpiry);
+
+  if (normCur !== normAi || cityDiff || phoneDiff || expiryFlagDiff) {
+    return { rank: 2, label: '🔍 內容有差異' };
+  }
+  return { rank: 3, label: '✅ 大致相符' };
+}
+
+function buildAiAuditCsv(auditRows) {
+  const headers = [
+    '廠商編號', '商店名稱', '原檔類型',
+    '目前系統簡介', 'NVIDIA實讀簡介',
+    '目前到期日', 'NVIDIA實讀到期日',
+    '目前縣市', 'NVIDIA實讀縣市',
+    '目前電話', 'NVIDIA實讀電話',
+    '差異標記', '使用模型', '原檔網址',
+  ];
+
+  const lines = [headers.map(escapeCsvCell).join(',')];
+
+  for (const item of auditRows) {
+    const { vendor, primaryDoc, entry, diff } = item;
+    const ai = entry?.status === 'ok' ? entry.data : null;
+    const curExpiry = vendor.expiryDate || (vendor.isPermanent ? '永久' : '');
+    const aiExpiry = ai ? (ai.expiryDate || (ai.isPermanent ? '永久' : '')) : '';
+    const aiSummary =
+      entry?.status === 'ok'
+        ? (ai?.summary || '')
+        : entry?.lastError
+          ? `（${entry.status}：${entry.lastError.slice(0, 80)}）`
+          : '';
+
+    const row = [
+      vendor.code || vendor.id,
+      vendor.name || '',
+      primaryDoc.fileType || '',
+      vendor.summary || '',
+      aiSummary,
+      curExpiry,
+      aiExpiry,
+      vendor.city || '',
+      ai?.city || '',
+      vendor.phone || '',
+      ai?.phone || '',
+      diff.label,
+      entry?.model || '',
+      toPublicCsvUrl(vendor.primaryUrl || ''),
+    ];
+    lines.push(row.map(escapeCsvCell).join(','));
+  }
+
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
+}
+
 /* ==================== Main Pipeline ==================== */
 
 async function main() {
   const useLocal = process.argv.includes('--from-local');
+  const isAuditMode = process.argv.includes('--audit');
+  const auditLimitArg = process.argv.find((a) => a.startsWith('--audit-limit='));
+  const auditLimit = Math.max(1, Number(auditLimitArg?.split('=')[1] || process.env.AUDIT_LIMIT) || 20);
+
   const overrides = readJsonSafe(OVERRIDES_PATH, {}) || {};
   const aiCache = readJsonSafe(AI_CACHE_PATH, {}) || {};
+  const aiAuditCache = readJsonSafe(AI_AUDIT_CACHE_PATH, {}) || {};
   const prevData = readJsonSafe(VENDORS_OUT_PATH, null);
 
   let rawFiles = [];
@@ -1375,6 +1461,7 @@ async function main() {
   let aiSkippedCount = 0;
 
   const vendors = [];
+  const hqAuditCandidates = [];
 
   for (const [groupKey, g] of groups.entries()) {
     const sortedDocs = g.files
@@ -1437,7 +1524,7 @@ async function main() {
     const cacheEntry = aiCache[primaryDoc.id];
     const sameVersion = Boolean(cacheEntry && cacheEntry.modifiedTime === (primaryDoc.modifiedTime || null));
 
-    if (!hasManualSummary) {
+    if (!hasManualSummary && !isAuditMode) {
       if (sameVersion && cacheEntry.status === 'ok' && cacheEntry.data) {
         aiData = cacheEntry.data;
         aiCacheHits++;
@@ -1573,7 +1660,7 @@ async function main() {
       buildDefaultSummary(baseName, primaryCategory, sortedDocs);
     const phone = sheetOverride?.phone || override.phone || aiData?.phone || null;
 
-    vendors.push({
+    const vendorObj = {
       id: groupKey,
       code: g.code || null,
       name: baseName,
@@ -1606,7 +1693,146 @@ async function main() {
         previewUrl: d.previewUrl,
         isPrimary: idx === 0,
       })),
+    };
+    vendors.push(vendorObj);
+    hqAuditCandidates.push({ vendor: vendorObj, primaryDoc });
+  }
+
+  // ===== 影子對照模式（--audit）：不動 vendors.json / all-vendors.csv，僅產出 ai-audit.csv =====
+  if (isAuditMode) {
+    // 優先掃描目前簡介偏泛用或無到期日的店家，讓前幾批價值最高
+    const prioritized = [...hqAuditCandidates].sort((a, b) => {
+      const ga = isGenericSummaryText(a.vendor.summary) ? 0 : 1;
+      const gb = isGenericSummaryText(b.vendor.summary) ? 0 : 1;
+      if (ga !== gb) return ga - gb;
+      const ea = a.vendor.expiryDate || a.vendor.isPermanent ? 1 : 0;
+      const eb = b.vendor.expiryDate || b.vendor.isPermanent ? 1 : 0;
+      if (ea !== eb) return ea - eb;
+      return (a.vendor.code || a.vendor.name || '').localeCompare(b.vendor.code || b.vendor.name || '', 'zh-Hant');
     });
+
+    let auditCallsUsed = 0;
+    let auditCacheHits = 0;
+    let auditPending = 0;
+
+    for (const item of prioritized) {
+      const { vendor, primaryDoc } = item;
+      const modTime = primaryDoc.modifiedTime || null;
+      const existingAudit = aiAuditCache[primaryDoc.id];
+      const existingMain = aiCache[primaryDoc.id];
+
+      if (existingAudit && existingAudit.modifiedTime === modTime) {
+        if (existingAudit.status === 'ok') {
+          auditCacheHits++;
+          continue;
+        }
+        if (existingAudit.status === 'skipped' || (existingAudit.failCount || 0) >= POISON_FAIL_LIMIT) {
+          continue;
+        }
+      } else if (existingMain && existingMain.modifiedTime === modTime && existingMain.status === 'ok' && existingMain.data) {
+        // 直接復用正常同步已解析過的快取，不重打 API
+        aiAuditCache[primaryDoc.id] = { ...existingMain };
+        auditCacheHits++;
+        continue;
+      }
+
+      if (primaryDoc.fileType !== 'pdf' && primaryDoc.fileType !== 'image') {
+        aiAuditCache[primaryDoc.id] = {
+          fileId: primaryDoc.id,
+          fileName: primaryDoc.rawName,
+          modifiedTime: modTime,
+          status: 'skipped',
+          failCount: 0,
+          lastError: `非 PDF/圖片檔 (${primaryDoc.fileType})`,
+          parsedAt: new Date().toISOString(),
+        };
+        continue;
+      }
+
+      if (primaryDoc.size && primaryDoc.size > MAX_AI_FILE_BYTES) {
+        aiAuditCache[primaryDoc.id] = {
+          fileId: primaryDoc.id,
+          fileName: primaryDoc.rawName,
+          modifiedTime: modTime,
+          status: 'skipped',
+          failCount: 0,
+          lastError: `檔案大小超過 15MB (${primaryDoc.size} bytes)`,
+          parsedAt: new Date().toISOString(),
+        };
+        continue;
+      }
+
+      if (!aiEnabled || auditCallsUsed >= auditLimit) {
+        auditPending++;
+        continue;
+      }
+
+      if (auditCallsUsed > 0) await sleep(AI_CALL_INTERVAL_MS);
+      auditCallsUsed++;
+
+      try {
+        console.log(`[NVIDIA Audit ${auditCallsUsed}/${auditLimit}] Reading ${primaryDoc.rawName}...`);
+        const res = await analyzeDocumentWithNvidia(primaryDoc, vendor.name, {
+          driveApiKey,
+          nvidiaApiKey,
+          textModels,
+          visionModels,
+        });
+        aiAuditCache[primaryDoc.id] = {
+          fileId: primaryDoc.id,
+          fileName: primaryDoc.rawName,
+          modifiedTime: modTime,
+          status: 'ok',
+          failCount: 0,
+          mode: res.mode,
+          model: res.model,
+          parsedAt: new Date().toISOString(),
+          data: res.data,
+        };
+      } catch (err) {
+        const prevFails =
+          existingAudit && existingAudit.modifiedTime === modTime ? (existingAudit.failCount || 0) : 0;
+        const isPermanentSkip = /^FILE_TOO_LARGE:|^VISION_PAYLOAD_TOO_LARGE:|^UNSUPPORTED_FILE_TYPE:/.test(err.message);
+        const nextFails = prevFails + 1;
+        const nextStatus = isPermanentSkip || nextFails >= POISON_FAIL_LIMIT ? 'skipped' : 'error';
+        aiAuditCache[primaryDoc.id] = {
+          fileId: primaryDoc.id,
+          fileName: primaryDoc.rawName,
+          modifiedTime: modTime,
+          status: nextStatus,
+          failCount: nextFails,
+          lastError: String(err.message || err).slice(0, 300),
+          parsedAt: new Date().toISOString(),
+        };
+        console.warn(`[NVIDIA Audit degraded] ${primaryDoc.rawName} (${nextStatus}, fail=${nextFails}): ${err.message}`);
+      }
+    }
+
+    const auditRows = hqAuditCandidates
+      .map(({ vendor, primaryDoc }) => {
+        const modTime = primaryDoc.modifiedTime || null;
+        const rawEntry = aiAuditCache[primaryDoc.id];
+        const entry = rawEntry && rawEntry.modifiedTime === modTime ? rawEntry : null;
+        const diff = classifyAuditDiff(vendor, entry);
+        return { vendor, primaryDoc, entry, diff };
+      })
+      .sort((a, b) => {
+        if (a.diff.rank !== b.diff.rank) return a.diff.rank - b.diff.rank;
+        return (a.vendor.code || a.vendor.name || '').localeCompare(b.vendor.code || b.vendor.name || '', 'zh-Hant');
+      });
+
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const sortedAuditCache = {};
+    for (const k of Object.keys(aiAuditCache).sort()) sortedAuditCache[k] = aiAuditCache[k];
+    fs.writeFileSync(AI_AUDIT_CACHE_PATH, JSON.stringify(sortedAuditCache, null, 2), 'utf8');
+    fs.writeFileSync(AI_AUDIT_CSV_PATH, buildAiAuditCsv(auditRows), 'utf8');
+
+    const diffSummary = {};
+    for (const r of auditRows) diffSummary[r.diff.label] = (diffSummary[r.diff.label] || 0) + 1;
+    console.log(
+      `[Shadow Audit Done] HQ=${auditRows.length}, calls=${auditCallsUsed}/${auditLimit}, cached=${auditCacheHits}, pending=${auditPending}. Diffs: ${JSON.stringify(diffSummary)}`
+    );
+    return;
   }
 
   // 合併地方分會特約（Google Sheet 或本機 CSV）

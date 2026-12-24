@@ -4,7 +4,19 @@ on:
   schedule:
     # 每週一 台灣時間 08:00 (UTC 00:00) 全自動同步
     - cron: '0 0 * * 1'
-  workflow_dispatch: # 隨時可手動點按鈕立即同步
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '執行模式：sync（正常同步並更新網站）或 audit（AI 影子差異對照，不動線上網站）'
+        type: choice
+        default: sync
+        options:
+          - sync
+          - audit
+      audit_limit:
+        description: '僅 audit 模式生效：本次最多交由 NVIDIA 解析的家數上限（分批累積不重打）'
+        type: string
+        default: '20'
   # 資安規範：絕不監聽 pull_request，避免外部 PR 觸發讀取 Secrets
 
 permissions:
@@ -29,34 +41,58 @@ jobs:
       - name: Install poppler-utils for PDF parsing
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
-      - name: Sync HQ Google Drive + NVIDIA AI + Google Sheets
+      - name: Sync HQ Google Drive + NVIDIA AI + Google Sheets (or Shadow Audit)
         env:
           DRIVE_FOLDER_ID: '16w_dDT7gbMbWUOujBpZAFi6XM1PygcIz'
+          RUN_MODE: ${{ inputs.mode || 'sync' }}
+          AUDIT_LIMIT: ${{ inputs.audit_limit || '20' }}
           # 1) 總部公開 Google Drive 唯讀 API Key（設定於 Repo Secrets）
           GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
-          # 2) NVIDIA NIM 免費 API Key（選填・設定於 Repo Secrets，用於新檔增量摘要）
+          # 2) NVIDIA NIM 免費 API Key（設定於 Repo Secrets，用於新檔增量摘要與影子對照）
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           # 3) Google Sheet「人工微調覆寫」分頁 CSV 匯出網址（選填・設定於 Repo Secrets 或 Variables）
           OVERRIDE_SHEET_CSV_URL: ${{ secrets.OVERRIDE_SHEET_CSV_URL || vars.OVERRIDE_SHEET_CSV_URL }}
           # 4) 地方分會 Google Sheet CSV 匯出網址，可多個以逗號分隔（選填・設定於 Repo Secrets 或 Variables）
           BRANCH_SHEET_CSV_URLS: ${{ secrets.BRANCH_SHEET_CSV_URLS || vars.BRANCH_SHEET_CSV_URLS }}
-          # 5) NVIDIA 模型備援清單熱更新（選填・設定於 Repo Variables，逗號分隔）
+          # 5) NVIDIA 模型備援清單熱更新（設定於 Repo Variables，逗號分隔）
           NVIDIA_TEXT_MODELS: ${{ vars.NVIDIA_TEXT_MODELS }}
           NVIDIA_VISION_MODELS: ${{ vars.NVIDIA_VISION_MODELS }}
         run: |
-          if [ -n "$GOOGLE_DRIVE_API_KEY" ]; then
-            node welfare/scripts/sync-drive.mjs
-          else
-            echo "尚未設定 GOOGLE_DRIVE_API_KEY，略過自動同步（請參考 welfare/README.md 完成設定）。"
+          if [ -z "$GOOGLE_DRIVE_API_KEY" ]; then
+            echo "尚未設定 GOOGLE_DRIVE_API_KEY，略過執行（請參考 welfare/README.md 完成設定）。"
             exit 0
           fi
 
+          if [ "$RUN_MODE" = "audit" ]; then
+            if [ -z "$NVIDIA_API_KEY" ]; then
+              echo "audit 影子對照模式需要設定 NVIDIA_API_KEY，請先於 Repo Secrets 新增。"
+              exit 1
+            fi
+            SAFE_LIMIT=$(echo "$AUDIT_LIMIT" | tr -cd '0-9')
+            if [ -z "$SAFE_LIMIT" ] || [ "$SAFE_LIMIT" -le 0 ]; then SAFE_LIMIT=20; fi
+            echo "啟動影子對照模式（--audit --audit-limit=${SAFE_LIMIT}），不影響線上網站資料..."
+            node welfare/scripts/sync-drive.mjs --audit --audit-limit="$SAFE_LIMIT"
+          else
+            node welfare/scripts/sync-drive.mjs
+          fi
+
       - name: Commit updated data to main (auto-triggers GitHub Pages)
+        env:
+          RUN_MODE: ${{ inputs.mode || 'sync' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add welfare/data/vendors.json welfare/data/all-vendors.csv welfare/data/ai_cache.json welfare/data/sync_log.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(welfare): 每週自動同步臺鐵特約商店資料 ($(date -u +'%Y-%m-%d'))"
-            git push
+
+          if [ "$RUN_MODE" = "audit" ]; then
+            git add welfare/data/ai-audit.csv welfare/data/ai_audit_cache.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(welfare): 產出 NVIDIA AI 影子差異對照表 ($(date -u +'%Y-%m-%d'))"
+              git push
+            fi
+          else
+            git add welfare/data/vendors.json welfare/data/all-vendors.csv welfare/data/ai_cache.json welfare/data/sync_log.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(welfare): 每週自動同步臺鐵特約商店資料 ($(date -u +'%Y-%m-%d'))"
+              git push
+            fi
           fi
