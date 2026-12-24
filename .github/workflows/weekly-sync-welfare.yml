@@ -5,6 +5,7 @@ on:
     # 每週一 台灣時間 08:00 (UTC 00:00) 全自動同步
     - cron: '0 0 * * 1'
   workflow_dispatch: # 隨時可手動點按鈕立即同步
+  # 資安規範：絕不監聽 pull_request，避免外部 PR 觸發讀取 Secrets
 
 permissions:
   contents: write
@@ -25,13 +26,23 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Sync HQ Google Drive + Branch Google Sheets
+      - name: Install poppler-utils for PDF parsing
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      - name: Sync HQ Google Drive + NVIDIA AI + Google Sheets
         env:
           DRIVE_FOLDER_ID: '16w_dDT7gbMbWUOujBpZAFi6XM1PygcIz'
           # 1) 總部公開 Google Drive 唯讀 API Key（設定於 Repo Secrets）
           GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
-          # 2) 方案 A：地方分會 Google Sheet CSV 匯出網址（可多個以逗號分隔，設定於 Repo Secrets 或 Variables）
+          # 2) NVIDIA NIM 免費 API Key（選填・設定於 Repo Secrets，用於新檔增量摘要）
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          # 3) Google Sheet「人工微調覆寫」分頁 CSV 匯出網址（選填・設定於 Repo Secrets 或 Variables）
+          OVERRIDE_SHEET_CSV_URL: ${{ secrets.OVERRIDE_SHEET_CSV_URL || vars.OVERRIDE_SHEET_CSV_URL }}
+          # 4) 地方分會 Google Sheet CSV 匯出網址，可多個以逗號分隔（選填・設定於 Repo Secrets 或 Variables）
           BRANCH_SHEET_CSV_URLS: ${{ secrets.BRANCH_SHEET_CSV_URLS || vars.BRANCH_SHEET_CSV_URLS }}
+          # 5) NVIDIA 模型備援清單熱更新（選填・設定於 Repo Variables，逗號分隔）
+          NVIDIA_TEXT_MODELS: ${{ vars.NVIDIA_TEXT_MODELS }}
+          NVIDIA_VISION_MODELS: ${{ vars.NVIDIA_VISION_MODELS }}
         run: |
           if [ -n "$GOOGLE_DRIVE_API_KEY" ]; then
             node welfare/scripts/sync-drive.mjs
@@ -44,7 +55,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add welfare/data/vendors.json welfare/data/sync_log.json
+          git add welfare/data/vendors.json welfare/data/all-vendors.csv welfare/data/ai_cache.json welfare/data/sync_log.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(welfare): 每週自動同步臺鐵特約商店資料 ($(date -u +'%Y-%m-%d'))"
             git push
