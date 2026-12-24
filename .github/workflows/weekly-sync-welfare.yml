@@ -13,6 +13,10 @@ on:
         options:
           - sync
           - audit
+      skip_ai:
+        description: '僅 sync 模式生效：跳過 NVIDIA AI，10 秒內快速完成總部 Drive＋Google Sheet 全量核對'
+        type: boolean
+        default: false
       audit_limit:
         description: '僅 audit 模式生效：本次最多交由 NVIDIA 解析的家數上限（分批累積不重打）'
         type: string
@@ -29,12 +33,13 @@ concurrency:
 jobs:
   sync-welfare:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -45,6 +50,7 @@ jobs:
         env:
           DRIVE_FOLDER_ID: '16w_dDT7gbMbWUOujBpZAFi6XM1PygcIz'
           RUN_MODE: ${{ inputs.mode || 'sync' }}
+          SKIP_AI: ${{ inputs.skip_ai || 'false' }}
           AUDIT_LIMIT: ${{ inputs.audit_limit || '20' }}
           # 1) 總部公開 Google Drive 唯讀 API Key（設定於 Repo Secrets）
           GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
@@ -73,7 +79,12 @@ jobs:
             echo "啟動影子對照模式（--audit --audit-limit=${SAFE_LIMIT}），不影響線上網站資料..."
             node welfare/scripts/sync-drive.mjs --audit --audit-limit="$SAFE_LIMIT"
           else
-            node welfare/scripts/sync-drive.mjs
+            if [ "$SKIP_AI" = "true" ]; then
+              echo "啟動快速全量同步（--skip-ai），僅同步總部 Drive 與 Google Sheets..."
+              node welfare/scripts/sync-drive.mjs --skip-ai
+            else
+              node welfare/scripts/sync-drive.mjs
+            fi
           fi
 
       - name: Commit updated data to main (auto-triggers GitHub Pages)

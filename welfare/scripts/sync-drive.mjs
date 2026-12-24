@@ -45,8 +45,12 @@ const MAX_AI_PER_RUN = Math.max(1, Number(process.env.MAX_AI_PER_RUN) || 15);
 const MAX_AI_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
 const MAX_VISION_IMAGE_BYTES = 4.5 * 1024 * 1024; // ~6 MB base64 safety cap
 const AI_CALL_INTERVAL_MS = 2000;
+const AI_TEXT_TIMEOUT_MS = 35000;
+const AI_VISION_TIMEOUT_MS = 45000;
+const MAX_AI_DURATION_MS = 6 * 60 * 1000; // 單次排程 AI 總耗時上限 6 分鐘，絕不卡死
 const POPPLER_TIMEOUT_MS = 15000;
 const POISON_FAIL_LIMIT = 2;
+const CIRCUIT_BREAKER_THRESHOLD = 2;
 const GRACE_DAYS = 45;
 
 const DEFAULT_TEXT_MODELS = [
@@ -62,7 +66,6 @@ const DEFAULT_VISION_MODELS = [
   'nvidia/nemotron-3.5-super-vl-120b-a12b',
   'moonshotai/kimi-k3.1-pro',
   'z-ai/glm-5.3-flash',
-  'google/gemma-3-12b-it',
 ];
 
 const LOCAL_SNAPSHOT_MAP = [
@@ -653,9 +656,9 @@ async function downloadDriveFileBuffer(fileId, apiKey) {
 
 /* ==================== NVIDIA NIM API (Incremental AI Parser) ==================== */
 
-async function callNvidiaChatOnce(model, messages, apiKey) {
+async function callNvidiaChatOnce(model, messages, apiKey, timeoutMs = AI_TEXT_TIMEOUT_MS) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(NVIDIA_ENDPOINT, {
       method: 'POST',
@@ -677,6 +680,7 @@ async function callNvidiaChatOnce(model, messages, apiKey) {
       const errBody = (await res.text().catch(() => '')).slice(0, 240);
       const err = new Error(`NVIDIA ${model} HTTP ${res.status}: ${errBody}`);
       err.status = res.status;
+      err.body = errBody;
       throw err;
     }
     const json = await res.json();
@@ -690,29 +694,64 @@ async function callNvidiaChatOnce(model, messages, apiKey) {
   }
 }
 
-async function callNvidiaWithFallback(models, messages, apiKey) {
+async function callNvidiaWithFallback(models, messages, apiKey, { mode = 'text', circuit = null } = {}) {
+  if (circuit && circuit[mode]?.tripped) {
+    const err = new Error(`CIRCUIT_OPEN:${mode}`);
+    err.isTransientOutage = true;
+    err.modality = mode;
+    throw err;
+  }
+
+  const timeoutMs = mode === 'vision' ? AI_VISION_TIMEOUT_MS : AI_TEXT_TIMEOUT_MS;
   let lastErr = null;
+  let sawServiceOutage = false;
+
   for (const model of models) {
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const content = await callNvidiaChatOnce(model, messages, apiKey);
+        const content = await callNvidiaChatOnce(model, messages, apiKey, timeoutMs);
+        if (circuit && circuit[mode]) circuit[mode].consecutiveOutages = 0;
         return { model, content };
       } catch (err) {
         lastErr = err;
         const status = err.status || 0;
-        const retryable = status === 429 || (status >= 500 && status < 600) || status === 0;
-        if (retryable && attempt < 2) {
-          const backoffMs = 2000 * (2 ** attempt);
-          console.warn(`[NVIDIA retry] ${model} attempt ${attempt + 1} failed (${err.message}); wait ${backoffMs}ms`);
+        const msg = String(err.message || '');
+        const isSafetyScreeningOutage = status === 503 && /safety screening|temporarily unavailable/i.test(msg);
+        const isTransient = status === 429 || (status >= 500 && status < 600) || status === 0 || /aborted/i.test(msg);
+        if (isTransient) sawServiceOutage = true;
+
+        // 若 NVIDIA 安全審查服務暫時性 503，直接切下一個模型不重複空等
+        if (isSafetyScreeningOutage) {
+          console.warn(`[NVIDIA fast-fallback] ${model} service 503: ${msg}`);
+          break;
+        }
+        if (isTransient && attempt < 1) {
+          const backoffMs = 2000;
+          console.warn(`[NVIDIA retry] ${model} attempt ${attempt + 1} failed (${msg}); wait ${backoffMs}ms`);
           await sleep(backoffMs);
           continue;
         }
-        console.warn(`[NVIDIA fallback] ${model} failed: ${err.message}`);
+        console.warn(`[NVIDIA fallback] ${model} failed: ${msg}`);
         break;
       }
     }
   }
-  throw lastErr || new Error('All NVIDIA models failed');
+
+  const finalErr = lastErr || new Error('All NVIDIA models failed');
+  finalErr.modality = mode;
+  if (sawServiceOutage) {
+    finalErr.isTransientOutage = true;
+    if (circuit && circuit[mode]) {
+      circuit[mode].consecutiveOutages += 1;
+      if (circuit[mode].consecutiveOutages >= CIRCUIT_BREAKER_THRESHOLD) {
+        circuit[mode].tripped = true;
+        console.warn(
+          `[NVIDIA circuit-breaker] ${mode} 模型連續 ${circuit[mode].consecutiveOutages} 檔遇到服務異常／逾時，本次執行暫停 ${mode} 解析以快速完成同步。`
+        );
+      }
+    }
+  }
+  throw finalErr;
 }
 
 function validateAndSanitizeAiResult(rawContent) {
@@ -784,9 +823,15 @@ async function renderPdfPagesToJpeg(pdfPath, tmpDir, dpi = 130) {
     .map((f) => path.join(tmpDir, f));
 }
 
-async function analyzeDocumentWithNvidia(doc, vendorName, { driveApiKey, nvidiaApiKey, textModels, visionModels }) {
+async function analyzeDocumentWithNvidia(doc, vendorName, { driveApiKey, nvidiaApiKey, textModels, visionModels, circuit }) {
   if (doc.size && doc.size > MAX_AI_FILE_BYTES) {
     throw new Error(`FILE_TOO_LARGE:${doc.size}`);
+  }
+  if (doc.fileType === 'image' && circuit?.vision?.tripped) {
+    const err = new Error('CIRCUIT_OPEN:vision');
+    err.isTransientOutage = true;
+    err.modality = 'vision';
+    throw err;
   }
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tra-welfare-ai-'));
@@ -814,8 +859,18 @@ async function analyzeDocumentWithNvidia(doc, vendorName, { driveApiKey, nvidiaA
             content: `特約商店檔名：${doc.rawName}\n推測店名：${vendorName}\n\n以下為特約 PDF 前 2 頁文字內容：\n${snippet}`,
           },
         ];
-        const { model, content } = await callNvidiaWithFallback(textModels, messages, nvidiaApiKey);
+        const { model, content } = await callNvidiaWithFallback(textModels, messages, nvidiaApiKey, {
+          mode: 'text',
+          circuit,
+        });
         return { mode: 'text', model, data: validateAndSanitizeAiResult(content) };
+      }
+
+      if (circuit?.vision?.tripped) {
+        const err = new Error('CIRCUIT_OPEN:vision');
+        err.isTransientOutage = true;
+        err.modality = 'vision';
+        throw err;
       }
 
       // 掃描型 PDF：轉為 JPEG 送視覺模型
@@ -846,7 +901,10 @@ async function analyzeDocumentWithNvidia(doc, vendorName, { driveApiKey, nvidiaA
         { role: 'system', content: AI_SYSTEM_PROMPT },
         { role: 'user', content: userContent },
       ];
-      const { model, content } = await callNvidiaWithFallback(visionModels, messages, nvidiaApiKey);
+      const { model, content } = await callNvidiaWithFallback(visionModels, messages, nvidiaApiKey, {
+        mode: 'vision',
+        circuit,
+      });
       return { mode: 'vision', model, data: validateAndSanitizeAiResult(content) };
     }
 
@@ -873,7 +931,10 @@ async function analyzeDocumentWithNvidia(doc, vendorName, { driveApiKey, nvidiaA
           ],
         },
       ];
-      const { model, content } = await callNvidiaWithFallback(visionModels, messages, nvidiaApiKey);
+      const { model, content } = await callNvidiaWithFallback(visionModels, messages, nvidiaApiKey, {
+        mode: 'vision',
+        circuit,
+      });
       return { mode: 'vision', model, data: validateAndSanitizeAiResult(content) };
     }
 
@@ -1392,6 +1453,7 @@ function buildAiAuditCsv(auditRows) {
 
 async function main() {
   const useLocal = process.argv.includes('--from-local');
+  const skipAi = process.argv.includes('--skip-ai') || process.env.SKIP_AI === 'true';
   const isAuditMode = process.argv.includes('--audit');
   const auditLimitArg = process.argv.find((a) => a.startsWith('--audit-limit='));
   const auditLimit = Math.max(1, Number(auditLimitArg?.split('=')[1] || process.env.AUDIT_LIMIT) || 20);
@@ -1452,9 +1514,15 @@ async function main() {
 
   const nvidiaApiKey = (process.env.NVIDIA_API_KEY || '').trim();
   const driveApiKey = (process.env.GOOGLE_DRIVE_API_KEY || '').trim();
-  const aiEnabled = !useLocal && Boolean(nvidiaApiKey) && Boolean(driveApiKey);
+  const aiEnabled = !useLocal && !skipAi && Boolean(nvidiaApiKey) && Boolean(driveApiKey);
   const textModels = parseModelList(process.env.NVIDIA_TEXT_MODELS, DEFAULT_TEXT_MODELS);
   const visionModels = parseModelList(process.env.NVIDIA_VISION_MODELS, DEFAULT_VISION_MODELS);
+  const aiCircuit = {
+    text: { consecutiveOutages: 0, tripped: false },
+    vision: { consecutiveOutages: 0, tripped: false },
+  };
+  const aiStartMs = Date.now();
+  const aiBudgetExceeded = () => Date.now() - aiStartMs >= MAX_AI_DURATION_MS;
 
   let aiCallsUsed = 0;
   let aiCacheHits = 0;
@@ -1542,7 +1610,7 @@ async function main() {
             parsedAt: new Date().toISOString(),
           };
           aiSkippedCount++;
-        } else if (aiCallsUsed < MAX_AI_PER_RUN) {
+        } else if (aiCallsUsed < MAX_AI_PER_RUN && !aiBudgetExceeded()) {
           if (aiCallsUsed > 0) await sleep(AI_CALL_INTERVAL_MS);
           aiCallsUsed++;
           try {
@@ -1552,6 +1620,7 @@ async function main() {
               nvidiaApiKey,
               textModels,
               visionModels,
+              circuit: aiCircuit,
             });
             aiData = res.data;
             aiCache[primaryDoc.id] = {
@@ -1566,21 +1635,26 @@ async function main() {
               data: res.data,
             };
           } catch (err) {
-            const prevFails = sameVersion ? (cacheEntry.failCount || 0) : 0;
-            const isPermanentSkip = /^FILE_TOO_LARGE:|^VISION_PAYLOAD_TOO_LARGE:|^UNSUPPORTED_FILE_TYPE:/.test(err.message);
-            const nextFails = prevFails + 1;
-            const nextStatus = isPermanentSkip || nextFails >= POISON_FAIL_LIMIT ? 'skipped' : 'error';
-            aiCache[primaryDoc.id] = {
-              fileId: primaryDoc.id,
-              fileName: primaryDoc.rawName,
-              modifiedTime: primaryDoc.modifiedTime || null,
-              status: nextStatus,
-              failCount: nextFails,
-              lastError: String(err.message || err).slice(0, 300),
-              parsedAt: new Date().toISOString(),
-            };
-            if (nextStatus === 'skipped') aiSkippedCount++;
-            console.warn(`[NVIDIA AI degraded] ${primaryDoc.rawName} (${nextStatus}, fail=${nextFails}): ${err.message}`);
+            if (err.isTransientOutage) {
+              // 服務端 503／逾時屬於暫時性異常，不計入毒藥檔 failCount
+              console.warn(`[NVIDIA AI transient] ${primaryDoc.rawName}: ${err.message}`);
+            } else {
+              const prevFails = sameVersion ? (cacheEntry.failCount || 0) : 0;
+              const isPermanentSkip = /^FILE_TOO_LARGE:|^VISION_PAYLOAD_TOO_LARGE:|^UNSUPPORTED_FILE_TYPE:/.test(err.message);
+              const nextFails = prevFails + 1;
+              const nextStatus = isPermanentSkip || nextFails >= POISON_FAIL_LIMIT ? 'skipped' : 'error';
+              aiCache[primaryDoc.id] = {
+                fileId: primaryDoc.id,
+                fileName: primaryDoc.rawName,
+                modifiedTime: primaryDoc.modifiedTime || null,
+                status: nextStatus,
+                failCount: nextFails,
+                lastError: String(err.message || err).slice(0, 300),
+                parsedAt: new Date().toISOString(),
+              };
+              if (nextStatus === 'skipped') aiSkippedCount++;
+              console.warn(`[NVIDIA AI degraded] ${primaryDoc.rawName} (${nextStatus}, fail=${nextFails}): ${err.message}`);
+            }
           }
         }
       }
@@ -1762,7 +1836,7 @@ async function main() {
         continue;
       }
 
-      if (!aiEnabled || auditCallsUsed >= auditLimit) {
+      if (!aiEnabled || auditCallsUsed >= auditLimit || aiBudgetExceeded()) {
         auditPending++;
         continue;
       }
@@ -1777,6 +1851,7 @@ async function main() {
           nvidiaApiKey,
           textModels,
           visionModels,
+          circuit: aiCircuit,
         });
         aiAuditCache[primaryDoc.id] = {
           fileId: primaryDoc.id,
@@ -1790,21 +1865,26 @@ async function main() {
           data: res.data,
         };
       } catch (err) {
-        const prevFails =
-          existingAudit && existingAudit.modifiedTime === modTime ? (existingAudit.failCount || 0) : 0;
-        const isPermanentSkip = /^FILE_TOO_LARGE:|^VISION_PAYLOAD_TOO_LARGE:|^UNSUPPORTED_FILE_TYPE:/.test(err.message);
-        const nextFails = prevFails + 1;
-        const nextStatus = isPermanentSkip || nextFails >= POISON_FAIL_LIMIT ? 'skipped' : 'error';
-        aiAuditCache[primaryDoc.id] = {
-          fileId: primaryDoc.id,
-          fileName: primaryDoc.rawName,
-          modifiedTime: modTime,
-          status: nextStatus,
-          failCount: nextFails,
-          lastError: String(err.message || err).slice(0, 300),
-          parsedAt: new Date().toISOString(),
-        };
-        console.warn(`[NVIDIA Audit degraded] ${primaryDoc.rawName} (${nextStatus}, fail=${nextFails}): ${err.message}`);
+        if (err.isTransientOutage) {
+          auditPending++;
+          console.warn(`[NVIDIA Audit transient] ${primaryDoc.rawName}: ${err.message}`);
+        } else {
+          const prevFails =
+            existingAudit && existingAudit.modifiedTime === modTime ? (existingAudit.failCount || 0) : 0;
+          const isPermanentSkip = /^FILE_TOO_LARGE:|^VISION_PAYLOAD_TOO_LARGE:|^UNSUPPORTED_FILE_TYPE:/.test(err.message);
+          const nextFails = prevFails + 1;
+          const nextStatus = isPermanentSkip || nextFails >= POISON_FAIL_LIMIT ? 'skipped' : 'error';
+          aiAuditCache[primaryDoc.id] = {
+            fileId: primaryDoc.id,
+            fileName: primaryDoc.rawName,
+            modifiedTime: modTime,
+            status: nextStatus,
+            failCount: nextFails,
+            lastError: String(err.message || err).slice(0, 300),
+            parsedAt: new Date().toISOString(),
+          };
+          console.warn(`[NVIDIA Audit degraded] ${primaryDoc.rawName} (${nextStatus}, fail=${nextFails}): ${err.message}`);
+        }
       }
     }
 
