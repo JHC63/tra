@@ -30,18 +30,18 @@ const CHANGELOG_SHEET_NAME = '特約異動紀錄';
 const AUDIT_SHEET_NAME = 'AI差異對照';
 
 const EXPECTED_FIRST_HEADER = '來源';
-const MIN_EXPECTED_COLUMNS = 14;
+const MIN_EXPECTED_COLUMNS = 13;
 const MAX_CHANGELOG_ROWS = 2000;
 
 const UNIFIED_HEADERS = [
   '來源', '編號', '類別', '商店名稱', '優惠簡介',
   '縣市', '地址', '電話', '效期狀態', '到期日',
-  '座標', '原檔網址', '最後更新', '備註',
+  '原檔網址', '最後更新', '備註',
 ];
-const UNIFIED_COL_WIDTHS = [110, 75, 65, 200, 320, 85, 240, 125, 105, 105, 150, 220, 100, 180];
-// 1-based：編號(2)、電話(8)、到期日(10)、座標(11)、最後更新(13) 一律純文字（@）保留開頭 0 與座標格式
-const UNIFIED_TEXT_COLS = [2, 8, 10, 11, 13];
-const UNIFIED_WRAP_COLS = [5, 7, 14];
+const UNIFIED_COL_WIDTHS = [110, 75, 65, 200, 320, 85, 240, 125, 105, 105, 220, 100, 180];
+// 1-based：編號(2)、電話(8)、到期日(10)、最後更新(12) 一律純文字（@）保留開頭 0 與日期格式
+const UNIFIED_TEXT_COLS = [2, 8, 10, 12];
+const UNIFIED_WRAP_COLS = [5, 7, 13];
 
 /**
  * 開啟試算表時自動加入自訂選單
@@ -51,7 +51,6 @@ function onOpen() {
     .createMenu('🚆 臺鐵特約同步')
     .addItem('🔄 立即同步「全部特約總表」', 'syncWelfareMasterSheet')
     .addItem('🌱 一鍵初始化空白分頁（人工微調／嘉義分會／異動紀錄）', 'initializeEditableTabsIfEmpty')
-    .addItem('📐 升級既有「人工微調／地方分會」為統一 14 欄', 'migrateExistingTabsToUnified14Cols')
     .addItem('🔍 載入「AI差異對照」分頁', 'syncAiAuditSheet')
     .addSeparator()
     .addItem('⏰ 設定每週一 08:30 自動排程', 'installWeeklyTrigger')
@@ -100,7 +99,7 @@ function notifyUser_(msg) {
 
 /**
  * 建立廠商唯一比對鍵（避免因重新排序誤判成新增／移除）
- * 統一 14 欄索引：[0]來源,[1]編號,[2]類別,[3]商店名稱,[4]優惠簡介,[5]縣市,[6]地址,[7]電話,[8]效期狀態,[9]到期日,[10]座標,[11]原檔網址,[12]最後更新,[13]備註
+ * 統一 13 欄索引：[0]來源,[1]編號,[2]類別,[3]商店名稱,[4]優惠簡介,[5]縣市,[6]地址,[7]電話,[8]效期狀態,[9]到期日,[10]原檔網址,[11]最後更新,[12]備註
  */
 function buildVendorRowKey_(row) {
   const source = String(row[0] || '').trim();
@@ -218,7 +217,7 @@ function ensureChangelogSheet_(ss) {
 /**
  * 比對新舊總表並將異動寫入「特約異動紀錄」（最新紀錄插在最上方第 2 列）
  */
-function recordVendorChanges_(ss, oldDataRows, newDataRows, syncedTime, oldHadCoordsCol) {
+function recordVendorChanges_(ss, oldDataRows, newDataRows, syncedTime) {
   const logSheet = ensureChangelogSheet_(ss);
   const entries = [];
   const stats = { added: 0, removed: 0, updated: 0 };
@@ -239,7 +238,7 @@ function recordVendorChanges_(ss, oldDataRows, newDataRows, syncedTime, oldHadCo
     const oldMap = indexVendorRows_(oldDataRows);
     const newMap = indexVendorRows_(newDataRows);
 
-    // 追蹤的重要欄位（排除「最後更新」避免每日雜訊；首次由 12 欄升 14 欄時暫不比對座標避免洗版）
+    // 追蹤的重要欄位（排除「最後更新」與「備註」，避免無意義雜訊）
     const compareFields = [
       { idx: 2, label: '類別', short: true },
       { idx: 3, label: '商店名稱', short: true },
@@ -249,11 +248,8 @@ function recordVendorChanges_(ss, oldDataRows, newDataRows, syncedTime, oldHadCo
       { idx: 7, label: '電話', short: true },
       { idx: 8, label: '效期狀態', short: true },
       { idx: 9, label: '到期日', short: true },
-      { idx: 11, label: '原檔網址', short: false },
+      { idx: 10, label: '原檔網址', short: false },
     ];
-    if (oldHadCoordsCol) {
-      compareFields.push({ idx: 10, label: '座標', short: true });
-    }
 
     // 1. 檢查新增與變更
     const newKeys = Object.keys(newMap);
@@ -273,7 +269,7 @@ function recordVendorChanges_(ss, oldDataRows, newDataRows, syncedTime, oldHadCo
           cur[2],
           cur[3],
           '新增特約（' + cur[5] + '；效期：' + expText + '）',
-          cur[11],
+          cur[10],
         ]);
       } else {
         const diffs = [];
@@ -299,7 +295,7 @@ function recordVendorChanges_(ss, oldDataRows, newDataRows, syncedTime, oldHadCo
             cur[2],
             cur[3],
             diffs.join('；'),
-            cur[11],
+            cur[10],
           ]);
         }
       }
@@ -321,7 +317,7 @@ function recordVendorChanges_(ss, oldDataRows, newDataRows, syncedTime, oldHadCo
           prev[2],
           prev[3],
           '已自總表移除（原縣市：' + prev[5] + '；原效期：' + expText + '）',
-          prev[11],
+          prev[10],
         ]);
       }
     }
@@ -370,30 +366,27 @@ function syncWelfareMasterSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(TARGET_SHEET_NAME);
   let oldDataRows = [];
-  let oldHadCoordsCol = false;
 
   if (!sheet) {
     sheet = ss.insertSheet(TARGET_SHEET_NAME, 0);
   } else {
-    // 在清空覆寫前，先快照既有資料列供異動比對（無縫相容舊版 12 欄與新版 14 欄）
+    // 在清空覆寫前，先快照既有資料列供異動比對（相容舊版 12 欄與 14 欄過渡）
     const lastRow = sheet.getLastRow();
     const lastCol = sheet.getLastColumn();
     if (lastRow >= 2 && lastCol >= 12) {
       const oldHeader = sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
       const rawOld = sheet.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
       if (oldHeader[10] === '座標') {
-        oldHadCoordsCol = true;
-        oldDataRows = rawOld.map(function (r) {
-          return r.length >= 14 ? r.slice(0, 14) : r.concat(new Array(14 - r.length).fill(''));
-        });
-      } else {
-        // 舊版 12 欄對齊成 14 欄：[0..9], 座標='', 原檔網址=r[10], 最後更新=r[11], 備註=''
         oldDataRows = rawOld.map(function (r) {
           return [
             r[0] || '', r[1] || '', r[2] || '', r[3] || '', r[4] || '',
             r[5] || '', r[6] || '', r[7] || '', r[8] || '', r[9] || '',
-            '', r[10] || '', r[11] || '', '',
+            r[11] || '', r[12] || '', r[13] || '',
           ];
+        });
+      } else {
+        oldDataRows = rawOld.map(function (r) {
+          return r.length >= 13 ? r.slice(0, 13) : r.concat(new Array(13 - r.length).fill(''));
         });
       }
     }
@@ -411,7 +404,7 @@ function syncWelfareMasterSheet() {
   sheet.clearContents();
   sheet.clearConditionalFormatRules();
 
-  // 寫入前先將編號、電話、到期日、座標、最後更新設為純文字（@），防止吃掉開頭 0 或破壞座標格式
+  // 寫入前先將編號、電話、到期日、最後更新設為純文字（@），防止吃掉手機開頭 0 或改寫日期格式
   for (let t = 0; t < UNIFIED_TEXT_COLS.length; t++) {
     if (UNIFIED_TEXT_COLS[t] <= numCols) {
       sheet.getRange(1, UNIFIED_TEXT_COLS[t], numRows, 1).setNumberFormat('@');
@@ -488,7 +481,7 @@ function syncWelfareMasterSheet() {
   const syncedTime = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss');
 
   // 自動比對並寫入「特約異動紀錄」工作表
-  const stats = recordVendorChanges_(ss, oldDataRows, rows.slice(1), syncedTime, oldHadCoordsCol);
+  const stats = recordVendorChanges_(ss, oldDataRows, rows.slice(1), syncedTime);
   const diffText =
     oldDataRows.length === 0
       ? '首次基準建檔'
@@ -590,132 +583,6 @@ function initializeEditableTabsIfEmpty() {
   );
 
   notifyUser_('空白分頁初始化結果：\n\n' + report.join('\n'));
-}
-
-/**
- * 將既有舊版格式之「人工微調覆寫」（8 欄）與地方分會（11 欄）原地安全轉換為統一 14 欄標準格式
- * （完全保留每一筆既有資料，已是統一 14 欄的分頁會自動略過）
- */
-function migrateExistingTabsToUnified14Cols() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheets = ss.getSheets();
-  const skipNames = {};
-  skipNames[TARGET_SHEET_NAME] = true;
-  skipNames[CHANGELOG_SHEET_NAME] = true;
-  skipNames[AUDIT_SHEET_NAME] = true;
-
-  const report = [];
-
-  for (let i = 0; i < sheets.length; i++) {
-    const sheet = sheets[i];
-    const name = sheet.getName();
-    if (skipNames[name]) continue;
-
-    const lastRow = sheet.getLastRow();
-    const lastCol = sheet.getLastColumn();
-    if (lastRow < 1 || lastCol < 1) continue;
-
-    const values = sheet.getRange(1, 1, lastRow, lastCol).getDisplayValues();
-    const headers = values[0].map(function (h) { return String(h || '').trim(); });
-
-    if (headers.join(',') === UNIFIED_HEADERS.join(',')) {
-      report.push('• 「' + name + '」：已是統一 14 欄格式，略過。');
-      continue;
-    }
-
-    const isLegacyOverride = headers.indexOf('廠商編號或店名') !== -1 || headers.indexOf('修正優惠簡介') !== -1;
-    const isLegacyBranch = headers.indexOf('分會名稱') !== -1 || headers.indexOf('優惠內容') !== -1;
-    if (!isLegacyOverride && !isLegacyBranch) {
-      report.push('• 「' + name + '」：非特約標準分頁，安全略過。');
-      continue;
-    }
-
-    const colMap = {};
-    for (let c = 0; c < headers.length; c++) colMap[headers[c]] = c;
-    const getCell = function (row, keys) {
-      for (let k = 0; k < keys.length; k++) {
-        const idx = colMap[keys[k]];
-        if (idx !== undefined && row[idx] != null && String(row[idx]).trim() !== '') {
-          return String(row[idx]).trim();
-        }
-      }
-      return '';
-    };
-
-    const converted = [UNIFIED_HEADERS];
-    for (let r = 1; r < values.length; r++) {
-      const row = values[r];
-      if (!row.some(function (v) { return String(v || '').trim() !== ''; })) continue;
-
-      let source = getCell(row, ['來源', '分會名稱']);
-      let code = getCell(row, ['編號', '廠商編號']);
-      let storeName = getCell(row, ['商店名稱', '特約商店', '名稱']);
-      const legacyTarget = getCell(row, ['廠商編號或店名', '編號或店名']);
-      if (isLegacyOverride && legacyTarget && !code && !storeName) {
-        if (/^(CODE|PROMO|BRANCH):/i.test(legacyTarget) || /^[A-EZ]\d{2,3}[A-Z]?$/i.test(legacyTarget) || /^[A-Z]{2}\d{2,3}$/i.test(legacyTarget)) {
-          code = legacyTarget;
-        } else {
-          storeName = legacyTarget;
-        }
-      }
-
-      let phone = getCell(row, ['電話', '修正電話']);
-      if (/^9\d{8}$/.test(phone)) phone = '0' + phone;
-
-      converted.push([
-        source,
-        code,
-        getCell(row, ['類別', '修正類別']),
-        storeName,
-        getCell(row, ['優惠簡介', '修正優惠簡介', '優惠內容']),
-        getCell(row, ['縣市', '修正縣市']),
-        getCell(row, ['地址', '修正地址']),
-        phone,
-        '', // 效期狀態由系統自動計算
-        getCell(row, ['到期日', '修正到期日']),
-        getCell(row, ['座標']),
-        getCell(row, ['原檔網址', 'PDF網址']),
-        '', // 最後更新由系統自動計算
-        getCell(row, ['備註']),
-      ]);
-    }
-
-    const existingFilter = sheet.getFilter();
-    if (existingFilter) existingFilter.remove();
-
-    sheet.clearContents();
-    for (let t = 0; t < UNIFIED_TEXT_COLS.length; t++) {
-      sheet.getRange(1, UNIFIED_TEXT_COLS[t], converted.length, 1).setNumberFormat('@');
-    }
-    const range = sheet.getRange(1, 1, converted.length, UNIFIED_HEADERS.length);
-    range.setValues(converted);
-
-    const headerBg = name === OVERRIDE_SHEET_NAME ? '#1e3a5f' : '#0f766e';
-    sheet.setFrozenRows(1);
-    sheet
-      .getRange(1, 1, 1, UNIFIED_HEADERS.length)
-      .setBackground(headerBg)
-      .setFontColor('#ffffff')
-      .setFontWeight('bold')
-      .setVerticalAlignment('middle')
-      .setHorizontalAlignment('center');
-    sheet.setRowHeight(1, 30);
-
-    if (converted.length > 1) {
-      sheet.getRange(2, 1, converted.length - 1, UNIFIED_HEADERS.length).setVerticalAlignment('top');
-      for (let w = 0; w < UNIFIED_WRAP_COLS.length; w++) {
-        sheet.getRange(2, UNIFIED_WRAP_COLS[w], converted.length - 1, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
-      }
-    }
-    for (let c = 0; c < UNIFIED_COL_WIDTHS.length; c++) {
-      sheet.setColumnWidth(c + 1, UNIFIED_COL_WIDTHS[c]);
-    }
-    range.createFilter();
-
-    report.push('• 「' + name + '」：已原地無損升級為統一 14 欄（保留 ' + (converted.length - 1) + ' 筆資料）。');
-  }
-
-  notifyUser_('統一 14 欄升級結果：\n\n' + (report.length ? report.join('\n') : '未發現需升級之分頁。'));
 }
 
 /**

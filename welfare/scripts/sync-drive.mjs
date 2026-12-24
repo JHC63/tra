@@ -44,7 +44,7 @@ const SYNC_LOG_PATH = path.join(DATA_DIR, 'sync_log.json');
 const UNIFIED_CSV_HEADERS = [
   '來源', '編號', '類別', '商店名稱', '優惠簡介',
   '縣市', '地址', '電話', '效期狀態', '到期日',
-  '座標', '原檔網址', '最後更新', '備註',
+  '原檔網址', '最後更新', '備註',
 ];
 
 const NOMINATIM_ENDPOINT = 'https://nominatim.openstreetmap.org/search';
@@ -997,10 +997,12 @@ async function analyzeDocumentWithNvidia(doc, vendorName, { driveApiKey, nvidiaA
 /* ==================== OpenStreetMap Nominatim Auto-Geocoding ==================== */
 
 function isConcreteStreetAddress(addr) {
-  const s = String(addr || '').trim();
-  if (!s) return false;
-  if (/僅供縣市位置參考|詳見|全省|全台|全臺|線上|網購|各門市|各分店/.test(s)) return false;
-  return /[路街道巷弄段號]/.test(s);
+  const withoutParens = String(addr || '')
+    .replace(/[（(][^）)]*[）)]/g, '')
+    .trim();
+  if (!withoutParens) return false;
+  if (/僅供縣市位置參考|詳見|全省|全台|全臺|線上|網購|各門市|各分店/.test(withoutParens)) return false;
+  return /[路街道巷弄段號]/.test(withoutParens);
 }
 
 function buildGeocodeQueries(rawAddress, fallbackCity) {
@@ -1027,16 +1029,17 @@ function buildGeocodeQueries(rawAddress, fallbackCity) {
   if (matchedCity) {
     rest = rest.replace(new RegExp(`^${matchedCity.replace(/^台/, '[台臺]')}`), '');
   }
-  // 去掉區／鄉／鎮／市、村／里、鄰以精準抽取路名與門牌
-  const streetBody = rest
-    .replace(/^[\u4e00-\u9fff]{1,4}[區鄉鎮市]/, '')
+  const withoutDistrict = rest.replace(/^[\u4e00-\u9fff]{1,4}[區鄉鎮市]/, '').trim();
+  const streetBody = withoutDistrict
     .replace(/^[\u4e00-\u9fff]{1,4}[里村]/, '')
     .replace(/^\d+鄰/, '')
     .trim();
 
   const roadNumMatch = streetBody.match(/^([\u4e00-\u9fff0-9一二三四五六七八九十]+?[路街道](?:[一二三四五六七八九十\d]+段)?(?:\d+巷)?(?:\d+弄)?)\s*(\d+(?:之\d+|-\d+)?號)?/);
 
-  const cacheKey = `${matchedCity || ''}${streetBody || clean}`;
+  // 若為無路名之鄉村地址（如太保市新埤里175之8號），保留村里名稱避免快取鍵衝突
+  const keyBody = roadNumMatch ? streetBody : (withoutDistrict || clean);
+  const cacheKey = `${matchedCity || ''}${keyBody}`.replace(/臺/g, '台');
   const queries = [];
 
   if (osmCity && roadNumMatch) {
@@ -1046,8 +1049,8 @@ function buildGeocodeQueries(rawAddress, fallbackCity) {
       queries.push({ label: `${osmCity} ${road} ${houseNo}`, params: { street: `${road} ${houseNo}`, city: osmCity } });
     }
     queries.push({ label: `${osmCity} ${road}`, params: { street: road, city: osmCity } });
-  } else if (osmCity && streetBody) {
-    queries.push({ label: `${osmCity} ${streetBody}`, params: { street: streetBody, city: osmCity } });
+  } else if (osmCity && keyBody) {
+    queries.push({ label: `${osmCity} ${keyBody}`, params: { q: `${osmCity} ${keyBody}` } });
   } else if (clean) {
     queries.push({ label: clean, params: { q: clean.replace(/台/g, '臺') } });
   }
@@ -1510,9 +1513,12 @@ async function loadBranchVendors() {
       const docUrl = sanitizeAllowedDocUrl(rawDocUrl, `${branchName}/${code}/${name}`);
       const note = stripHtmlAndUrls(r['備註'] || '') || null;
 
-      // 解析座標欄位（支援單店 "23.47,120.44" 或多分店 "23.48,120.45|23.47,120.44"）
       const coords = parseCoordPairs(r['座標'] || '');
       const addrParts = addrCol.split(/[｜|]/).map((s) => s.trim()).filter(Boolean);
+      const concreteAddrParts = addrParts.filter((part) => {
+        const stripped = part.replace(/^[^：:]{1,16}[：:]/, '').trim();
+        return isConcreteStreetAddress(stripped);
+      });
 
       let locations = [];
       let locationType = 'online';
@@ -1523,12 +1529,10 @@ async function loadBranchVendors() {
         locations = built.locations;
         locationType = built.locationType;
         city = cityCol || built.city;
-      } else if (cityCol === '全台' || /全省|全台/.test(addrCol)) {
-        locationType = 'nationwide';
-        city = '全台';
-      } else if (addrParts.length > 1) {
-        locations = addrParts.map((part) => {
-          const labelMatch = part.match(/^([^：:]+)[：:](.+)$/);
+      } else if (concreteAddrParts.length > 0) {
+        // 只要地址欄有實體門牌（含單店或 ｜ 分隔多據點，即使縣市填「全台」），皆建立據點交由 geocode_cache / OSM 自動門牌定位
+        locations = concreteAddrParts.map((part) => {
+          const labelMatch = part.match(/^([^：:]{1,16})[：:](.+)$/);
           const cleanAddr = labelMatch ? labelMatch[2].trim() : part;
           const inferredCity =
             (cityCol && TAIWAN_22_CITY_SET.has(cityCol) ? cityCol : null) ||
@@ -1544,8 +1548,11 @@ async function loadBranchVendors() {
             approx: true,
           };
         });
-        locationType = 'multi';
-        city = cityCol || locations[0]?.city || '多縣市';
+        locationType = cityCol === '全台' ? 'nationwide' : locations.length > 1 ? 'multi' : 'exact';
+        city = cityCol || (locations.length > 1 ? '多縣市' : locations[0]?.city || '線上／全台');
+      } else if (cityCol === '全台' || /全省|全台/.test(addrCol)) {
+        locationType = 'nationwide';
+        city = '全台';
       } else if (addrCol || cityCol) {
         const auto = inferLocationFromText(name, `${cityCol} ${addrCol}`);
         locations = auto.locations.map((l, i) => (i === 0 && addrCol ? { ...l, address: addrCol, approx: true } : l));
@@ -1679,15 +1686,18 @@ function buildAllVendorsCsv(allVendors, now) {
     const status = computeExpiryStatus(v, now);
     const sourceLabel = v.branchLabel || (v.sources || []).join('／');
     const addresses = (v.locations || [])
-      .map((l) => l.address)
-      .filter((a) => a && !/僅供縣市位置參考/.test(a));
+      .map((l) => {
+        if (!l.address || /僅供縣市位置參考/.test(l.address)) return null;
+        // 多據點時保留「分店名：地址」格式，方便複製貼上回覆寫表
+        const shortBase = (v.name || '').split('（')[0].trim();
+        if (v.locations.length > 1 && l.label && l.label !== v.name && l.label.startsWith(`${shortBase} `)) {
+          const branchTag = l.label.slice(shortBase.length + 1).trim();
+          if (branchTag && !l.address.includes('：')) return `${branchTag}：${l.address}`;
+        }
+        return l.address;
+      })
+      .filter(Boolean);
     const addressText = addresses.length > 0 ? addresses.join('｜') : (v.locations?.[0]?.address || '');
-
-    // 僅匯出精準座標（略過 approx 縣市中心點），方便辨識缺座標項目並避免複製回覆寫表時鎖死參考點
-    const exactCoords = (v.locations || [])
-      .filter((l) => !l.approx && isInTaiwanBounds(l.lat, l.lng))
-      .map((l) => `${Number(l.lat).toFixed(4)},${Number(l.lng).toFixed(4)}`)
-      .join('|');
 
     const expiryCol = v.expiryDate || (v.isPermanent ? '永久' : '');
     const updatedCol = v.updatedAt ? String(v.updatedAt).slice(0, 10) : '';
@@ -1703,7 +1713,6 @@ function buildAllVendorsCsv(allVendors, now) {
       v.phone || '',
       status.csvLabel,
       expiryCol,
-      exactCoords,
       toPublicCsvUrl(v.primaryUrl || ''),
       updatedCol,
       v.note || '',
