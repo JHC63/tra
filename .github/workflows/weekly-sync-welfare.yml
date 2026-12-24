@@ -49,6 +49,8 @@ jobs:
       - name: Sync HQ Google Drive + NVIDIA AI + Google Sheets (or Shadow Audit)
         env:
           DRIVE_FOLDER_ID: '16w_dDT7gbMbWUOujBpZAFi6XM1PygcIz'
+          # 額外地方分會投放雲端硬碟資料夾（可於 Repo Variables 設定多個以逗號分隔，預設為你的「特約」資料夾）
+          EXTRA_DRIVE_FOLDER_IDS: ${{ vars.EXTRA_DRIVE_FOLDER_IDS || '15P5gYgu-EVa9QZgzkwwIW9SmWWQ7Wf6o' }}
           RUN_MODE: ${{ inputs.mode || 'sync' }}
           SKIP_AI: ${{ inputs.skip_ai || 'false' }}
           AUDIT_LIMIT: ${{ inputs.audit_limit || '20' }}

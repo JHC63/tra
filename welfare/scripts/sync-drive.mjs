@@ -31,6 +31,11 @@ const DATA_DIR = path.join(WELFARE_DIR, 'data');
 const BRANCHES_DIR = path.join(DATA_DIR, 'branches');
 
 const DRIVE_ROOT_ID = process.env.DRIVE_FOLDER_ID || '16w_dDT7gbMbWUOujBpZAFi6XM1PygcIz';
+const EXTRA_DRIVE_FOLDER_IDS = (process.env.EXTRA_DRIVE_FOLDER_IDS ?? '15P5gYgu-EVa9QZgzkwwIW9SmWWQ7Wf6o')
+  .split(/[\n,]+/)
+  .map((s) => s.trim())
+  .filter(Boolean);
+const MAX_CATALOG_PAGES = Math.max(1, Number(process.env.MAX_CATALOG_PAGES) || 20);
 const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://jhc63.github.io/tra/welfare').replace(/\/+$/, '');
 const OVERRIDES_PATH = path.join(DATA_DIR, 'vendor_overrides.json');
 const AI_CACHE_PATH = path.join(DATA_DIR, 'ai_cache.json');
@@ -162,10 +167,12 @@ const AI_SYSTEM_PROMPT = `你是臺鐵員工特約商店資料整理助理。請
 
 JSON 欄位規格：
 {
+  "name": "特約商店正式店名（繁體中文，不含日期或『特約合約』字樣；無法判斷填 null）",
+  "category": "分類，僅限六選一：食、衣、住、行、育樂、其他",
   "summary": "給臺鐵員工看的公開優惠重點摘要，繁體中文，嚴格 70 字以內，不含網址與 HTML 標籤",
   "city": "門市所在台灣縣市（如 台北市、台中市、嘉義市；多縣市填 多縣市；全台連鎖填 全台；純線上填 線上／全台；無法判斷填 null）",
-  "address": "門市公開營業地址（若無單一實體地址填 null）",
-  "phone": "門市公開營業市話（僅限店家市話或客服專線，禁止承辦人個人手機；無則填 null）",
+  "address": "門市公開營業門牌地址（多據點請以全形直線｜分隔，如 總店：嘉義市民族路56號｜友愛店：嘉義市友愛路17號；無實體地址填 null）",
+  "phone": "門市公開營業電話（僅限店家公開電話或客服專線，禁止承辦人個人手機；無則填 null）",
   "expiryDate": "合約或優惠到期日，格式 YYYY-MM-DD（民國年請加 1911 換算西元年；永久或未註明填 null）",
   "isPermanent": false
 }
@@ -173,8 +180,31 @@ JSON 欄位規格：
 【最高資安與個資防線 — 嚴格遵守】
 1. 絕對禁止輸出任何承辦人、聯絡人、負責人、店長或簽約代表之個人姓名。
 2. 絕對禁止輸出身分證字號、私人手機號碼（09xx 開頭）、個人 Email、內部員工編號或任何帳號密碼。
-3. 僅摘錄公開門市折扣／方案內容、營業地址與公開營業市話。
+3. 僅摘錄公開門市折扣／方案內容、營業門牌地址與公開營業市話。
 4. summary 不得包含任何 http://、https:// 網址或 HTML 標籤，且必須簡潔精準、不超過 70 字。`;
+
+const AI_CATALOG_SYSTEM_PROMPT = `你是臺鐵員工特約商店清冊解析助理。請閱讀此頁「多店特約彙整清冊」（可能為表格、卡片或清單），拆解出本頁列出的每一家特約商店，回傳「唯一一個合法 JSON 物件」，禁止輸出任何說明文字或 Markdown 標記。
+
+JSON 欄位規格：
+{
+  "vendors": [
+    {
+      "name": "商店名稱（必填，繁體中文）",
+      "category": "僅限六選一：食、衣、住、行、育樂、其他",
+      "summary": "公開優惠重點摘要，繁體中文，嚴格 70 字以內，不含網址與 HTML 標籤",
+      "city": "門市所在台灣縣市（如 嘉義市、台北市；全台連鎖填 全台；純線上填 線上／全台；無法判斷填 null）",
+      "address": "門市門牌地址（多分店以｜分隔；無實體門牌填 null）",
+      "phone": "門市公開營業電話（無則填 null）",
+      "expiryDate": "到期日 YYYY-MM-DD（民國年加 1911；永久或未註明填 null）",
+      "isPermanent": false
+    }
+  ]
+}
+
+規則與資安防線：
+1. 若本頁僅為封面、目錄、純地圖或無商店明細，請回傳 {"vendors": []}。
+2. 絕對禁止輸出承辦人／負責人個人姓名、身分證字號、個人 Email、內部員工編號。
+3. summary 嚴格 70 字以內、不含任何 http(s):// 網址或 HTML 標籤。`;
 
 /* ==================== Utilities ==================== */
 
@@ -804,17 +834,14 @@ async function callNvidiaWithFallback(models, messages, apiKey, { mode = 'text',
   throw finalErr;
 }
 
-function validateAndSanitizeAiResult(rawContent) {
-  const text = String(rawContent || '')
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
-    .trim();
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) throw new Error('AI response does not contain JSON object');
+function sanitizeSingleAiVendorObject(parsed, { allowStoreMobile = false } = {}) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
 
-  const parsed = JSON.parse(jsonMatch[0]);
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('AI response JSON is not an object');
-  }
+  let name = stripPiiPatterns(stripHtmlAndUrls(parsed.name || ''));
+  if (name) name = truncateChars(name, 48);
+  if (!name || /^(無|無資料|不詳|null|none|-|—)$/i.test(name)) name = null;
+
+  const category = sanitizeCategory(parsed.category);
 
   let summary = stripPiiPatterns(stripHtmlAndUrls(parsed.summary || ''));
   if (summary) summary = truncateChars(summary, 70);
@@ -822,10 +849,10 @@ function validateAndSanitizeAiResult(rawContent) {
   const city = sanitizeCity(parsed.city, { allowSpecial: true });
 
   let address = stripPiiPatterns(stripHtmlAndUrls(parsed.address || ''));
-  if (address) address = truncateChars(address, 80);
+  if (address) address = truncateChars(address, 120);
   if (!address || /^(無|無資料|不詳|詳見原檔|null|none|-|—)$/i.test(address)) address = null;
 
-  const phone = sanitizePhone(parsed.phone, { rejectMobile: true, allowSlash: false });
+  const phone = sanitizePhone(parsed.phone, { rejectMobile: !allowStoreMobile, allowSlash: allowStoreMobile });
 
   let expiryDate = null;
   let isPermanent = Boolean(parsed.isPermanent);
@@ -840,10 +867,10 @@ function validateAndSanitizeAiResult(rawContent) {
     }
   }
 
-  if (!summary) throw new Error('AI returned empty summary after sanitization');
-
   return {
-    summary,
+    name,
+    category,
+    summary: summary || null,
     city,
     address,
     phone,
@@ -852,25 +879,165 @@ function validateAndSanitizeAiResult(rawContent) {
   };
 }
 
-async function extractPdfTextWithPoppler(pdfPath) {
-  const { stdout } = await execFileAsync('pdftotext', ['-f', '1', '-l', '2', pdfPath, '-'], {
+function validateAndSanitizeAiResult(rawContent) {
+  const text = String(rawContent || '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
+  const jsonMatch = text.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) throw new Error('AI response does not contain JSON object');
+
+  const parsed = JSON.parse(jsonMatch[0]);
+  const item = sanitizeSingleAiVendorObject(parsed, { allowStoreMobile: false });
+  if (!item || !item.summary) throw new Error('AI returned empty summary after sanitization');
+  return item;
+}
+
+function validateAndSanitizeAiCatalogResult(rawContent) {
+  const text = String(rawContent || '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
+  const jsonMatch = text.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+  if (!jsonMatch) throw new Error('AI catalog response does not contain JSON');
+
+  const parsed = JSON.parse(jsonMatch[0]);
+  const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.vendors) ? parsed.vendors : null;
+  if (!arr) throw new Error('AI catalog response missing vendors array');
+
+  const out = [];
+  for (const raw of arr) {
+    const item = sanitizeSingleAiVendorObject(raw, { allowStoreMobile: true });
+    if (!item || !item.name) continue;
+    out.push(item);
+  }
+  return out;
+}
+
+async function getPdfPageCount(pdfPath) {
+  try {
+    const { stdout } = await execFileAsync('pdfinfo', [pdfPath], {
+      timeout: 10000,
+      maxBuffer: 512 * 1024,
+    });
+    const m = String(stdout || '').match(/^Pages:\s+(\d+)/m);
+    return m ? Math.max(1, Number(m[1])) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+async function extractPdfTextWithPoppler(pdfPath, firstPage = 1, lastPage = 2) {
+  const { stdout } = await execFileAsync('pdftotext', ['-f', String(firstPage), '-l', String(lastPage), pdfPath, '-'], {
     timeout: POPPLER_TIMEOUT_MS,
     maxBuffer: 5 * 1024 * 1024,
   });
   return String(stdout || '');
 }
 
-async function renderPdfPagesToJpeg(pdfPath, tmpDir, dpi = 130) {
-  const prefix = path.join(tmpDir, `page_${dpi}`);
-  await execFileAsync('pdftoppm', ['-jpeg', '-r', String(dpi), '-f', '1', '-l', '2', pdfPath, prefix], {
-    timeout: POPPLER_TIMEOUT_MS,
-    maxBuffer: 2 * 1024 * 1024,
-  });
+async function renderPdfPagesToJpeg(pdfPath, tmpDir, dpi = 130, firstPage = 1, lastPage = 2) {
+  const prefix = path.join(tmpDir, `page_${firstPage}_${lastPage}_${dpi}`);
+  await execFileAsync(
+    'pdftoppm',
+    ['-jpeg', '-r', String(dpi), '-f', String(firstPage), '-l', String(lastPage), pdfPath, prefix],
+    {
+      timeout: POPPLER_TIMEOUT_MS,
+      maxBuffer: 2 * 1024 * 1024,
+    }
+  );
   return fs
     .readdirSync(tmpDir)
-    .filter((f) => f.startsWith(`page_${dpi}`) && f.endsWith('.jpg'))
+    .filter((f) => f.startsWith(`page_${firstPage}_${lastPage}_${dpi}`) && f.endsWith('.jpg'))
     .sort()
     .map((f) => path.join(tmpDir, f));
+}
+
+async function detectMultiVendorCatalogPdf(fileName, pdfPath, pageCount) {
+  if (/清冊|一覽表|總表|名錄|彙整|目錄|合輯|清單|特約商店地圖/.test(String(fileName || ''))) {
+    return true;
+  }
+  if (pageCount < 2) return false;
+  try {
+    const sampleText = await extractPdfTextWithPoppler(pdfPath, 1, Math.min(pageCount, 3));
+    if (/立契約書人|甲方|乙方|特約商店契約書/.test(sampleText)) return false;
+    const phones = new Set(
+      (sampleText.match(/(?:0[2-8][-\s)]?\d{3,4}[-\s]?\d{3,4}|09\d{2}[-\s]?\d{3}[-\s]?\d{3})/g) || []).map((p) =>
+        p.replace(/\D/g, '')
+      )
+    );
+    return phones.size >= 5;
+  } catch {
+    return false;
+  }
+}
+
+async function analyzeCatalogPageWithNvidia(
+  pdfPath,
+  tmpDir,
+  pageNum,
+  totalPages,
+  doc,
+  branchName,
+  { nvidiaApiKey, textModels, visionModels, circuit }
+) {
+  let extractedText = '';
+  try {
+    extractedText = await extractPdfTextWithPoppler(pdfPath, pageNum, pageNum);
+  } catch (err) {
+    console.warn(`[pdftotext page ${pageNum} warning] ${doc.rawName}: ${err.message}`);
+  }
+
+  const chineseCount = (extractedText.match(/[\u4e00-\u9fff]/g) || []).length;
+  if (chineseCount > 80) {
+    const snippet = extractedText.replace(/\s+/g, ' ').trim().slice(0, 7000);
+    const messages = [
+      { role: 'system', content: AI_CATALOG_SYSTEM_PROMPT },
+      {
+        role: 'user',
+        content: `分會來源：${branchName}\n清冊檔名：${doc.rawName}（第 ${pageNum}/${totalPages} 頁）\n\n以下為本頁文字內容：\n${snippet}`,
+      },
+    ];
+    const { model, content } = await callNvidiaWithFallback(textModels, messages, nvidiaApiKey, {
+      mode: 'text',
+      circuit,
+    });
+    return { mode: 'text', model, vendors: validateAndSanitizeAiCatalogResult(content) };
+  }
+
+  if (circuit?.vision?.tripped) {
+    const err = new Error('CIRCUIT_OPEN:vision');
+    err.isTransientOutage = true;
+    err.modality = 'vision';
+    throw err;
+  }
+
+  let imagePaths = await renderPdfPagesToJpeg(pdfPath, tmpDir, 130, pageNum, pageNum);
+  if (imagePaths.length === 0) throw new Error(`pdftoppm generated 0 images on page ${pageNum}`);
+  let imgBuf = fs.readFileSync(imagePaths[0]);
+  if (imgBuf.length > MAX_VISION_IMAGE_BYTES) {
+    imagePaths = await renderPdfPagesToJpeg(pdfPath, tmpDir, 96, pageNum, pageNum);
+    imgBuf = fs.readFileSync(imagePaths[0]);
+    if (imgBuf.length > MAX_VISION_IMAGE_BYTES) {
+      throw new Error(`VISION_PAYLOAD_TOO_LARGE:${imgBuf.length}`);
+    }
+  }
+
+  const messages = [
+    { role: 'system', content: AI_CATALOG_SYSTEM_PROMPT },
+    {
+      role: 'user',
+      content: [
+        {
+          type: 'text',
+          text: `分會來源：${branchName}\n清冊檔名：${doc.rawName}（第 ${pageNum}/${totalPages} 頁）\n請讀取本頁清冊圖片並列出所有特約商店 JSON。`,
+        },
+        { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imgBuf.toString('base64')}` } },
+      ],
+    },
+  ];
+  const { model, content } = await callNvidiaWithFallback(visionModels, messages, nvidiaApiKey, {
+    mode: 'vision',
+    circuit,
+  });
+  return { mode: 'vision', model, vendors: validateAndSanitizeAiCatalogResult(content) };
 }
 
 async function analyzeDocumentWithNvidia(doc, vendorName, { driveApiKey, nvidiaApiKey, textModels, visionModels, circuit }) {
@@ -1444,6 +1611,123 @@ function applyLocationOverride(current, { city, address, coords, name }) {
 }
 
 /**
+ * 將標準分會 CSV 列轉換為特約商店陣列（供 Google Sheet、本機備援 CSV 與 Drive 額外資料夾內表格共用）
+ */
+function parseBranchCsvRows(rows, { defaultBranch = '地方分會', defaultDocUrl = '' } = {}) {
+  const out = [];
+  rows.forEach((r, idx) => {
+    const name = stripHtmlAndUrls(r['商店名稱'] || r['特約商店'] || r['名稱'] || '');
+    if (!name || name.startsWith('範例')) return;
+
+    const branchName = stripHtmlAndUrls(r['來源'] || r['分會名稱'] || defaultBranch) || defaultBranch;
+    const code = stripHtmlAndUrls(r['編號'] || `BR${String(idx + 1).padStart(2, '0')}`);
+    const category = sanitizeCategory(r['類別']) || '其他';
+
+    const summary =
+      stripHtmlAndUrls(r['優惠簡介'] || r['優惠內容'] || '') || `${branchName}特約優惠，請出示員工識別證。`;
+    const cityCol = sanitizeCity(r['縣市'] || '', { allowSpecial: true }) || (r['縣市'] || '').trim();
+    const addrCol = stripHtmlAndUrls((r['地址'] || '').replace(/^—$/, '').trim());
+    const phone = sanitizePhone(r['電話'], { rejectMobile: false, allowSlash: true });
+    const expiryRaw = r['到期日'] || '永久';
+    const exp = parseExpiryFromName(expiryRaw);
+    const rawDocUrl = r['原檔網址'] || r['PDF網址'] || defaultDocUrl || '';
+    const docUrl = sanitizeAllowedDocUrl(rawDocUrl, `${branchName}/${code}/${name}`);
+    const note = stripHtmlAndUrls(r['備註'] || '') || null;
+
+    const coords = parseCoordPairs(r['座標'] || '');
+    const addrParts = addrCol.split(/[｜|]/).map((s) => s.trim()).filter(Boolean);
+    const concreteAddrParts = addrParts.filter((part) => {
+      const stripped = part.replace(/^[^：:]{1,16}[：:]/, '').trim();
+      return isConcreteStreetAddress(stripped);
+    });
+
+    let locations = [];
+    let locationType = 'online';
+    let city = cityCol || '線上／全台';
+
+    if (coords.length > 0) {
+      const built = buildLocationsFromCoordsAndAddr({ name, city: cityCol, address: addrCol, coords });
+      locations = built.locations;
+      locationType = built.locationType;
+      city = cityCol || built.city;
+    } else if (concreteAddrParts.length > 0) {
+      locations = concreteAddrParts.map((part) => {
+        const labelMatch = part.match(/^([^：:]{1,16})[：:](.+)$/);
+        const cleanAddr = labelMatch ? labelMatch[2].trim() : part;
+        const inferredCity =
+          (cityCol && TAIWAN_22_CITY_SET.has(cityCol) ? cityCol : null) ||
+          AUTO_GEO_RULES.find((rule) => rule.re.test(cleanAddr))?.city ||
+          '嘉義市';
+        const center = CITY_CENTER_COORDS[inferredCity] || CITY_CENTER_COORDS['嘉義市'];
+        return {
+          label: labelMatch ? `${name.split('（')[0]} ${labelMatch[1]}` : name,
+          city: inferredCity,
+          address: cleanAddr,
+          lat: center.lat,
+          lng: center.lng,
+          approx: true,
+        };
+      });
+      locationType = cityCol === '全台' ? 'nationwide' : locations.length > 1 ? 'multi' : 'exact';
+      city = cityCol || (locations.length > 1 ? '多縣市' : locations[0]?.city || '線上／全台');
+    } else if (cityCol === '全台' || /全省|全台/.test(addrCol)) {
+      locationType = 'nationwide';
+      city = '全台';
+    } else if (addrCol || cityCol) {
+      const auto = inferLocationFromText(name, `${cityCol} ${addrCol}`);
+      locations = auto.locations.map((l, i) => (i === 0 && addrCol ? { ...l, address: addrCol, approx: true } : l));
+      locationType = auto.locationType;
+      city = cityCol || auto.city;
+    }
+
+    const docs = docUrl
+      ? [
+          {
+            id: `BRANCH_${branchName}_${code}`,
+            title: `${branchName}特約商店清冊與地圖`,
+            rawName: `${branchName}特約商店清冊與地圖.pdf`,
+            fileType: 'pdf',
+            size: null,
+            modifiedTime: new Date().toISOString(),
+            expiryDate: exp.expiryDate,
+            expiryLabel: exp.expiryLabel,
+            viewUrl: docUrl,
+            previewUrl: docUrl.includes('drive.google.com/file/d/')
+              ? docUrl.replace(/\/view.*$/, '/preview')
+              : docUrl,
+            isPrimary: true,
+          },
+        ]
+      : [];
+
+    out.push({
+      id: `BRANCH:${branchName}:${code}`,
+      code,
+      name,
+      category,
+      sources: [branchName],
+      branchLabel: branchName,
+      summary,
+      highlight: null,
+      city,
+      locationType,
+      locations,
+      phone,
+      isPermanent: exp.isPermanent,
+      isAutoRenew: exp.isAutoRenew,
+      expiryDate: exp.expiryDate,
+      expiryLabel: exp.expiryLabel || '永久自動續約',
+      updatedAt: new Date().toISOString(),
+      primaryUrl: docUrl || null,
+      primaryPreviewUrl: docs[0]?.previewUrl || null,
+      note,
+      documents: docs,
+    });
+  });
+  return out;
+}
+
+/**
  * 載入地方分會特約資料（優先抓取 BRANCH_SHEET_CSV_URLS 中的 Google Sheet，未設定則讀取 data/branches/*.csv）
  */
 async function loadBranchVendors() {
@@ -1492,121 +1776,544 @@ async function loadBranchVendors() {
   }
 
   const branchVendors = [];
-
   for (const src of csvSources) {
-    src.rows.forEach((r, idx) => {
-      const name = stripHtmlAndUrls(r['商店名稱'] || r['特約商店'] || r['名稱'] || '');
-      if (!name || name.startsWith('範例')) return;
+    branchVendors.push(...parseBranchCsvRows(src.rows));
+  }
+  return branchVendors;
+}
 
-      const branchName = stripHtmlAndUrls(r['來源'] || r['分會名稱'] || '地方分會');
-      const code = stripHtmlAndUrls(r['編號'] || `BR${String(idx + 1).padStart(2, '0')}`);
-      const category = sanitizeCategory(r['類別']) || '其他';
+/* ==================== Extra Google Drive Drop-in Folders (地方分會無腦投放資料夾) ==================== */
 
-      const summary =
-        stripHtmlAndUrls(r['優惠簡介'] || r['優惠內容'] || '') || `${branchName}特約優惠，請出示員工識別證。`;
-      const cityCol = sanitizeCity(r['縣市'] || '', { allowSpecial: true }) || (r['縣市'] || '').trim();
-      const addrCol = stripHtmlAndUrls((r['地址'] || '').replace(/^—$/, '').trim());
-      const phone = sanitizePhone(r['電話'], { rejectMobile: false, allowSlash: true });
-      const expiryRaw = r['到期日'] || '永久';
-      const exp = parseExpiryFromName(expiryRaw);
-      const rawDocUrl = r['原檔網址'] || r['PDF網址'] || '';
-      const docUrl = sanitizeAllowedDocUrl(rawDocUrl, `${branchName}/${code}/${name}`);
-      const note = stripHtmlAndUrls(r['備註'] || '') || null;
+function isIgnoredDriveFileName(name) {
+  const s = String(name || '').trim();
+  if (!s) return true;
+  if (/^[._]|^~\$/.test(s)) return true;
+  return /^(README|說明|投放指南|使用指南)/i.test(s);
+}
 
-      const coords = parseCoordPairs(r['座標'] || '');
-      const addrParts = addrCol.split(/[｜|]/).map((s) => s.trim()).filter(Boolean);
-      const concreteAddrParts = addrParts.filter((part) => {
-        const stripped = part.replace(/^[^：:]{1,16}[：:]/, '').trim();
-        return isConcreteStreetAddress(stripped);
+function normalizeBranchFolderName(folderName) {
+  const s = String(folderName || '')
+    .trim()
+    .replace(/^\d{1,2}[-_.、\s]+/, '')
+    .trim();
+  if (!s || /^(其他分會|未分類|其他|root)/i.test(s)) return '地方分會';
+  return s;
+}
+
+function isGenericFileName(cleanName) {
+  const s = String(cleanName || '').trim();
+  if (!s || s.length <= 2) return true;
+  if (/^\d+$/.test(s)) return true;
+  return /^(img|dsc|pxl|photo|scan|doc|file|line_album|screenshot|unnamed|未命名|掃描|圖片|附件|特約|優惠|dm)[\s\-_0-9]*$/i.test(s);
+}
+
+async function exportGoogleSheetAsCsv(fileId, apiKey) {
+  const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/export?mimeType=text%2Fcsv&key=${encodeURIComponent(apiKey)}&supportsAllDrives=true`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`Google Sheet export HTTP ${res.status}`);
+    return await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchExtraDriveFilesViaApi(folderIds, apiKey) {
+  if (!apiKey || !folderIds.length) return [];
+
+  async function listFolder(folderId) {
+    const out = [];
+    let pageToken = '';
+    do {
+      const params = new URLSearchParams({
+        q: `'${folderId}' in parents and trashed = false`,
+        fields: 'nextPageToken,files(id,name,mimeType,modifiedTime,size,shortcutDetails)',
+        pageSize: '1000',
+        key: apiKey,
+        supportsAllDrives: 'true',
+        includeItemsFromAllDrives: 'true',
       });
+      if (pageToken) params.set('pageToken', pageToken);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?${params}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      out.push(...(data.files || []));
+      pageToken = data.nextPageToken || '';
+    } while (pageToken);
+    return out;
+  }
 
-      let locations = [];
-      let locationType = 'online';
-      let city = cityCol || '線上／全台';
+  const collected = [];
+  const visited = new Set();
 
-      if (coords.length > 0) {
-        const built = buildLocationsFromCoordsAndAddr({ name, city: cityCol, address: addrCol, coords });
-        locations = built.locations;
-        locationType = built.locationType;
-        city = cityCol || built.city;
-      } else if (concreteAddrParts.length > 0) {
-        // 只要地址欄有實體門牌（含單店或 ｜ 分隔多據點，即使縣市填「全台」），皆建立據點交由 geocode_cache / OSM 自動門牌定位
-        locations = concreteAddrParts.map((part) => {
-          const labelMatch = part.match(/^([^：:]{1,16})[：:](.+)$/);
-          const cleanAddr = labelMatch ? labelMatch[2].trim() : part;
-          const inferredCity =
-            (cityCol && TAIWAN_22_CITY_SET.has(cityCol) ? cityCol : null) ||
-            AUTO_GEO_RULES.find((rule) => rule.re.test(cleanAddr))?.city ||
-            '嘉義市';
-          const center = CITY_CENTER_COORDS[inferredCity] || CITY_CENTER_COORDS['嘉義市'];
-          return {
-            label: labelMatch ? `${name.split('（')[0]} ${labelMatch[1]}` : name,
-            city: inferredCity,
-            address: cleanAddr,
-            lat: center.lat,
-            lng: center.lng,
-            approx: true,
-          };
-        });
-        locationType = cityCol === '全台' ? 'nationwide' : locations.length > 1 ? 'multi' : 'exact';
-        city = cityCol || (locations.length > 1 ? '多縣市' : locations[0]?.city || '線上／全台');
-      } else if (cityCol === '全台' || /全省|全台/.test(addrCol)) {
-        locationType = 'nationwide';
-        city = '全台';
-      } else if (addrCol || cityCol) {
-        const auto = inferLocationFromText(name, `${cityCol} ${addrCol}`);
-        locations = auto.locations.map((l, i) => (i === 0 && addrCol ? { ...l, address: addrCol, approx: true } : l));
-        locationType = auto.locationType;
-        city = cityCol || auto.city;
+  async function walk(folderId, depth, ctx) {
+    if (visited.has(folderId)) return;
+    visited.add(folderId);
+    const items = await listFolder(folderId);
+    for (const rawItem of items) {
+      let item = rawItem;
+      if (rawItem.mimeType === 'application/vnd.google-apps.shortcut' && rawItem.shortcutDetails?.targetId) {
+        item = {
+          ...rawItem,
+          id: rawItem.shortcutDetails.targetId,
+          mimeType: rawItem.shortcutDetails.targetMimeType || rawItem.mimeType,
+        };
       }
+      if (item.mimeType === 'application/vnd.google-apps.folder') {
+        const nextCtx = { ...ctx };
+        if (depth === 0) {
+          nextCtx.branchName = normalizeBranchFolderName(item.name);
+        } else {
+          const hintedCat = sanitizeCategory(item.name.replace(/^[A-EZ][-_.、\s]*/i, ''));
+          if (hintedCat) nextCtx.categoryHint = hintedCat;
+        }
+        await walk(item.id, depth + 1, nextCtx);
+      } else {
+        if (isIgnoredDriveFileName(item.name)) continue;
+        collected.push({ ...item, ...ctx });
+      }
+    }
+  }
 
-      const docs = docUrl
-        ? [
-            {
-              id: `BRANCH_${branchName}_${code}`,
-              title: `${branchName}特約商店清冊與地圖`,
-              rawName: `${branchName}特約商店清冊與地圖.pdf`,
-              fileType: 'pdf',
-              size: null,
-              modifiedTime: new Date().toISOString(),
-              expiryDate: exp.expiryDate,
-              expiryLabel: exp.expiryLabel,
-              viewUrl: docUrl,
-              previewUrl: docUrl.includes('drive.google.com/file/d/')
-                ? docUrl.replace(/\/view.*$/, '/preview')
-                : docUrl,
-              isPrimary: true,
-            },
-          ]
-        : [];
+  for (const rootId of folderIds) {
+    try {
+      await walk(rootId, 0, { branchName: '地方分會', categoryHint: null, extraRootId: rootId });
+    } catch (err) {
+      console.warn(`[Extra Drive warning] 無法讀取額外資料夾 ${rootId}: ${err.message}（不影響總部同步）`);
+    }
+  }
 
-      branchVendors.push({
-        id: `BRANCH:${branchName}:${code}`,
-        code,
-        name,
-        category,
-        sources: [branchName],
-        branchLabel: branchName,
-        summary,
-        highlight: null,
-        city,
-        locationType,
-        locations,
-        phone,
-        isPermanent: exp.isPermanent,
-        isAutoRenew: exp.isAutoRenew,
-        expiryDate: exp.expiryDate,
-        expiryLabel: exp.expiryLabel || '永久自動續約',
-        updatedAt: new Date().toISOString(),
-        primaryUrl: docUrl || null,
-        primaryPreviewUrl: docs[0]?.previewUrl || null,
-        note,
-        documents: docs,
-      });
+  console.log(`[Extra Drive] Found ${collected.length} files across ${folderIds.length} extra folder(s).`);
+  return collected;
+}
+
+function buildLocationsFromAddressString(name, cityHint, addressStr, fallbackText) {
+  const addrCol = String(addressStr || '').trim();
+  const addrParts = addrCol.split(/[｜|]/).map((s) => s.trim()).filter(Boolean);
+  const concreteAddrParts = addrParts.filter((part) => {
+    const stripped = part.replace(/^[^：:]{1,16}[：:]/, '').trim();
+    return isConcreteStreetAddress(stripped);
+  });
+
+  if (concreteAddrParts.length > 0) {
+    const locations = concreteAddrParts.map((part) => {
+      const labelMatch = part.match(/^([^：:]{1,16})[：:](.+)$/);
+      const cleanAddr = labelMatch ? labelMatch[2].trim() : part;
+      const inferredCity =
+        (cityHint && TAIWAN_22_CITY_SET.has(cityHint) ? cityHint : null) ||
+        AUTO_GEO_RULES.find((rule) => rule.re.test(cleanAddr))?.city ||
+        AUTO_GEO_RULES.find((rule) => rule.re.test(fallbackText))?.city ||
+        '台北市';
+      const center = CITY_CENTER_COORDS[inferredCity] || CITY_CENTER_COORDS['台北市'];
+      return {
+        label: labelMatch ? `${name.split('（')[0]} ${labelMatch[1]}` : name,
+        city: inferredCity,
+        address: cleanAddr,
+        lat: center.lat,
+        lng: center.lng,
+        approx: true,
+      };
+    });
+    const locationType = cityHint === '全台' ? 'nationwide' : locations.length > 1 ? 'multi' : 'exact';
+    const distinctCities = new Set(locations.map((l) => l.city));
+    const city = cityHint || (distinctCities.size > 1 ? '多縣市' : [...distinctCities][0]);
+    return { locations, locationType, city };
+  }
+
+  if (cityHint === '全台') return { locations: [], locationType: 'nationwide', city: '全台' };
+  if (cityHint === '線上／全台') return { locations: [], locationType: 'online', city: '線上／全台' };
+  if (cityHint && TAIWAN_22_CITY_SET.has(cityHint)) {
+    const c = CITY_CENTER_COORDS[cityHint];
+    return {
+      locations: [
+        {
+          label: name,
+          city: cityHint,
+          address: addrCol || `${cityHint}（僅供縣市位置參考，確切地址請見特約原檔）`,
+          lat: c.lat,
+          lng: c.lng,
+          approx: true,
+        },
+      ],
+      locationType: 'exact',
+      city: cityHint,
+    };
+  }
+  return inferLocationFromText(name, `${cityHint || ''} ${addrCol} ${fallbackText}`);
+}
+
+function applySheetOverrideToBranchVendor(vendor, sheetOverrides) {
+  const ov = findSheetOverride(sheetOverrides, {
+    groupKey: vendor.id,
+    code: vendor.code,
+    baseName: vendor.name,
+    localOverrideName: null,
+  });
+  if (!ov) return vendor;
+
+  const updated = { ...vendor };
+  if (ov.name) updated.name = ov.name;
+  if (ov.category) updated.category = ov.category;
+  if (ov.summary) updated.summary = ov.summary;
+  if (ov.phone) updated.phone = ov.phone;
+  if (ov.docUrl) updated.primaryUrl = ov.docUrl;
+  if (ov.note) updated.note = ov.note;
+  if (ov.expiryRaw) {
+    const exp = parseExpiryFromName(ov.expiryRaw);
+    updated.isPermanent = exp.isPermanent;
+    updated.isAutoRenew = exp.isAutoRenew;
+    updated.expiryDate = exp.expiryDate;
+    updated.expiryLabel = formatExpiryLabel(exp);
+  }
+  if (ov.city || ov.address || ov.coords?.length) {
+    const applied = applyLocationOverride(
+      { locations: updated.locations, locationType: updated.locationType, city: updated.city },
+      { city: ov.city, address: ov.address, coords: ov.coords, name: updated.name }
+    );
+    updated.locations = applied.locations;
+    updated.locationType = applied.locationType;
+    updated.city = applied.city;
+  }
+  return updated;
+}
+
+async function loadExtraDriveVendors({
+  driveApiKey,
+  nvidiaApiKey,
+  aiEnabled,
+  textModels,
+  visionModels,
+  aiCache,
+  aiCircuit,
+  aiBudgetExceeded,
+  aiCounters,
+}) {
+  if (!EXTRA_DRIVE_FOLDER_IDS.length || !driveApiKey) return [];
+  const files = await fetchExtraDriveFilesViaApi(EXTRA_DRIVE_FOLDER_IDS, driveApiKey);
+  if (files.length === 0) return [];
+
+  const extraVendors = [];
+
+  for (const f of files) {
+    const branchName = f.branchName || '地方分會';
+    const viewUrl = `https://drive.google.com/file/d/${f.id}/view`;
+    const previewUrl = `https://drive.google.com/file/d/${f.id}/preview`;
+
+    // 類型 B：資料夾內直接投放 .csv 或 Google 試算表 → 直接拆成多筆特約
+    const isGoogleSheet = f.mimeType === 'application/vnd.google-apps.spreadsheet';
+    const isCsvFile = f.mimeType === 'text/csv' || /\.csv$/i.test(f.name || '');
+    if (isGoogleSheet || isCsvFile) {
+      try {
+        const csvText = isGoogleSheet
+          ? await exportGoogleSheetAsCsv(f.id, driveApiKey)
+          : (await downloadDriveFileBuffer(f.id, driveApiKey)).toString('utf8');
+        const rows = parseCsv(csvText);
+        const parsed = parseBranchCsvRows(rows, { defaultBranch: branchName, defaultDocUrl: viewUrl });
+        extraVendors.push(...parsed);
+        console.log(`[Extra Drive Sheet/CSV] ${branchName}/${f.name} -> ${parsed.length} vendors`);
+      } catch (err) {
+        console.warn(`[Extra Drive Sheet/CSV warning] ${f.name}: ${err.message}`);
+      }
+      continue;
+    }
+
+    const fileType = getFileType(f.mimeType, f.name);
+    if (fileType !== 'pdf' && fileType !== 'image') continue;
+
+    const expFromName = parseExpiryFromName(f.name);
+    const cleanFileName = extractCleanName(f.name);
+    const modTime = f.modifiedTime || null;
+    const docObj = {
+      id: f.id,
+      rawName: f.name,
+      title: stripExtensions(f.name),
+      mimeType: f.mimeType,
+      fileType,
+      size: f.size ? Number(f.size) : null,
+      modifiedTime: modTime,
+      viewUrl,
+      previewUrl,
+      expiryDate: expFromName.expiryDate,
+      expiryLabel: expFromName.expiryLabel,
+    };
+
+    let cacheEntry = aiCache[f.id];
+    const sameVersion = Boolean(cacheEntry && cacheEntry.modifiedTime === modTime);
+
+    // 判斷是否需呼叫 AI（單店檔案 or 多店清冊 PDF 逐頁拆解）
+    const isCachedCatalog = sameVersion && cacheEntry.isCatalog === true;
+    const isCachedSingleOk = sameVersion && !cacheEntry.isCatalog && cacheEntry.status === 'ok' && cacheEntry.data;
+    const isCachedSkipped =
+      sameVersion && (cacheEntry.status === 'skipped' || (cacheEntry.failCount || 0) >= POISON_FAIL_LIMIT);
+
+    if (isCachedSingleOk) {
+      aiCounters.cacheHits++;
+    } else if (isCachedSkipped) {
+      aiCounters.skipped++;
+    } else if (aiEnabled && !aiBudgetExceeded() && aiCounters.callsUsed < MAX_AI_PER_RUN) {
+      if (docObj.size && docObj.size > MAX_AI_FILE_BYTES) {
+        aiCache[f.id] = {
+          fileId: f.id,
+          fileName: f.name,
+          modifiedTime: modTime,
+          status: 'skipped',
+          failCount: 0,
+          lastError: `檔案大小超過 15MB (${docObj.size} bytes)`,
+          parsedAt: new Date().toISOString(),
+        };
+        aiCounters.skipped++;
+        cacheEntry = aiCache[f.id];
+      } else {
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tra-extra-drive-'));
+        try {
+          const buf = await downloadDriveFileBuffer(f.id, driveApiKey);
+          let treatAsCatalog = isCachedCatalog;
+          let pageCount = cacheEntry?.totalPages || 1;
+          let pdfPath = null;
+
+          if (fileType === 'pdf') {
+            pdfPath = path.join(tmpDir, 'input.pdf');
+            fs.writeFileSync(pdfPath, buf);
+            pageCount = await getPdfPageCount(pdfPath);
+            if (!treatAsCatalog) {
+              treatAsCatalog = await detectMultiVendorCatalogPdf(f.name, pdfPath, pageCount);
+            }
+          }
+
+          if (treatAsCatalog && pdfPath) {
+            // 類型 C：多店彙整清冊 PDF → 逐頁增量快取拆解
+            const cappedPages = Math.min(pageCount, MAX_CATALOG_PAGES);
+            const pagesMap = (sameVersion && cacheEntry.pages) ? { ...cacheEntry.pages } : {};
+            for (let p = 1; p <= cappedPages; p++) {
+              const pKey = String(p);
+              const existingPage = pagesMap[pKey];
+              if (existingPage?.status === 'ok') {
+                aiCounters.cacheHits++;
+                continue;
+              }
+              if (existingPage?.status === 'skipped' || (existingPage?.failCount || 0) >= POISON_FAIL_LIMIT) {
+                continue;
+              }
+              if (aiCounters.callsUsed >= MAX_AI_PER_RUN || aiBudgetExceeded()) break;
+              if (aiCounters.callsUsed > 0) await sleep(AI_CALL_INTERVAL_MS);
+              aiCounters.callsUsed++;
+              try {
+                console.log(`[Extra Catalog AI ${aiCounters.callsUsed}/${MAX_AI_PER_RUN}] ${branchName}/${f.name} p.${p}/${cappedPages}...`);
+                const res = await analyzeCatalogPageWithNvidia(pdfPath, tmpDir, p, cappedPages, docObj, branchName, {
+                  nvidiaApiKey,
+                  textModels,
+                  visionModels,
+                  circuit: aiCircuit,
+                });
+                pagesMap[pKey] = {
+                  status: 'ok',
+                  mode: res.mode,
+                  model: res.model,
+                  failCount: 0,
+                  vendors: res.vendors,
+                  parsedAt: new Date().toISOString(),
+                };
+              } catch (err) {
+                if (err.isTransientOutage) {
+                  console.warn(`[Extra Catalog transient] ${f.name} p.${p}: ${err.message}`);
+                  break;
+                }
+                const nextFails = (existingPage?.failCount || 0) + 1;
+                pagesMap[pKey] = {
+                  status: nextFails >= POISON_FAIL_LIMIT ? 'skipped' : 'error',
+                  failCount: nextFails,
+                  vendors: existingPage?.vendors || [],
+                  lastError: String(err.message || err).slice(0, 240),
+                  parsedAt: new Date().toISOString(),
+                };
+                console.warn(`[Extra Catalog degraded] ${f.name} p.${p}: ${err.message}`);
+              }
+            }
+            aiCache[f.id] = {
+              fileId: f.id,
+              fileName: f.name,
+              modifiedTime: modTime,
+              isCatalog: true,
+              totalPages: cappedPages,
+              status: 'ok',
+              pages: pagesMap,
+              parsedAt: new Date().toISOString(),
+            };
+            cacheEntry = aiCache[f.id];
+          } else {
+            // 類型 A：單店 PDF 或圖片 DM
+            if (aiCounters.callsUsed > 0) await sleep(AI_CALL_INTERVAL_MS);
+            aiCounters.callsUsed++;
+            console.log(`[Extra Single AI ${aiCounters.callsUsed}/${MAX_AI_PER_RUN}] ${branchName}/${f.name}...`);
+            const res = await analyzeDocumentWithNvidia(docObj, cleanFileName, {
+              driveApiKey,
+              nvidiaApiKey,
+              textModels,
+              visionModels,
+              circuit: aiCircuit,
+            });
+            aiCache[f.id] = {
+              fileId: f.id,
+              fileName: f.name,
+              modifiedTime: modTime,
+              isCatalog: false,
+              status: 'ok',
+              failCount: 0,
+              mode: res.mode,
+              model: res.model,
+              parsedAt: new Date().toISOString(),
+              data: res.data,
+            };
+            cacheEntry = aiCache[f.id];
+          }
+        } catch (err) {
+          if (err.isTransientOutage) {
+            console.warn(`[Extra Drive AI transient] ${f.name}: ${err.message}`);
+          } else {
+            const prevFails = sameVersion ? (cacheEntry.failCount || 0) : 0;
+            const isPermanentSkip = /^FILE_TOO_LARGE:|^VISION_PAYLOAD_TOO_LARGE:|^UNSUPPORTED_FILE_TYPE:/.test(err.message);
+            const nextFails = prevFails + 1;
+            const nextStatus = isPermanentSkip || nextFails >= POISON_FAIL_LIMIT ? 'skipped' : 'error';
+            aiCache[f.id] = {
+              fileId: f.id,
+              fileName: f.name,
+              modifiedTime: modTime,
+              status: nextStatus,
+              failCount: nextFails,
+              lastError: String(err.message || err).slice(0, 300),
+              parsedAt: new Date().toISOString(),
+            };
+            if (nextStatus === 'skipped') aiCounters.skipped++;
+            cacheEntry = aiCache[f.id];
+            console.warn(`[Extra Drive AI degraded] ${f.name} (${nextStatus}, fail=${nextFails}): ${err.message}`);
+          }
+        } finally {
+          fs.rmSync(tmpDir, { recursive: true, force: true });
+        }
+      }
+    }
+
+    // 依快取結果組裝特約清單
+    if (cacheEntry && cacheEntry.modifiedTime === modTime && cacheEntry.isCatalog && cacheEntry.pages) {
+      const seenInCatalog = new Set();
+      let idx = 0;
+      const pageNums = Object.keys(cacheEntry.pages)
+        .map(Number)
+        .sort((a, b) => a - b);
+      for (const p of pageNums) {
+        const list = cacheEntry.pages[String(p)]?.vendors || [];
+        for (const item of list) {
+          const normKey = normalizeTextForMatch(item.name);
+          if (!normKey || seenInCatalog.has(normKey)) continue;
+          seenInCatalog.add(normKey);
+          idx++;
+
+          const cat = item.category || f.categoryHint || inferCategory({ name: item.name, folderName: '' }, '其他');
+          const expInfo = {
+            isPermanent: Boolean(item.isPermanent) || (!item.expiryDate && expFromName.isPermanent),
+            isAutoRenew: expFromName.isAutoRenew,
+            expiryDate: item.expiryDate || expFromName.expiryDate || null,
+          };
+          const geo = buildLocationsFromAddressString(item.name, item.city, item.address, `${branchName} ${f.name}`);
+
+          extraVendors.push({
+            id: `DRIVE_BRANCH:${f.id}:${idx}`,
+            code: null,
+            name: item.name,
+            category: cat,
+            sources: [branchName],
+            branchLabel: branchName,
+            summary: item.summary || `${branchName}特約優惠，詳細方案請見清冊原檔。`,
+            highlight: null,
+            city: geo.city,
+            locationType: geo.locationType,
+            locations: geo.locations,
+            phone: item.phone || null,
+            isPermanent: expInfo.isPermanent,
+            isAutoRenew: expInfo.isAutoRenew,
+            expiryDate: expInfo.expiryDate,
+            expiryLabel: formatExpiryLabel(expInfo),
+            updatedAt: modTime || new Date().toISOString(),
+            primaryUrl: viewUrl,
+            primaryPreviewUrl: previewUrl,
+            note: null,
+            documents: [
+              {
+                id: f.id,
+                title: `${docObj.title}（第 ${p} 頁）`,
+                rawName: f.name,
+                fileType: 'pdf',
+                size: docObj.size,
+                modifiedTime: modTime,
+                expiryDate: expInfo.expiryDate,
+                expiryLabel: formatExpiryLabel(expInfo),
+                viewUrl,
+                previewUrl,
+                isPrimary: true,
+              },
+            ],
+          });
+        }
+      }
+      continue;
+    }
+
+    // 單店檔案（成功解析或安全降級）
+    const aiData = cacheEntry && cacheEntry.modifiedTime === modTime && cacheEntry.status === 'ok' ? cacheEntry.data : null;
+    const vendorName = (isGenericFileName(cleanFileName) && aiData?.name) ? aiData.name : (aiData?.name || cleanFileName);
+    const category =
+      aiData?.category ||
+      f.categoryHint ||
+      inferCategory({ name: `${f.name} ${vendorName}`, folderName: '' }, '其他');
+    const expInfo = {
+      isPermanent: Boolean(expFromName.isPermanent) || Boolean(aiData?.isPermanent),
+      isAutoRenew: expFromName.isAutoRenew,
+      expiryDate: expFromName.expiryDate || aiData?.expiryDate || null,
+    };
+    const geo = buildLocationsFromAddressString(vendorName, aiData?.city, aiData?.address, `${branchName} ${f.name} ${vendorName}`);
+
+    extraVendors.push({
+      id: `DRIVE_BRANCH:${f.id}`,
+      code: parseVendorCode(f.name) || null,
+      name: vendorName,
+      category,
+      sources: [branchName],
+      branchLabel: branchName,
+      summary: aiData?.summary || buildDefaultSummary(vendorName, category, [docObj]),
+      highlight: null,
+      city: geo.city,
+      locationType: geo.locationType,
+      locations: geo.locations,
+      phone: aiData?.phone || null,
+      isPermanent: expInfo.isPermanent,
+      isAutoRenew: expInfo.isAutoRenew,
+      expiryDate: expInfo.expiryDate,
+      expiryLabel: formatExpiryLabel(expInfo),
+      updatedAt: modTime || new Date().toISOString(),
+      primaryUrl: viewUrl,
+      primaryPreviewUrl: previewUrl,
+      note: null,
+      documents: [
+        {
+          id: f.id,
+          title: docObj.title,
+          rawName: f.name,
+          fileType,
+          size: docObj.size,
+          modifiedTime: modTime,
+          expiryDate: expInfo.expiryDate,
+          expiryLabel: formatExpiryLabel(expInfo),
+          viewUrl,
+          previewUrl,
+          isPrimary: true,
+        },
+      ],
     });
   }
 
-  return branchVendors;
+  return extraVendors;
 }
 
 /* ==================== Local Snapshot Hydration ==================== */
@@ -2277,8 +2984,42 @@ async function main() {
     return;
   }
 
-  // 合併地方分會特約（Google Sheet 或本機 CSV）
-  const branchVendors = await loadBranchVendors();
+  // 合併地方分會特約（1. Google Sheet／本機備援 CSV  2. 額外雲端硬碟「特約」投放資料夾）
+  const sheetBranchVendors = (await loadBranchVendors()).map((v) => applySheetOverrideToBranchVendor(v, sheetOverrides));
+
+  const extraAiCounters = { callsUsed: aiCallsUsed, cacheHits: aiCacheHits, skipped: aiSkippedCount };
+  const rawExtraDriveVendors = useLocal
+    ? []
+    : (
+        await loadExtraDriveVendors({
+          driveApiKey,
+          nvidiaApiKey,
+          aiEnabled,
+          textModels,
+          visionModels,
+          aiCache,
+          aiCircuit,
+          aiBudgetExceeded,
+          aiCounters: extraAiCounters,
+        })
+      ).map((v) => applySheetOverrideToBranchVendor(v, sheetOverrides));
+
+  aiCallsUsed = extraAiCounters.callsUsed;
+  aiCacheHits = extraAiCounters.cacheHits;
+  aiSkippedCount = extraAiCounters.skipped;
+
+  // 去重合併（若同一分會＋同一店名已存在於 Sheet／基準清冊，避免重複上架）
+  const existingBranchKeys = new Set(
+    sheetBranchVendors.map((v) => `${normalizeTextForMatch(v.branchLabel)}|${normalizeTextForMatch(v.name)}`)
+  );
+  const extraDriveVendors = rawExtraDriveVendors.filter((v) => {
+    const k = `${normalizeTextForMatch(v.branchLabel)}|${normalizeTextForMatch(v.name)}`;
+    if (existingBranchKeys.has(k)) return false;
+    existingBranchKeys.add(k);
+    return true;
+  });
+
+  const branchVendors = [...sheetBranchVendors, ...extraDriveVendors];
   const allVendors = [...vendors, ...branchVendors];
 
   // OpenStreetMap Nominatim 免費自動門牌定位（geocode_cache.json 永久快取）
@@ -2323,11 +3064,13 @@ async function main() {
     meta: {
       title: '臺鐵特約商店查詢',
       driveFolderId: DRIVE_ROOT_ID,
+      extraDriveFolderIds: EXTRA_DRIVE_FOLDER_IDS,
       driveFolderUrl: `https://drive.google.com/drive/folders/${DRIVE_ROOT_ID}`,
       syncedAt,
       totalVendors: allVendors.length,
       driveVendors: vendors.length,
       branchVendors: branchVendors.length,
+      extraDriveVendors: extraDriveVendors.length,
       driveDocuments: uniqueFiles.length,
       totalPins: allVendors.reduce((acc, v) => acc + v.locations.length, 0),
       taxId: '07524729',
