@@ -122,6 +122,17 @@ function indexVendorRows_(dataRows) {
 }
 
 /**
+ * 正規化比對值（相容舊試算表被 Google Sheets 自動吃掉開頭 0 的 9 碼手機號碼）
+ */
+function normalizeCompareVal_(val, colIdx) {
+  const s = String(val || '').trim();
+  if (colIdx === 7 && /^9\d{8}$/.test(s)) {
+    return '0' + s;
+  }
+  return s;
+}
+
+/**
  * 截斷過長文字以利異動摘要閱讀
  */
 function shortText_(str, maxLen) {
@@ -254,8 +265,8 @@ function recordVendorChanges_(ss, oldDataRows, newDataRows, syncedTime) {
         const diffs = [];
         for (let f = 0; f < compareFields.length; f++) {
           const cf = compareFields[f];
-          const oldVal = prev[cf.idx] || '';
-          const newVal = cur[cf.idx] || '';
+          const oldVal = normalizeCompareVal_(prev[cf.idx], cf.idx);
+          const newVal = normalizeCompareVal_(cur[cf.idx], cf.idx);
           if (oldVal !== newVal) {
             if (cf.short) {
               diffs.push(cf.label + '：' + shortText_(oldVal, 24) + ' → ' + shortText_(newVal, 24));
@@ -369,6 +380,14 @@ function syncWelfareMasterSheet() {
   sheet.clearContents();
   sheet.clearConditionalFormatRules();
 
+  // 寫入前先將編號、電話、到期日、最後更新設為純文字（@），防止 Google Sheets 自動吃掉手機開頭 0 或改寫日期格式
+  const textCols = [2, 8, 10, 12];
+  for (let t = 0; t < textCols.length; t++) {
+    if (textCols[t] <= numCols) {
+      sheet.getRange(1, textCols[t], numRows, 1).setNumberFormat('@');
+    }
+  }
+
   const fullRange = sheet.getRange(1, 1, numRows, numCols);
   fullRange.setValues(rows);
 
@@ -463,6 +482,7 @@ function initializeEditableTabsIfEmpty() {
       headerBg: '#1e3a5f',
       colWidths: [190, 85, 320, 85, 240, 130, 110, 220],
       wrapCols: [3, 5, 8],
+      textCols: [1, 6, 7],
     },
     {
       name: CHIAYI_SHEET_NAME,
@@ -470,6 +490,7 @@ function initializeEditableTabsIfEmpty() {
       headerBg: '#0f766e',
       colWidths: [95, 70, 65, 210, 320, 80, 250, 135, 95, 155, 185],
       wrapCols: [5, 7],
+      textCols: [2, 8, 9, 10],
     },
   ];
 
@@ -490,6 +511,12 @@ function initializeEditableTabsIfEmpty() {
 
     const numRows = rows.length;
     const numCols = rows[0].length;
+    for (let t = 0; t < (cfg.textCols || []).length; t++) {
+      const tc = cfg.textCols[t];
+      if (tc <= numCols) {
+        sheet.getRange(1, tc, numRows, 1).setNumberFormat('@');
+      }
+    }
     const fullRange = sheet.getRange(1, 1, numRows, numCols);
     fullRange.setValues(rows);
 
@@ -571,6 +598,14 @@ function syncAiAuditSheet() {
 
   sheet.clearContents();
   sheet.clearConditionalFormatRules();
+
+  // 寫入前先將編號、到期日、電話設為純文字（@），保留手機開頭 0
+  const auditTextCols = [1, 6, 7, 10, 11];
+  for (let t = 0; t < auditTextCols.length; t++) {
+    if (auditTextCols[t] <= numCols) {
+      sheet.getRange(1, auditTextCols[t], numRows, 1).setNumberFormat('@');
+    }
+  }
 
   const fullRange = sheet.getRange(1, 1, numRows, numCols);
   fullRange.setValues(rows);
