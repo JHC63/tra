@@ -48,17 +48,19 @@ const POISON_FAIL_LIMIT = 2;
 const GRACE_DAYS = 45;
 
 const DEFAULT_TEXT_MODELS = [
-  'meta/llama-3.3-70b-instruct',
-  'qwen/qwen2.5-72b-instruct',
-  'meta/llama-3.1-70b-instruct',
-  'mistralai/mixtral-8x22b-instruct-v0.1',
+  'qwen/qwen4-35b-a3b',
+  'moonshotai/kimi-k3.1-pro',
+  'z-ai/glm-5.3-flash',
+  'minimaxai/minimax-m3.1-flash',
+  'nvidia/nemotron-3.5-lightning-30b-a3b',
 ];
 
 const DEFAULT_VISION_MODELS = [
-  'meta/llama-3.2-90b-vision-instruct',
-  'meta/llama-3.2-11b-vision-instruct',
-  'qwen/qwen2.5-vl-72b-instruct',
-  'microsoft/phi-3.5-vision-instruct',
+  'qwen/qwen4-35b-a3b',
+  'nvidia/nemotron-3.5-super-vl-120b-a12b',
+  'moonshotai/kimi-k3.1-pro',
+  'z-ai/glm-5.3-flash',
+  'google/gemma-3-12b-it',
 ];
 
 const LOCAL_SNAPSHOT_MAP = [
@@ -664,7 +666,7 @@ async function callNvidiaChatOnce(model, messages, apiKey) {
         model,
         messages,
         temperature: 0.1,
-        max_tokens: 512,
+        max_tokens: 2048,
         stream: false,
       }),
       signal: controller.signal,
@@ -712,7 +714,9 @@ async function callNvidiaWithFallback(models, messages, apiKey) {
 }
 
 function validateAndSanitizeAiResult(rawContent) {
-  const text = String(rawContent || '').trim();
+  const text = String(rawContent || '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
   const jsonMatch = text.match(/\{[\s\S]*\}/);
   if (!jsonMatch) throw new Error('AI response does not contain JSON object');
 
