@@ -1,4 +1,3 @@
-
 /**
  * 永康站場站拓撲與幾何資料 — 100% 原始 AutoCAD PDF 向量精準座標版
  *
@@ -49,9 +48,11 @@
       id: 'N_EAST_MAIN',
       type: 'track',
       label: '往新市(東正線)',
-      shortLabel: '東正線(北)',
+      shortLabel: '東正線',
       pdfX: 311.8,
       pdfY: 45.0,
+      labelPdfX: 329.0,
+      labelPdfY: 49.0,
       pullout: true,
       zones: ['north'],
     },
@@ -59,9 +60,11 @@
       id: 'N_WEST_MAIN',
       type: 'track',
       label: '往新市(西正線)',
-      shortLabel: '西正線(北)',
+      shortLabel: '西正線',
       pdfX: 283.0,
       pdfY: 43.7,
+      labelPdfX: 266.0,
+      labelPdfY: 49.0,
       pullout: true,
       zones: ['north'],
     },
@@ -518,9 +521,11 @@
       id: 'S_EAST_MAIN',
       type: 'track',
       label: '往台南(東正線)',
-      shortLabel: '東正線(南)',
+      shortLabel: '東正線',
       pdfX: 312.6,
       pdfY: 819.4,
+      labelPdfX: 330.0,
+      labelPdfY: 814.0,
       pullout: true,
       zones: ['south'],
     },
@@ -528,9 +533,11 @@
       id: 'S_WEST_MAIN',
       type: 'track',
       label: '往台南(西正線)',
-      shortLabel: '西正線(南)',
+      shortLabel: '西正線',
       pdfX: 283.8,
       pdfY: 820.8,
+      labelPdfX: 266.0,
+      labelPdfY: 814.0,
       pullout: true,
       zones: ['south'],
     },
@@ -783,42 +790,4 @@
   XY.getZoneViewBox = getZoneViewBox;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-
-(function (root) {
-  var XY = (root.XY = root.XY || {});
-  XY.ACTIVE_STATION_ID = "yongkang";
-  XY.STATION_META = XY.STATION_META || {"name":"永康站","northDirLabel":"往北（新市方向）","southDirLabel":"往南（台南方向）","sideHintNS":"左:西 右:東(車站)","sideHintSN":"左:東(車站) 右:西"};
-  XY.ZONES = [{"id":"all","label":"全站"},{"id":"north","label":"北端"},{"id":"south","label":"南端"},{"id":"yard","label":"調車區"}];
-  // 統一微調上下留白，避免全螢幕浮動頂欄與底部膠囊遮住南北端箭頭
-    XY.getZoneViewBox = function (zoneId, orientation) {
-      orientation = orientation || 'NS';
-      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      function include(px, py) {
-        var p = XY.toScreen(px, py, orientation);
-        if (p.x < minX) minX = p.x;
-        if (p.x > maxX) maxX = p.x;
-        if (p.y < minY) minY = p.y;
-        if (p.y > maxY) maxY = p.y;
-      }
-      Object.values(XY.NODES).forEach(function (n) {
-        if (XY.isNodeInZone(n, zoneId)) {
-          include(n.pdfX, n.pdfY);
-          if (n.cx != null) include(n.cx, n.cy);
-        }
-      });
-      XY.LANDMARKS.directions.forEach(function (d) {
-        if (zoneId === 'all' || d.zones.includes(zoneId)) include(d.pdfX, d.pdfY);
-      });
-      XY.LANDMARKS.buildings.forEach(function (b) {
-        if (zoneId === 'all' || b.zones.includes(zoneId)) {
-          include(b.pdfX - b.w / 2, b.pdfY);
-          include(b.pdfX + b.w / 2, b.pdfY);
-        }
-      });
-      var w = Math.max(120, maxX - minX);
-      var h = Math.max(140, maxY - minY);
-      var padX = Math.max(22, w * 0.09);
-      var padY = Math.max(46, h * 0.085);
-      return { x: minX - padX, y: minY - padY, w: w + padX * 2, h: h + padY * 2 };
-    };
-})(typeof window !== 'undefined' ? window : globalThis);
+(function (r) { var XY = (r.XY = r.XY || {}); XY.ACTIVE_STATION_ID = "yongkang"; })(typeof window !== 'undefined' ? window : globalThis);

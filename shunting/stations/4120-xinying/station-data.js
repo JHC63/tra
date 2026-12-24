@@ -1,4 +1,3 @@
-
 /**
  * 新營站場站拓撲與幾何資料 — 100% 原始 AutoCAD PDF 向量精準座標版
  *
@@ -19,6 +18,12 @@
 
   const CAD_W = 595;
   const CAD_H = 842;
+
+  const STATION_META = {
+    name: '新營站',
+    northDirLabel: '往北（後壁方向）',
+    southDirLabel: '往南（林鳳營方向）',
+  };
 
   function toScreen(x, y, orientation = 'NS') {
     if (orientation === 'SN') {
@@ -41,9 +46,11 @@
       id: 'N_WEST_MAIN',
       type: 'track',
       label: '往後壁(西正線)',
-      shortLabel: '西正線(北)',
+      shortLabel: '西正線',
       pdfX: 211.0,
       pdfY: 62.0,
+      labelPdfX: 194.0,
+      labelPdfY: 64.0,
       pullout: true,
       zones: ['nw'],
     },
@@ -51,9 +58,11 @@
       id: 'N_EAST_MAIN',
       type: 'track',
       label: '往後壁(東正線)',
-      shortLabel: '東正線(北)',
+      shortLabel: '東正線',
       pdfX: 233.5,
       pdfY: 62.0,
+      labelPdfX: 251.0,
+      labelPdfY: 64.0,
       pullout: true,
       zones: ['nw', 'ne'],
     },
@@ -204,6 +213,8 @@
       shortLabel: '3甲B',
       pdfX: 117.4,
       pdfY: 146.5,
+      labelPdfX: 121.0,
+      labelPdfY: 136.0,
       bufferStop: true,
       pullout: true,
       length: '35m',
@@ -216,6 +227,8 @@
       shortLabel: '2D',
       pdfX: 94.4,
       pdfY: 146.5,
+      labelPdfX: 88.0,
+      labelPdfY: 146.5,
       bufferStop: true,
       pullout: true,
       length: '139m',
@@ -449,6 +462,7 @@
       shortLabel: '(1)',
       pdfX: 139.6,
       pdfY: 440.0,
+      labelPdfY: 428.0,
       length: '160m',
       zones: ['sw'],
     },
@@ -469,6 +483,7 @@
       shortLabel: '(2)',
       pdfX: 163.1,
       pdfY: 448.0,
+      labelPdfY: 454.0,
       length: '130m',
       zones: ['sw'],
     },
@@ -479,6 +494,7 @@
       shortLabel: '(3)西副',
       pdfX: 188.3,
       pdfY: 360.0,
+      labelPdfY: 345.0,
       length: '516m',
       zones: ['nw', 'sw'],
     },
@@ -489,6 +505,7 @@
       shortLabel: '(4)西主',
       pdfX: 211.0,
       pdfY: 360.0,
+      labelPdfY: 385.0,
       length: '1510m',
       zones: ['nw', 'sw'],
     },
@@ -499,6 +516,7 @@
       shortLabel: '(5)東主',
       pdfX: 249.0,
       pdfY: 360.0,
+      labelPdfY: 345.0,
       length: '1509m',
       zones: ['ne', 'se'],
     },
@@ -509,6 +527,7 @@
       shortLabel: '(6)東副',
       pdfX: 272.5,
       pdfY: 360.0,
+      labelPdfY: 385.0,
       length: '617m',
       zones: ['ne', 'se'],
     },
@@ -519,6 +538,7 @@
       shortLabel: '(7)',
       pdfX: 315.4,
       pdfY: 365.0,
+      labelPdfY: 345.0,
       length: '591m',
       zones: ['ne', 'se'],
     },
@@ -529,6 +549,7 @@
       shortLabel: '(8)',
       pdfX: 338.2,
       pdfY: 365.0,
+      labelPdfY: 385.0,
       length: '441m',
       zones: ['ne', 'se'],
     },
@@ -539,6 +560,7 @@
       shortLabel: '(9)',
       pdfX: 362.2,
       pdfY: 365.0,
+      labelPdfY: 345.0,
       length: '406m',
       zones: ['ne', 'se'],
     },
@@ -549,6 +571,7 @@
       shortLabel: '(10)',
       pdfX: 395.5,
       pdfY: 365.0,
+      labelPdfY: 385.0,
       zones: ['ne', 'se'],
     },
 
@@ -575,6 +598,8 @@
       shortLabel: '2A',
       pdfX: 302.5,
       pdfY: 145.0,
+      labelPdfX: 296.0,
+      labelPdfY: 145.0,
       bufferStop: true,
       pullout: true,
       length: '80m',
@@ -600,6 +625,8 @@
       shortLabel: '北軍月',
       pdfX: 326.8,
       pdfY: 145.0,
+      labelPdfX: 334.0,
+      labelPdfY: 136.0,
       bufferStop: true,
       pullout: true,
       length: '183m',
@@ -951,9 +978,11 @@
       id: 'S_EAST_MAIN',
       type: 'track',
       label: '往林鳳營(東正線)',
-      shortLabel: '東正線(南)',
+      shortLabel: '東正線',
       pdfX: 477.7,
       pdfY: 640.8,
+      labelPdfX: 486.0,
+      labelPdfY: 632.0,
       pullout: true,
       zones: ['se'],
     },
@@ -961,9 +990,11 @@
       id: 'S_WEST_MAIN',
       type: 'track',
       label: '往林鳳營(西正線)',
-      shortLabel: '西正線(南)',
+      shortLabel: '西正線',
       pdfX: 472.7,
       pdfY: 664.1,
+      labelPdfX: 479.0,
+      labelPdfY: 674.0,
       pullout: true,
       zones: ['se'],
     },
@@ -1144,8 +1175,8 @@
 
     const w = Math.max(120, maxX - minX);
     const h = Math.max(140, maxY - minY);
-    const padX = Math.max(22, w * 0.1);
-    const padY = Math.max(22, h * 0.08);
+    const padX = Math.max(22, w * 0.09);
+    const padY = Math.max(44, h * 0.085);
     return {
       x: minX - padX,
       y: minY - padY,
@@ -1156,6 +1187,7 @@
 
   XY.CAD_W = CAD_W;
   XY.CAD_H = CAD_H;
+  XY.STATION_META = STATION_META;
   XY.toScreen = toScreen;
   XY.NODES = NODES;
   XY.EDGES = EDGES;
@@ -1165,42 +1197,4 @@
   XY.getZoneViewBox = getZoneViewBox;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-
-(function (root) {
-  var XY = (root.XY = root.XY || {});
-  XY.ACTIVE_STATION_ID = "xinying";
-  XY.STATION_META = XY.STATION_META || {"name":"新營站","northDirLabel":"往北（後壁方向）","southDirLabel":"往南（林鳳營方向）","sideHintNS":"左:西(車站) 右:東","sideHintSN":"左:東 右:西(車站)"};
-  XY.ZONES = [{"id":"all","label":"全站"},{"id":"nw","label":"西北"},{"id":"ne","label":"東北"},{"id":"sw","label":"西南"},{"id":"se","label":"東南"}];
-  // 統一微調上下留白，避免全螢幕浮動頂欄與底部膠囊遮住南北端箭頭
-    XY.getZoneViewBox = function (zoneId, orientation) {
-      orientation = orientation || 'NS';
-      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      function include(px, py) {
-        var p = XY.toScreen(px, py, orientation);
-        if (p.x < minX) minX = p.x;
-        if (p.x > maxX) maxX = p.x;
-        if (p.y < minY) minY = p.y;
-        if (p.y > maxY) maxY = p.y;
-      }
-      Object.values(XY.NODES).forEach(function (n) {
-        if (XY.isNodeInZone(n, zoneId)) {
-          include(n.pdfX, n.pdfY);
-          if (n.cx != null) include(n.cx, n.cy);
-        }
-      });
-      XY.LANDMARKS.directions.forEach(function (d) {
-        if (zoneId === 'all' || d.zones.includes(zoneId)) include(d.pdfX, d.pdfY);
-      });
-      XY.LANDMARKS.buildings.forEach(function (b) {
-        if (zoneId === 'all' || b.zones.includes(zoneId)) {
-          include(b.pdfX - b.w / 2, b.pdfY);
-          include(b.pdfX + b.w / 2, b.pdfY);
-        }
-      });
-      var w = Math.max(120, maxX - minX);
-      var h = Math.max(140, maxY - minY);
-      var padX = Math.max(22, w * 0.09);
-      var padY = Math.max(46, h * 0.085);
-      return { x: minX - padX, y: minY - padY, w: w + padX * 2, h: h + padY * 2 };
-    };
-})(typeof window !== 'undefined' ? window : globalThis);
+(function (r) { var XY = (r.XY = r.XY || {}); XY.ACTIVE_STATION_ID = "xinying"; })(typeof window !== 'undefined' ? window : globalThis);

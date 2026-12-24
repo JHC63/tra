@@ -17,7 +17,7 @@
       turnouts: 42,
       northDir: '往北（後壁方向）',
       southDir: '往南（林鳳營方向）',
-      zones: ['全站', '西北', '東北', '西南', '東南'],
+      zones: ['有效長直顯', '雙平交道警示'],
     },
     {
       id: 'yongkang',
@@ -28,7 +28,7 @@
       turnouts: 22,
       northDir: '往北（新市方向）',
       southDir: '往南（台南方向）',
-      zones: ['全站', '北端', '南端', '調車區'],
+      zones: ['有效長直顯', '四維路平交道', '停用支線虛線'],
     },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
