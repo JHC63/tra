@@ -101,7 +101,7 @@ jobs:
               git push
             fi
           else
-            git add welfare/data/vendors.json welfare/data/all-vendors.csv welfare/data/ai_cache.json welfare/data/sync_log.json
+            git add welfare/data/vendors.json welfare/data/all-vendors.csv welfare/data/ai_cache.json welfare/data/geocode_cache.json welfare/data/sync_log.json
             if ! git diff --cached --quiet; then
               git commit -m "chore(welfare): 每週自動同步臺鐵特約商店資料 ($(date -u +'%Y-%m-%d'))"
               git push

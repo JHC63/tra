@@ -1,5 +1,35 @@
 [
   {
+    "syncedAt": "2026-12-24T06:01:25.029Z",
+    "mode": "local-snapshot",
+    "totalVendors": 231,
+    "driveVendors": 200,
+    "branchVendors": 31,
+    "driveDocuments": 306,
+    "overrideSheetRules": 0,
+    "aiCallsUsed": 0,
+    "aiCacheHits": 0,
+    "aiSkippedCount": 0,
+    "geocodeCallsUsed": 0,
+    "geocodeResolved": 0,
+    "geocodeCacheHits": 0
+  },
+  {
+    "syncedAt": "2026-12-24T05:59:34.449Z",
+    "mode": "local-snapshot",
+    "totalVendors": 231,
+    "driveVendors": 200,
+    "branchVendors": 31,
+    "driveDocuments": 306,
+    "overrideSheetRules": 0,
+    "aiCallsUsed": 0,
+    "aiCacheHits": 0,
+    "aiSkippedCount": 0,
+    "geocodeCallsUsed": 0,
+    "geocodeResolved": 0,
+    "geocodeCacheHits": 0
+  },
+  {
     "syncedAt": "2026-12-24T05:29:40.125Z",
     "mode": "google-drive-api",
     "totalVendors": 231,

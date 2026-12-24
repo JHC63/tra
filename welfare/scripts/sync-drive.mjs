@@ -35,10 +35,23 @@ const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://jhc63.github.io/tra
 const OVERRIDES_PATH = path.join(DATA_DIR, 'vendor_overrides.json');
 const AI_CACHE_PATH = path.join(DATA_DIR, 'ai_cache.json');
 const AI_AUDIT_CACHE_PATH = path.join(DATA_DIR, 'ai_audit_cache.json');
+const GEOCODE_CACHE_PATH = path.join(DATA_DIR, 'geocode_cache.json');
 const VENDORS_OUT_PATH = path.join(DATA_DIR, 'vendors.json');
 const ALL_VENDORS_CSV_PATH = path.join(DATA_DIR, 'all-vendors.csv');
 const AI_AUDIT_CSV_PATH = path.join(DATA_DIR, 'ai-audit.csv');
 const SYNC_LOG_PATH = path.join(DATA_DIR, 'sync_log.json');
+
+const UNIFIED_CSV_HEADERS = [
+  '來源', '編號', '類別', '商店名稱', '優惠簡介',
+  '縣市', '地址', '電話', '效期狀態', '到期日',
+  '座標', '原檔網址', '最後更新', '備註',
+];
+
+const NOMINATIM_ENDPOINT = 'https://nominatim.openstreetmap.org/search';
+const NOMINATIM_USER_AGENT = 'RailKit-TRA-Welfare-Sync/1.0 (https://github.com/JHC63/tra)';
+const MAX_GEOCODE_PER_RUN = Math.max(1, Number(process.env.MAX_GEOCODE_PER_RUN) || 20);
+const GEOCODE_INTERVAL_MS = 1150; // 嚴格遵守 OSM Nominatim <= 1 req/sec 免費政策
+const TAIWAN_BOUNDS = { minLat: 21.5, maxLat: 26.5, minLng: 118.0, maxLng: 122.5 };
 
 const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const MAX_AI_PER_RUN = Math.max(1, Number(process.env.MAX_AI_PER_RUN) || 15);
@@ -250,6 +263,7 @@ function sanitizePhone(rawPhone, { rejectMobile = false, allowSlash = false } = 
   if (!rawPhone) return null;
   const cleaned = String(rawPhone)
     .trim()
+    .replace(/^['’]/, '')
     .replace(/^—$/, '')
     .replace(allowSlash ? /[^0-9\-()+#/\s]/g : /[^0-9\-()+#]/g, '')
     .replace(/\s+/g, ' ')
@@ -260,13 +274,48 @@ function sanitizePhone(rawPhone, { rejectMobile = false, allowSlash = false } = 
   return cleaned;
 }
 
+function isInTaiwanBounds(lat, lng) {
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= TAIWAN_BOUNDS.minLat &&
+    lat <= TAIWAN_BOUNDS.maxLat &&
+    lng >= TAIWAN_BOUNDS.minLng &&
+    lng <= TAIWAN_BOUNDS.maxLng
+  );
+}
+
+/**
+ * 解析座標字串（支援單店 "23.47,120.44" 或多分店 "23.48,120.45|23.47,120.44"）
+ */
+function parseCoordPairs(coordCol) {
+  const raw = String(coordCol || '').trim();
+  if (!raw) return [];
+  return raw
+    .split(/[|｜]/)
+    .map((cp) => {
+      const parts = cp.split(',').map((n) => Number(n.trim()));
+      if (parts.length !== 2) return null;
+      const [lat, lng] = parts;
+      if (!isInTaiwanBounds(lat, lng)) return null;
+      return { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) };
+    })
+    .filter(Boolean);
+}
+
 /**
  * URL 網域白名單（防釣魚）
  * 僅放行 ./docs/、https://drive.google.com/、https://docs.google.com/
+ * （亦自動將從總表複製回來的 SITE_BASE_URL/docs/... 轉回相對路徑 ./docs/...）
  */
 function sanitizeAllowedDocUrl(rawUrl, contextLabel = '') {
   const u = String(rawUrl || '').trim();
   if (!u) return '';
+  const publicDocsPrefix = `${SITE_BASE_URL}/docs/`;
+  if (u.startsWith(publicDocsPrefix)) {
+    const rel = `./docs/${u.slice(publicDocsPrefix.length)}`;
+    if (!/\.\.|[\s"'<>\\]/.test(rel)) return rel;
+  }
   if (u.startsWith('./docs/')) {
     if (/\.\.|[\s"'<>\\]/.test(u)) {
       console.warn(`[Security] 拒收異常相對路徑 (${contextLabel}): ${u}`);
@@ -945,8 +994,194 @@ async function analyzeDocumentWithNvidia(doc, vendorName, { driveApiKey, nvidiaA
   }
 }
 
+/* ==================== OpenStreetMap Nominatim Auto-Geocoding ==================== */
+
+function isConcreteStreetAddress(addr) {
+  const s = String(addr || '').trim();
+  if (!s) return false;
+  if (/僅供縣市位置參考|詳見|全省|全台|全臺|線上|網購|各門市|各分店/.test(s)) return false;
+  return /[路街道巷弄段號]/.test(s);
+}
+
+function buildGeocodeQueries(rawAddress, fallbackCity) {
+  let clean = String(rawAddress || '').trim();
+  const colonMatch = clean.match(/^([^：:]{1,16})[：:](.+)$/);
+  if (colonMatch) clean = colonMatch[2].trim();
+
+  clean = clean
+    .replace(/[（(][^）)]*[）)]/g, '')
+    .replace(/\d+\s*[樓FfBb]\S*$/g, '')
+    .replace(/[Bb]\d+[樓Ff]?\S*$/g, '')
+    .replace(/^\d{3,6}/, '')
+    .replace(/\s+/g, '')
+    .trim();
+
+  // 解析台灣縣市（OSM 台灣資料慣用「臺」字，如臺北市、臺中市、臺南市、臺東縣）
+  const normForCity = clean.replace(/臺/g, '台');
+  const matchedCity =
+    TAIWAN_22_CITIES.find((c) => normForCity.startsWith(c)) ||
+    (fallbackCity && TAIWAN_22_CITY_SET.has(fallbackCity) ? fallbackCity : null);
+  const osmCity = matchedCity ? matchedCity.replace(/^台/, '臺') : null;
+
+  let rest = clean;
+  if (matchedCity) {
+    rest = rest.replace(new RegExp(`^${matchedCity.replace(/^台/, '[台臺]')}`), '');
+  }
+  // 去掉區／鄉／鎮／市、村／里、鄰以精準抽取路名與門牌
+  const streetBody = rest
+    .replace(/^[\u4e00-\u9fff]{1,4}[區鄉鎮市]/, '')
+    .replace(/^[\u4e00-\u9fff]{1,4}[里村]/, '')
+    .replace(/^\d+鄰/, '')
+    .trim();
+
+  const roadNumMatch = streetBody.match(/^([\u4e00-\u9fff0-9一二三四五六七八九十]+?[路街道](?:[一二三四五六七八九十\d]+段)?(?:\d+巷)?(?:\d+弄)?)\s*(\d+(?:之\d+|-\d+)?號)?/);
+
+  const cacheKey = `${matchedCity || ''}${streetBody || clean}`;
+  const queries = [];
+
+  if (osmCity && roadNumMatch) {
+    const road = roadNumMatch[1];
+    const houseNo = roadNumMatch[2] ? roadNumMatch[2].replace(/(?:之\d+|-\d+)號$/, '號') : '';
+    if (houseNo) {
+      queries.push({ label: `${osmCity} ${road} ${houseNo}`, params: { street: `${road} ${houseNo}`, city: osmCity } });
+    }
+    queries.push({ label: `${osmCity} ${road}`, params: { street: road, city: osmCity } });
+  } else if (osmCity && streetBody) {
+    queries.push({ label: `${osmCity} ${streetBody}`, params: { street: streetBody, city: osmCity } });
+  } else if (clean) {
+    queries.push({ label: clean, params: { q: clean.replace(/台/g, '臺') } });
+  }
+
+  return { cacheKey, queries };
+}
+
+async function queryNominatimOnce(querySpec) {
+  const params = new URLSearchParams({
+    ...querySpec.params,
+    format: 'jsonv2',
+    limit: '1',
+    countrycodes: 'tw',
+    'accept-language': 'zh-TW',
+  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(`${NOMINATIM_ENDPOINT}?${params}`, {
+      headers: { 'User-Agent': NOMINATIM_USER_AGENT, Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`Nominatim HTTP ${res.status}`);
+    const list = await res.json();
+    if (!Array.isArray(list) || list.length === 0) return null;
+    const hit = list[0];
+    const lat = Number(hit.lat);
+    const lng = Number(hit.lon);
+    if (!isInTaiwanBounds(lat, lng)) return null;
+    return {
+      lat: Number(lat.toFixed(5)),
+      lng: Number(lng.toFixed(5)),
+      displayName: String(hit.display_name || '').slice(0, 140),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function resolveAddressCoordinates(address, city, geocodeCache, state) {
+  if (!isConcreteStreetAddress(address)) return null;
+  const { cacheKey, queries } = buildGeocodeQueries(address, city);
+  if (!cacheKey || queries.length === 0) return null;
+
+  const cached = geocodeCache[cacheKey];
+  if (cached) {
+    if (cached.status === 'ok' && isInTaiwanBounds(cached.lat, cached.lng)) {
+      state.cacheHits++;
+      return { lat: cached.lat, lng: cached.lng };
+    }
+    if (cached.status === 'not_found' || (cached.failCount || 0) >= POISON_FAIL_LIMIT) {
+      return null;
+    }
+  }
+
+  if (!state.enabled || state.callsUsed >= MAX_GEOCODE_PER_RUN) {
+    return null;
+  }
+
+  try {
+    for (const q of queries) {
+      if (state.callsUsed >= MAX_GEOCODE_PER_RUN) break;
+      if (state.lastCallAt > 0) {
+        const waitMs = Math.max(0, GEOCODE_INTERVAL_MS - (Date.now() - state.lastCallAt));
+        if (waitMs > 0) await sleep(waitMs);
+      }
+      state.callsUsed++;
+      state.lastCallAt = Date.now();
+      const hit = await queryNominatimOnce(q);
+      if (hit) {
+        geocodeCache[cacheKey] = {
+          query: q.label,
+          status: 'ok',
+          lat: hit.lat,
+          lng: hit.lng,
+          displayName: hit.displayName,
+          failCount: 0,
+          geocodedAt: new Date().toISOString(),
+        };
+        state.resolved++;
+        console.log(`[Geocode OK] ${cacheKey} -> ${hit.lat},${hit.lng}`);
+        return { lat: hit.lat, lng: hit.lng };
+      }
+    }
+
+    geocodeCache[cacheKey] = {
+      query: queries[0].label,
+      status: 'not_found',
+      failCount: 0,
+      geocodedAt: new Date().toISOString(),
+    };
+    return null;
+  } catch (err) {
+    const prevFails = cached?.failCount || 0;
+    geocodeCache[cacheKey] = {
+      query: queries[0].label,
+      status: 'error',
+      failCount: prevFails + 1,
+      lastError: String(err.message || err).slice(0, 200),
+      geocodedAt: new Date().toISOString(),
+    };
+    console.warn(`[Geocode warning] ${cacheKey}: ${err.message}`);
+    return null;
+  }
+}
+
+async function autoGeocodeVendorLocations(allVendors, geocodeCache, geoState) {
+  for (const v of allVendors) {
+    if (!Array.isArray(v.locations) || v.locations.length === 0) continue;
+    let upgradedAny = false;
+    for (const loc of v.locations) {
+      if (!loc.approx) continue;
+      if (!isConcreteStreetAddress(loc.address)) continue;
+      const coords = await resolveAddressCoordinates(loc.address, loc.city || v.city, geocodeCache, geoState);
+      if (coords) {
+        loc.lat = coords.lat;
+        loc.lng = coords.lng;
+        delete loc.approx;
+        upgradedAny = true;
+      }
+    }
+    if (upgradedAny && v.locationType !== 'nationwide') {
+      v.locationType = v.locations.length > 1 ? 'multi' : 'exact';
+    }
+  }
+}
+
 /* ==================== Override Sheet & Branch Sheets ==================== */
 
+/**
+ * 讀取 Google Sheet「人工微調覆寫」分頁
+ * 支援統一 14 欄標準格式（可直接從「全部特約總表」整列複製貼上後微調）
+ * 亦完全相容舊版 8 欄表頭（廠商編號或店名、修正類別、修正優惠簡介…）
+ */
 async function loadSheetOverrides() {
   const url = (process.env.OVERRIDE_SHEET_CSV_URL || '').trim();
   if (!url) return { rows: [], byCode: new Map(), byId: new Map(), byName: new Map() };
@@ -972,28 +1207,51 @@ async function loadSheetOverrides() {
     const parsedRows = [];
 
     for (const r of rows) {
-      const target = (r['廠商編號或店名'] || r['編號或店名'] || r['廠商編號'] || '').trim();
-      if (!target || target.startsWith('範例')) continue;
+      const codeCol = (r['編號'] || r['廠商編號'] || '').trim();
+      const nameCol = stripHtmlAndUrls(r['商店名稱'] || r['特約商店'] || '');
+      const legacyTarget = (r['廠商編號或店名'] || r['編號或店名'] || '').trim();
+
+      const primaryKey = codeCol || nameCol || legacyTarget;
+      if (!primaryKey || primaryKey.startsWith('範例') || nameCol.startsWith('範例') || codeCol.startsWith('範例')) {
+        continue;
+      }
+
+      const rawSummary = r['優惠簡介'] || r['修正優惠簡介'] || r['優惠內容'] || '';
+      const rawAddress = (r['地址'] || r['修正地址'] || '').replace(/^—$/, '').trim();
+      const rawDocUrl = r['原檔網址'] || r['PDF網址'] || '';
 
       const entry = {
-        target,
-        category: sanitizeCategory(r['修正類別']),
-        summary: stripHtmlAndUrls(r['修正優惠簡介'] || '') || null,
-        city: sanitizeCity(r['修正縣市'], { allowSpecial: true }),
-        address: stripHtmlAndUrls(r['修正地址'] || '') || null,
-        phone: sanitizePhone(r['修正電話'], { rejectMobile: false, allowSlash: true }),
-        expiryRaw: (r['修正到期日'] || '').trim() || null,
-        note: (r['備註'] || '').trim() || null,
+        code: codeCol || null,
+        name: nameCol || null,
+        target: primaryKey,
+        category: sanitizeCategory(r['類別'] || r['修正類別']),
+        summary: stripHtmlAndUrls(rawSummary) || null,
+        city: sanitizeCity(r['縣市'] || r['修正縣市'], { allowSpecial: true }),
+        address: stripHtmlAndUrls(rawAddress) || null,
+        phone: sanitizePhone(r['電話'] || r['修正電話'], { rejectMobile: false, allowSlash: true }),
+        expiryRaw: (r['到期日'] || r['修正到期日'] || '').trim() || null,
+        coords: parseCoordPairs(r['座標'] || ''),
+        docUrl: rawDocUrl ? sanitizeAllowedDocUrl(rawDocUrl, `Override/${primaryKey}`) : '',
+        note: stripHtmlAndUrls(r['備註'] || '') || null,
       };
       if (entry.summary) entry.summary = truncateChars(entry.summary, 120);
 
       parsedRows.push(entry);
-      if (/^(CODE|PROMO|BRANCH):/i.test(target)) {
-        byId.set(target.toUpperCase(), entry);
-      } else if (/^[A-EZ]\d{2,3}[A-Z]?$/i.test(target) || /^[A-Z]{2}\d{2,3}$/i.test(target)) {
-        byCode.set(target.toUpperCase(), entry);
+
+      if (codeCol) {
+        if (/^(CODE|PROMO|BRANCH):/i.test(codeCol)) byId.set(codeCol.toUpperCase(), entry);
+        else byCode.set(codeCol.toUpperCase(), entry);
       }
-      byName.set(normalizeTextForMatch(target), entry);
+      if (nameCol) {
+        byName.set(normalizeTextForMatch(nameCol), entry);
+      }
+      if (legacyTarget) {
+        if (/^(CODE|PROMO|BRANCH):/i.test(legacyTarget)) byId.set(legacyTarget.toUpperCase(), entry);
+        else if (/^[A-EZ]\d{2,3}[A-Z]?$/i.test(legacyTarget) || /^[A-Z]{2}\d{2,3}$/i.test(legacyTarget)) {
+          byCode.set(legacyTarget.toUpperCase(), entry);
+        }
+        byName.set(normalizeTextForMatch(legacyTarget), entry);
+      }
     }
 
     console.log(`[Override Sheet] Loaded ${parsedRows.length} override rules.`);
@@ -1070,11 +1328,43 @@ function inferLocationFromText(name, text) {
   return { city: '線上／全台', locationType: 'online', locations: [] };
 }
 
-function applyLocationOverride(current, { city, address, name }) {
+function buildLocationsFromCoordsAndAddr({ name, city, address, coords }) {
+  const addrParts = String(address || '').split(/[｜|]/).map((s) => s.trim()).filter(Boolean);
+  const locations = coords.map((pt, i) => {
+    const partAddr = addrParts[i] || address || '';
+    const inferredCity =
+      city && city !== '全台' && city !== '多縣市'
+        ? city
+        : (AUTO_GEO_RULES.find((rule) => rule.re.test(partAddr))?.city || city || '台北市');
+    const labelMatch = partAddr.match(/^([^：:]+)[：:](.+)$/);
+    return {
+      label: labelMatch ? `${name.split('（')[0]} ${labelMatch[1]}` : name,
+      city: inferredCity,
+      address: labelMatch ? labelMatch[2].trim() : partAddr,
+      lat: pt.lat,
+      lng: pt.lng,
+    };
+  });
+  const locationType = city === '全台' ? 'nationwide' : locations.length > 1 ? 'multi' : 'exact';
+  const resolvedCity = city || (locations.length > 1 ? '多縣市' : locations[0]?.city || '線上／全台');
+  return { locations, locationType, city: resolvedCity };
+}
+
+function applyLocationOverride(current, { city, address, coords, name }) {
+  if (Array.isArray(coords) && coords.length > 0) {
+    return buildLocationsFromCoordsAndAddr({
+      name,
+      city: city || current.city,
+      address: address || current.locations?.[0]?.address || '',
+      coords,
+    });
+  }
+
   let { locations, locationType, city: curCity } = current;
   let nextLocations = Array.isArray(locations) ? locations.map((l) => ({ ...l })) : [];
   let nextCity = city || curCity;
   let nextType = locationType;
+  const addrParts = String(address || '').split(/[｜|]/).map((s) => s.trim()).filter(Boolean);
 
   if (city === '全台') {
     nextType = 'nationwide';
@@ -1082,38 +1372,66 @@ function applyLocationOverride(current, { city, address, name }) {
   } else if (city === '線上／全台') {
     nextType = 'online';
     nextLocations = [];
+  } else if (addrParts.length > 1) {
+    nextLocations = addrParts.map((part) => {
+      const labelMatch = part.match(/^([^：:]+)[：:](.+)$/);
+      const cleanAddr = labelMatch ? labelMatch[2].trim() : part;
+      const inferredCity =
+        (city && TAIWAN_22_CITY_SET.has(city) ? city : null) ||
+        AUTO_GEO_RULES.find((rule) => rule.re.test(cleanAddr))?.city ||
+        curCity;
+      const center = CITY_CENTER_COORDS[inferredCity] || CITY_CENTER_COORDS['台北市'];
+      return {
+        label: labelMatch ? `${name.split('（')[0]} ${labelMatch[1]}` : name,
+        city: inferredCity,
+        address: cleanAddr,
+        lat: center.lat,
+        lng: center.lng,
+        approx: true,
+      };
+    });
+    nextType = 'multi';
+    const distinctCities = new Set(nextLocations.map((l) => l.city));
+    nextCity = city || (distinctCities.size > 1 ? '多縣市' : [...distinctCities][0]);
   } else if (city && TAIWAN_22_CITY_SET.has(city)) {
-    const coords = CITY_CENTER_COORDS[city];
-    if (nextLocations.length === 0 && coords) {
+    const coordsCenter = CITY_CENTER_COORDS[city];
+    if (nextLocations.length === 0 && coordsCenter) {
       nextLocations = [
         {
           label: name,
           city,
           address: address || `${city}（僅供縣市位置參考，確切地址請見特約 PDF）`,
-          lat: coords.lat,
-          lng: coords.lng,
+          lat: coordsCenter.lat,
+          lng: coordsCenter.lng,
           approx: true,
         },
       ];
       nextType = 'exact';
     } else if (nextLocations.length === 1) {
-      if (nextLocations[0].city !== city && coords) {
+      const addrChanged = Boolean(address && address !== nextLocations[0].address);
+      if (nextLocations[0].city !== city && coordsCenter) {
         nextLocations[0].city = city;
-        nextLocations[0].lat = coords.lat;
-        nextLocations[0].lng = coords.lng;
+        nextLocations[0].lat = coordsCenter.lat;
+        nextLocations[0].lng = coordsCenter.lng;
         nextLocations[0].approx = true;
       }
-      if (address) nextLocations[0].address = address;
+      if (addrChanged) {
+        nextLocations[0].address = address;
+        nextLocations[0].approx = true;
+      }
       nextType = 'exact';
     } else if (address && nextLocations.length > 1) {
       nextLocations[0].address = address;
     }
   } else if (address) {
     if (nextLocations.length > 0) {
-      nextLocations[0].address = address;
+      if (address !== nextLocations[0].address) {
+        nextLocations[0].address = address;
+        nextLocations[0].approx = true;
+      }
     } else {
       const auto = inferLocationFromText(name, address);
-      nextLocations = auto.locations.map((l, idx) => (idx === 0 ? { ...l, address } : l));
+      nextLocations = auto.locations.map((l, idx) => (idx === 0 ? { ...l, address, approx: true } : l));
       nextCity = auto.city;
       nextType = auto.locationType;
     }
@@ -1175,14 +1493,14 @@ async function loadBranchVendors() {
   for (const src of csvSources) {
     src.rows.forEach((r, idx) => {
       const name = stripHtmlAndUrls(r['商店名稱'] || r['特約商店'] || r['名稱'] || '');
-      if (!name) return;
+      if (!name || name.startsWith('範例')) return;
 
-      const branchName = stripHtmlAndUrls(r['分會名稱'] || '地方分會');
+      const branchName = stripHtmlAndUrls(r['來源'] || r['分會名稱'] || '地方分會');
       const code = stripHtmlAndUrls(r['編號'] || `BR${String(idx + 1).padStart(2, '0')}`);
       const category = sanitizeCategory(r['類別']) || '其他';
 
       const summary =
-        stripHtmlAndUrls(r['優惠內容'] || '') || `${branchName}特約優惠，請出示員工識別證。`;
+        stripHtmlAndUrls(r['優惠簡介'] || r['優惠內容'] || '') || `${branchName}特約優惠，請出示員工識別證。`;
       const cityCol = sanitizeCity(r['縣市'] || '', { allowSpecial: true }) || (r['縣市'] || '').trim();
       const addrCol = stripHtmlAndUrls((r['地址'] || '').replace(/^—$/, '').trim());
       const phone = sanitizePhone(r['電話'], { rejectMobile: false, allowSlash: true });
@@ -1190,44 +1508,47 @@ async function loadBranchVendors() {
       const exp = parseExpiryFromName(expiryRaw);
       const rawDocUrl = r['原檔網址'] || r['PDF網址'] || '';
       const docUrl = sanitizeAllowedDocUrl(rawDocUrl, `${branchName}/${code}/${name}`);
+      const note = stripHtmlAndUrls(r['備註'] || '') || null;
 
       // 解析座標欄位（支援單店 "23.47,120.44" 或多分店 "23.48,120.45|23.47,120.44"）
-      const coordCol = (r['座標'] || '').trim();
+      const coords = parseCoordPairs(r['座標'] || '');
       const addrParts = addrCol.split(/[｜|]/).map((s) => s.trim()).filter(Boolean);
-      const coordParts = coordCol ? coordCol.split('|').map((s) => s.trim()).filter(Boolean) : [];
 
       let locations = [];
       let locationType = 'online';
       let city = cityCol || '線上／全台';
 
-      if (coordParts.length > 0) {
-        locations = coordParts
-          .map((cp, i) => {
-            const [lat, lng] = cp.split(',').map((n) => Number(n.trim()));
-            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-            const partAddr = addrParts[i] || addrCol;
-            const inferredCity =
-              cityCol && cityCol !== '全台'
-                ? cityCol
-                : (AUTO_GEO_RULES.find((rule) => rule.re.test(partAddr))?.city || '嘉義市');
-            const labelMatch = partAddr.match(/^([^：:]+)[：:](.+)$/);
-            return {
-              label: labelMatch ? `${name.split('（')[0]} ${labelMatch[1]}` : name,
-              city: inferredCity,
-              address: labelMatch ? labelMatch[2].trim() : partAddr,
-              lat,
-              lng,
-            };
-          })
-          .filter(Boolean);
-
-        locationType = cityCol === '全台' ? 'nationwide' : locations.length > 1 ? 'multi' : 'exact';
+      if (coords.length > 0) {
+        const built = buildLocationsFromCoordsAndAddr({ name, city: cityCol, address: addrCol, coords });
+        locations = built.locations;
+        locationType = built.locationType;
+        city = cityCol || built.city;
       } else if (cityCol === '全台' || /全省|全台/.test(addrCol)) {
         locationType = 'nationwide';
         city = '全台';
+      } else if (addrParts.length > 1) {
+        locations = addrParts.map((part) => {
+          const labelMatch = part.match(/^([^：:]+)[：:](.+)$/);
+          const cleanAddr = labelMatch ? labelMatch[2].trim() : part;
+          const inferredCity =
+            (cityCol && TAIWAN_22_CITY_SET.has(cityCol) ? cityCol : null) ||
+            AUTO_GEO_RULES.find((rule) => rule.re.test(cleanAddr))?.city ||
+            '嘉義市';
+          const center = CITY_CENTER_COORDS[inferredCity] || CITY_CENTER_COORDS['嘉義市'];
+          return {
+            label: labelMatch ? `${name.split('（')[0]} ${labelMatch[1]}` : name,
+            city: inferredCity,
+            address: cleanAddr,
+            lat: center.lat,
+            lng: center.lng,
+            approx: true,
+          };
+        });
+        locationType = 'multi';
+        city = cityCol || locations[0]?.city || '多縣市';
       } else if (addrCol || cityCol) {
         const auto = inferLocationFromText(name, `${cityCol} ${addrCol}`);
-        locations = auto.locations;
+        locations = auto.locations.map((l, i) => (i === 0 && addrCol ? { ...l, address: addrCol, approx: true } : l));
         locationType = auto.locationType;
         city = cityCol || auto.city;
       }
@@ -1272,6 +1593,7 @@ async function loadBranchVendors() {
         updatedAt: new Date().toISOString(),
         primaryUrl: docUrl || null,
         primaryPreviewUrl: docs[0]?.previewUrl || null,
+        note,
         documents: docs,
       });
     });
@@ -1351,12 +1673,7 @@ function toPublicCsvUrl(rawUrl) {
 }
 
 function buildAllVendorsCsv(allVendors, now) {
-  const headers = [
-    '來源', '編號', '類別', '商店名稱', '優惠簡介',
-    '縣市', '地址', '電話', '效期狀態', '到期日', '原檔網址', '最後更新',
-  ];
-
-  const lines = [headers.map(escapeCsvCell).join(',')];
+  const lines = [UNIFIED_CSV_HEADERS.map(escapeCsvCell).join(',')];
 
   for (const v of allVendors) {
     const status = computeExpiryStatus(v, now);
@@ -1365,6 +1682,13 @@ function buildAllVendorsCsv(allVendors, now) {
       .map((l) => l.address)
       .filter((a) => a && !/僅供縣市位置參考/.test(a));
     const addressText = addresses.length > 0 ? addresses.join('｜') : (v.locations?.[0]?.address || '');
+
+    // 僅匯出精準座標（略過 approx 縣市中心點），方便辨識缺座標項目並避免複製回覆寫表時鎖死參考點
+    const exactCoords = (v.locations || [])
+      .filter((l) => !l.approx && isInTaiwanBounds(l.lat, l.lng))
+      .map((l) => `${Number(l.lat).toFixed(4)},${Number(l.lng).toFixed(4)}`)
+      .join('|');
+
     const expiryCol = v.expiryDate || (v.isPermanent ? '永久' : '');
     const updatedCol = v.updatedAt ? String(v.updatedAt).slice(0, 10) : '';
 
@@ -1379,8 +1703,10 @@ function buildAllVendorsCsv(allVendors, now) {
       v.phone || '',
       status.csvLabel,
       expiryCol,
+      exactCoords,
       toPublicCsvUrl(v.primaryUrl || ''),
       updatedCol,
+      v.note || '',
     ];
     lines.push(row.map(escapeCsvCell).join(','));
   }
@@ -1471,6 +1797,7 @@ function buildAiAuditCsv(auditRows) {
 
 async function main() {
   const useLocal = process.argv.includes('--from-local');
+  const forceGeocode = process.argv.includes('--geocode');
   const skipAi = process.argv.includes('--skip-ai') || process.env.SKIP_AI === 'true';
   const isAuditMode = process.argv.includes('--audit');
   const auditLimitArg = process.argv.find((a) => a.startsWith('--audit-limit='));
@@ -1479,6 +1806,7 @@ async function main() {
   const overrides = readJsonSafe(OVERRIDES_PATH, {}) || {};
   const aiCache = readJsonSafe(AI_CACHE_PATH, {}) || {};
   const aiAuditCache = readJsonSafe(AI_AUDIT_CACHE_PATH, {}) || {};
+  const geocodeCache = readJsonSafe(GEOCODE_CACHE_PATH, {}) || {};
   const prevData = readJsonSafe(VENDORS_OUT_PATH, null);
 
   let rawFiles = [];
@@ -1711,33 +2039,39 @@ async function main() {
       expiryInfo.expiryLabel = formatExpiryLabel(expiryInfo);
     }
 
-    // 地點優先序：Sheet 人工覆寫 > vendor_overrides.json > NVIDIA 解析 > 檔名自動推斷
+    // 地點優先序：Sheet 人工覆寫（含座標） > vendor_overrides.json > NVIDIA 解析 > 檔名自動推斷
+    const finalName = sheetOverride?.name || baseName;
     let locations, locationType, city;
     if (Array.isArray(override.locations) || override.locationType) {
-      locations = Array.isArray(override.locations) ? override.locations : [];
+      locations = Array.isArray(override.locations) ? override.locations.map((l) => ({ ...l })) : [];
       locationType = override.locationType || (locations.length > 1 ? 'multi' : locations.length === 1 ? 'exact' : 'online');
       city = override.city || (locations[0]?.city ?? (locationType === 'nationwide' ? '全台' : '線上／全台'));
     } else if (aiData?.city || aiData?.address) {
-      const baseAuto = inferLocationFromText(baseName, [baseName, aiData.city || '', aiData.address || ''].join(' '));
+      const baseAuto = inferLocationFromText(finalName, [finalName, aiData.city || '', aiData.address || ''].join(' '));
       const applied = applyLocationOverride(baseAuto, {
         city: aiData.city,
         address: aiData.address,
-        name: baseName,
+        name: finalName,
       });
       locations = applied.locations;
       locationType = applied.locationType;
       city = applied.city;
     } else {
-      const autoGeo = inferLocationFromText(baseName, [baseName, ...sortedDocs.map((d) => d.rawName)].join(' '));
+      const autoGeo = inferLocationFromText(finalName, [finalName, ...sortedDocs.map((d) => d.rawName)].join(' '));
       locations = autoGeo.locations;
       locationType = autoGeo.locationType;
       city = autoGeo.city;
     }
 
-    if (sheetOverride?.city || sheetOverride?.address) {
+    if (sheetOverride?.city || sheetOverride?.address || sheetOverride?.coords?.length) {
       const applied = applyLocationOverride(
         { locations, locationType, city },
-        { city: sheetOverride.city, address: sheetOverride.address, name: baseName }
+        {
+          city: sheetOverride.city,
+          address: sheetOverride.address,
+          coords: sheetOverride.coords,
+          name: finalName,
+        }
       );
       locations = applied.locations;
       locationType = applied.locationType;
@@ -1749,13 +2083,13 @@ async function main() {
       sheetOverride?.summary ||
       override.summary ||
       aiData?.summary ||
-      buildDefaultSummary(baseName, primaryCategory, sortedDocs);
+      buildDefaultSummary(finalName, primaryCategory, sortedDocs);
     const phone = sheetOverride?.phone || override.phone || aiData?.phone || null;
 
     const vendorObj = {
       id: groupKey,
       code: g.code || null,
-      name: baseName,
+      name: finalName,
       category: primaryCategory,
       sources: [...g.sources],
       branchLabel: null,
@@ -1770,8 +2104,9 @@ async function main() {
       expiryDate: expiryInfo.expiryDate,
       expiryLabel: expiryInfo.expiryLabel,
       updatedAt: latestModified,
-      primaryUrl: primaryDoc.viewUrl,
+      primaryUrl: sheetOverride?.docUrl || primaryDoc.viewUrl,
       primaryPreviewUrl: primaryDoc.previewUrl,
+      note: sheetOverride?.note || null,
       documents: sortedDocs.map((d, idx) => ({
         id: d.id,
         title: d.title,
@@ -1937,6 +2272,16 @@ async function main() {
   const branchVendors = await loadBranchVendors();
   const allVendors = [...vendors, ...branchVendors];
 
+  // OpenStreetMap Nominatim 免費自動門牌定位（geocode_cache.json 永久快取）
+  const geoState = {
+    enabled: !useLocal || forceGeocode,
+    callsUsed: 0,
+    resolved: 0,
+    cacheHits: 0,
+    lastCallAt: 0,
+  };
+  await autoGeocodeVendorLocations(allVendors, geocodeCache, geoState);
+
   // 嚴格排序：地區 > 分類 > 效期
   const now = new Date();
   const regionRank = (v) => {
@@ -1989,6 +2334,10 @@ async function main() {
   for (const k of Object.keys(aiCache).sort()) sortedCache[k] = aiCache[k];
   fs.writeFileSync(AI_CACHE_PATH, JSON.stringify(sortedCache, null, 2), 'utf8');
 
+  const sortedGeoCache = {};
+  for (const k of Object.keys(geocodeCache).sort()) sortedGeoCache[k] = geocodeCache[k];
+  fs.writeFileSync(GEOCODE_CACHE_PATH, JSON.stringify(sortedGeoCache, null, 2), 'utf8');
+
   const prevLog = readJsonSafe(SYNC_LOG_PATH, []) || [];
   const logEntry = {
     syncedAt,
@@ -2001,11 +2350,14 @@ async function main() {
     aiCallsUsed,
     aiCacheHits,
     aiSkippedCount,
+    geocodeCallsUsed: geoState.callsUsed,
+    geocodeResolved: geoState.resolved,
+    geocodeCacheHits: geoState.cacheHits,
   };
   fs.writeFileSync(SYNC_LOG_PATH, JSON.stringify([logEntry, ...prevLog].slice(0, 26), null, 2), 'utf8');
 
   console.log(
-    `Synced ${allVendors.length} vendors (HQ: ${vendors.length} / ${uniqueFiles.length} docs + Branches: ${branchVendors.length}), total ${payload.meta.totalPins} map pins. AI: calls=${aiCallsUsed}, cached=${aiCacheHits}, skipped=${aiSkippedCount}.`
+    `Synced ${allVendors.length} vendors (HQ: ${vendors.length} / ${uniqueFiles.length} docs + Branches: ${branchVendors.length}), total ${payload.meta.totalPins} map pins. AI: calls=${aiCallsUsed}, cached=${aiCacheHits}, skipped=${aiSkippedCount}. Geocode: calls=${geoState.callsUsed}, resolved=${geoState.resolved}, cached=${geoState.cacheHits}.`
   );
 }
 
