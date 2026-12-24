@@ -557,6 +557,7 @@ function inferGroupKey(file, code, cleanName, category) {
   if (/漢來/.test(n)) return 'PROMO:漢來大飯店住宿優惠';
   if (/林業保育署/.test(n)) return 'PROMO:林業保育署商品優惠';
   if (/STEAM|TEAM冬令營/.test(n)) return 'PROMO:STEAM兒童冬令營';
+  if (/台南大飯店/.test(n)) return 'PROMO:台南大飯店-2027新春桌宴';
   if (/好市多/.test(n) && category === '衣') return 'CODE:Z014';
 
   return `PROMO:${cleanName.slice(0, 20)}`;
@@ -959,6 +960,10 @@ async function loadSheetOverrides() {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
+    if (/^\s*<(?:!doctype\s+html|html)/i.test(text)) {
+      console.warn('[Override Sheet warning] 讀到 HTML 頁面而非 CSV，請確認 Google 試算表已設為「知道連結的任何人 → 檢視者」且網址為 export?format=csv。');
+      return { rows: [], byCode: new Map(), byId: new Map(), byName: new Map() };
+    }
     const rows = parseCsv(text);
 
     const byCode = new Map();
@@ -1135,20 +1140,33 @@ async function loadBranchVendors() {
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
-        csvSources.push({ origin: url, rows: parseCsv(text) });
-        console.log(`[Branch Sheet] Loaded ${url}`);
+        if (/^\s*<(?:!doctype\s+html|html)/i.test(text)) {
+          console.warn('[Branch Sheet warning] 讀到 HTML 頁面而非 CSV（請確認試算表共用設為「知道連結的任何人 → 檢視者」且網址為 export?format=csv），已略過此來源。');
+          continue;
+        }
+        const rows = parseCsv(text);
+        const validRows = rows.filter((r) => Boolean(r['商店名稱'] || r['特約商店'] || r['名稱']));
+        if (validRows.length === 0) {
+          console.warn(`[Branch Sheet warning] 分會分頁目前為空白或欄位不符（解析出 ${rows.length} 列，有效商店 0 筆），將略過並於必要時備援本機 CSV。`);
+          continue;
+        }
+        csvSources.push({ origin: url, rows: validRows });
+        console.log(`[Branch Sheet] Loaded ${validRows.length} branch vendors from remote Google Sheet.`);
       } catch (err) {
-        console.warn(`[Branch Sheet warning] 無法讀取 ${url}: ${err.message}`);
+        console.warn(`[Branch Sheet warning] 無法讀取遠端分會 Sheet: ${err.message}`);
       }
     }
   }
 
-  // 若未設定 Google Sheet 或所有遠端 Sheet 失敗，自動備援讀取本機 data/branches/*.csv
+  // 若未設定 Google Sheet 或所有遠端 Sheet 失敗／空白，自動備援讀取本機 data/branches/*.csv（防清空保護）
   if (csvSources.length === 0 && fs.existsSync(BRANCHES_DIR)) {
     const files = fs.readdirSync(BRANCHES_DIR).filter((f) => f.endsWith('.csv')).sort();
     for (const f of files) {
       const text = fs.readFileSync(path.join(BRANCHES_DIR, f), 'utf8');
       csvSources.push({ origin: f, rows: parseCsv(text) });
+    }
+    if (csvSources.length > 0) {
+      console.log(`[Branch Sheet fallback] 已啟用本機備援清冊（${files.join(', ')}），避免地方分會資料被清空。`);
     }
   }
 
