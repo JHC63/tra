@@ -1269,7 +1269,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-      justify-content: space-around;
+      justify-content: space-between;
       align-items: center;
       gap: 6px;
       box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
@@ -1278,26 +1278,53 @@
     .mobile-action-bar button {
       flex: 1;
       height: 44px;
-      padding: 0 4px;
+      padding: 0 6px;
       border-radius: 10px;
       border: 1px solid var(--border-strong);
       background: var(--surface-subtle);
       color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       font-size: var(--fs-sub);
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       font-family: inherit;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .mobile-action-bar button:active {
+      background: var(--brand-light);
+      border-color: var(--brand-border);
+      transform: scale(0.96);
+    }
+
+    .mobile-action-bar button svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .mobile-action-bar button.mob-undo {
+      flex: 1.35;
     }
 
     .mobile-action-bar button.mob-primary {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #ffffff;
+      flex: 1.25;
+      background: var(--surface);
+      border-color: var(--brand-accent);
+      color: var(--brand-deep);
     }
 
-    [data-theme="dark"] .mobile-action-bar button.mob-primary {
+    .mobile-action-bar button.mob-primary:active {
+      background: var(--brand-light);
       border-color: var(--brand-accent);
+    }
+
+    .mobile-action-bar button.mob-icon-only {
+      flex: 0.68;
+      padding: 0;
     }
 
     /* Toast Message */
@@ -1551,11 +1578,24 @@
 
   <!-- Mobile Bottom Action Bar -->
   <div class="mobile-action-bar">
-    <button type="button" onclick="undoLastAction()" title="上一步">↩️</button>
-    <button type="button" class="mob-primary" onclick="exportSeatingCharts()">💾 存檔</button>
-    <button type="button" onclick="showHandoverQRCode()">📱 QR</button>
-    <button type="button" onclick="scrollToTop()" title="回頂端">⏫</button>
-    <button type="button" onclick="scrollToBottom()" title="到底部">⏬</button>
+    <button type="button" class="mob-undo" onclick="undoLastAction()" title="上一步">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      <span>上一步</span>
+    </button>
+    <button type="button" class="mob-primary" onclick="exportSeatingCharts()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span>存檔</span>
+    </button>
+    <button type="button" onclick="showHandoverQRCode()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14h1v1"/><path d="M14 20h1v1"/><path d="M19 19h2v2h-2z"/></svg>
+      <span>QR</span>
+    </button>
+    <button type="button" class="mob-icon-only" onclick="scrollToTop()" title="回頂端" aria-label="回頂端">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="5" x2="19" y2="5"/><polyline points="7 14 12 9 17 14"/><line x1="12" y1="9" x2="12" y2="20"/></svg>
+    </button>
+    <button type="button" class="mob-icon-only" onclick="scrollToBottom()" title="到底部" aria-label="到底部">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="19"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="4" x2="12" y2="15"/></svg>
+    </button>
   </div>
 
   <!-- Modal: 使用注意事項 -->
@@ -1568,7 +1608,7 @@
       <div class="notice-body">
         <p class="notice-warn">1. 勿在 LINE 直接點擊網址使用本網頁！</p>
         <p>2. 本網頁是以網址紀錄當下表格狀態，驗票後或接班時記得先點擊「存檔」按鈕，並請不要關閉網頁以防資料遺失。</p>
-        <p>3. ⭐ 建議直接將 <a href="./">RailKit</a> 加入書籤</a>。</p>
+        <p>3. ⭐ 建議直接將 <a href="./">RailKit</a> 加入書籤。</p>
         <p>4. 祝各位師傅跑車平安順風。</p>
       </div>
       <div class="notice-footer">
