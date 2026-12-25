@@ -823,15 +823,13 @@
       background: var(--brand-light);
       color: var(--brand);
     }
-
-    /* 大站顯眼樣式（僅套用於停靠站篩選與選擇下車站視窗） */
+     
+    /* 大站顯眼樣式：僅琥珀粗框，無底色與星號（僅套用於停靠站篩選與選擇下車站視窗） */
     .station-filter-btn.major-station,
     .modal-station-btn.major-station {
-      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
-      border: 2px solid #f59e0b;
-      color: #92400e;
+      border: 2.5px solid #d97706;
       font-weight: 900;
-      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.16);
     }
 
     .station-filter-btn.major-station {
@@ -842,28 +840,10 @@
       font-size: 16px;
     }
 
-    .station-filter-btn.major-station::after,
-    .modal-station-btn.major-station::after {
-      content: "★";
-      position: absolute;
-      top: 3px;
-      right: 5px;
-      font-size: 10px;
-      line-height: 1;
-      color: #d97706;
-    }
-
     [data-theme="dark"] .station-filter-btn.major-station,
     [data-theme="dark"] .modal-station-btn.major-station {
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.26) 0%, rgba(217, 119, 6, 0.14) 100%);
       border-color: #fbbf24;
-      color: #fde68a;
-      box-shadow: 0 2px 8px rgba(251, 191, 36, 0.16);
-    }
-
-    [data-theme="dark"] .station-filter-btn.major-station::after,
-    [data-theme="dark"] .modal-station-btn.major-station::after {
-      color: #fbbf24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.25);
     }
 
     .station-filter-btn.active-filter,
@@ -871,11 +851,7 @@
       background: var(--brand);
       border-color: var(--brand);
       color: #ffffff;
-    }
-
-    .station-filter-btn.major-station.active-filter::after,
-    .modal-station-btn.major-station.current-choice::after {
-      color: #fde047;
+      box-shadow: none;
     }
 
     [data-theme="dark"] .station-filter-btn.active-filter,
@@ -883,9 +859,9 @@
       background: #0284c7;
       border-color: #38bdf8;
       color: #ffffff;
+      box-shadow: none;
     }
-
-    /* =========================================================
+    =========================================================
        CAR CHART CONTAINER (Color Coding + Sticky Header + Watermark)
        ========================================================= */
     .car-chart-container {
@@ -1258,6 +1234,7 @@
       background: #0284c7;
       border-color: #38bdf8;
       color: #ffffff;
+      box-shadow: none;
     }
 
     .modal-station-btn.clear-btn {
