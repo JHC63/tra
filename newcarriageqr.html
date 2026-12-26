@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="light">
+<html lang="zh-Hant" data-theme="light" data-qr-layout="single">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -391,6 +391,44 @@
 
     .toggle-btn.active svg {
       transform: rotate(180deg);
+    }
+
+    .status-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .layout-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 4px 10px;
+      font-size: var(--fs-meta);
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--brand-deep);
+      background: var(--brand-light);
+      border: 1px solid var(--brand-border);
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .layout-toggle-btn:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .layout-toggle-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
     }
 
     /* Bookmark Banner (Style C Left Accent Bar) */
@@ -803,7 +841,7 @@
         right: 8px;
       }
 
-      /* 手機版單欄大 QR */
+      /* 手機版：預設單欄大 QR */
       .qrcode-container {
         grid-template-columns: 1fr;
         gap: 12px;
@@ -832,6 +870,81 @@
 
       .qr-canvas svg {
         width: 228px;
+      }
+
+      /* 手機版：切換為雙欄排列 */
+      [data-qr-layout="double"] .qrcode-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      [data-qr-layout="double"] .qrcode-item {
+        padding: 10px 9px 11px;
+      }
+
+      [data-qr-layout="double"] .qrcode-item-head {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 8px;
+      }
+
+      [data-qr-layout="double"] .car-number {
+        font-size: 12px;
+        padding: 2px 8px;
+      }
+
+      [data-qr-layout="double"] .text-content {
+        font-size: 14px;
+        letter-spacing: 0.2px;
+      }
+
+      [data-qr-layout="double"] .qr-canvas {
+        padding: 8px;
+      }
+
+      [data-qr-layout="double"] .qr-canvas svg {
+        width: 144px;
+      }
+    }
+
+    /* 桌面版：大 QR vs 雙欄／緊湊格線切換 */
+    @media (min-width: 721px) {
+      [data-qr-layout="single"] .qrcode-container {
+        grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+        gap: 16px;
+      }
+
+      [data-qr-layout="single"] .qr-canvas svg {
+        width: 212px;
+      }
+
+      [data-qr-layout="double"] .qrcode-container {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+      }
+
+      [data-qr-layout="double"] .qrcode-item {
+        padding: 11px;
+      }
+
+      [data-qr-layout="double"] .qrcode-item-head {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 8px;
+      }
+
+      [data-qr-layout="double"] .text-content {
+        font-size: 15px;
+      }
+
+      [data-qr-layout="double"] .qr-canvas {
+        padding: 8px;
+      }
+
+      [data-qr-layout="double"] .qr-canvas svg {
+        width: 142px;
       }
     }
   </style>
@@ -864,7 +977,7 @@
           <span>編組 QR Code</span>
         </h1>
         <div class="inline-input-wrap">
-          <input type="text" inputmode="numeric" id="inputNumber" placeholder="輸入車號" autocomplete="off" aria-label="輸入車號" />
+          <input type="text" inputmode="numeric" id="inputNumber" placeholder="輸入第一組車號" autocomplete="off" aria-label="輸入車號" />
           <button type="button" id="clearInput1" class="input-clear-btn" aria-label="清除車號" title="清除">✕</button>
         </div>
       </div>
@@ -873,13 +986,19 @@
         <div class="status-text-slot">
           <div id="statusMessage" class="wait-msg">等待輸入...</div>
         </div>
-        <button type="button" id="toggleReverseBtn" class="toggle-btn" onclick="toggleDirection(1)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7.5 18.5v-13m0 0L4.2 8.8m3.3-3.3l3.3 3.3"/>
-            <path d="M16.5 5.5v13m0 0l3.3-3.3m-3.3 3.3l-3.3-3.3"/>
-          </svg>
-          <span>首尾互換</span>
-        </button>
+        <div class="status-actions">
+          <button type="button" id="toggleReverseBtn" class="toggle-btn" onclick="toggleDirection(1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7.5 18.5v-13m0 0L4.2 8.8m3.3-3.3l3.3 3.3"/>
+              <path d="M16.5 5.5v13m0 0l3.3-3.3m-3.3 3.3l-3.3-3.3"/>
+            </svg>
+            <span>首尾互換</span>
+          </button>
+          <button type="button" id="layoutToggleBtn" class="layout-toggle-btn" aria-label="切換為雙欄排列" title="切換為雙欄排列">
+            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="7.5" height="17" rx="2"/><rect x="13.5" y="3.5" width="7.5" height="17" rx="2"/></svg>
+            <span>雙欄</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -1011,6 +1130,45 @@
           applyTheme(next);
           try {
             localStorage.setItem(THEME_STORAGE_KEY, next);
+          } catch (_) {}
+        });
+      }
+    })();
+
+    // QR 排列切換（大 QR / 雙欄排列，自動記憶）
+    const QR_LAYOUT_STORAGE_KEY = 'tra_qr_layout_mode';
+
+    function applyQrLayout(mode) {
+      const normalized = mode === 'double' ? 'double' : 'single';
+      document.documentElement.dataset.qrLayout = normalized;
+      const btn = document.getElementById('layoutToggleBtn');
+      if (btn) {
+        if (normalized === 'double') {
+          btn.innerHTML = '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h2v2h-2z" stroke-width="1.5"/></svg><span>大 QR</span>';
+          btn.setAttribute('aria-label', '切換為單欄大 QR');
+          btn.setAttribute('title', '切換為單欄大 QR');
+        } else {
+          btn.innerHTML = '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="7.5" height="17" rx="2"/><rect x="13.5" y="3.5" width="7.5" height="17" rx="2"/></svg><span>雙欄</span>';
+          btn.setAttribute('aria-label', '切換為雙欄排列');
+          btn.setAttribute('title', '切換為雙欄排列');
+        }
+      }
+    }
+
+    (function initQrLayout() {
+      let saved = 'single';
+      try {
+        saved = localStorage.getItem(QR_LAYOUT_STORAGE_KEY) || 'single';
+      } catch (_) {}
+      applyQrLayout(saved);
+
+      const btn = document.getElementById('layoutToggleBtn');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.dataset.qrLayout === 'double' ? 'single' : 'double';
+          applyQrLayout(next);
+          try {
+            localStorage.setItem(QR_LAYOUT_STORAGE_KEY, next);
           } catch (_) {}
         });
       }
