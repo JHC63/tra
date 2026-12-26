@@ -1124,7 +1124,7 @@
           <span>編組 QR Code</span>
         </h1>
         <div class="inline-input-wrap">
-          <input type="text" inputmode="numeric" id="inputNumber" placeholder="輸入車組編號" autocomplete="off" aria-label="輸入車組編號" />
+          <input type="text" inputmode="numeric" id="inputNumber" placeholder="輸入第一組車號" autocomplete="off" aria-label="輸入車組編號" />
           <button type="button" id="clearInput1" class="input-clear-btn" aria-label="清除車組編號" title="清除">✕</button>
         </div>
       </div>
@@ -1570,7 +1570,7 @@
       const { name, shortName, cars } = TrainFormationStrategies[ruleKey](baseNum);
 
       let finalCars = [...cars];
-      let reverseStatusText = state.isReversed ? ' [已互換]' : '';
+      let reverseStatusText = state.isReversed ? ' ' : '';
       if (state.isReversed) {
         finalCars.reverse();
       }
@@ -1712,7 +1712,7 @@
 
         info1 = processRender(AppState, heroDisplay, heroStatus, heroBtn, 0, false, null, nextQrList);
         if (info1) {
-          const rev = AppState.isReversed ? ' [已互換]' : '';
+          const rev = AppState.isReversed ? '' : '';
           heroStatus.textContent = `${info1.name} · ${info1.carCount}車${rev}`;
         }
       }
