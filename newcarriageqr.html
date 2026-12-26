@@ -913,7 +913,98 @@
       color: var(--text-muted);
     }
 
-    /* Responsive — 手機單欄大 QR */
+    /* Embedded Large QR Single-Card Carousel (大 QR 模式直接呈現懸浮視窗樣式) */
+    [data-qr-layout="single"] .qrcode-container {
+      display: block;
+      margin-top: 12px;
+    }
+
+    .qr-carousel-card {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-top: 3.5px solid var(--brand-accent);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      touch-action: pan-y;
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #dualGroupsWrapper .qr-carousel-card {
+      max-width: 100%;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      box-shadow: none;
+    }
+
+    .qr-carousel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .qr-carousel-code {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      letter-spacing: 0.5px;
+    }
+
+    .qr-carousel-body {
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qr-carousel-box {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      width: 260px;
+      max-width: 100%;
+      user-select: none;
+    }
+
+    .qr-carousel-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .qr-carousel-nav {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .qr-carousel-nav .modal-nav-btn {
+      padding: 9px 10px;
+      font-size: 15.5px;
+      min-height: 44px;
+    }
+
+    .qr-carousel-nav .modal-progress-pill {
+      text-align: center;
+      white-space: nowrap;
+      padding: 5px 10px;
+    }
+
+    /* Responsive — 手機版排版 */
     @media (max-width: 720px) {
       body {
         padding: 10px 10px 32px;
@@ -983,38 +1074,24 @@
         right: 8px;
       }
 
-      /* 手機版：預設單欄大 QR */
-      .qrcode-container {
-        grid-template-columns: 1fr;
-        gap: 12px;
+      .qr-carousel-header {
+        padding: 11px 14px;
       }
 
-      .qrcode-item {
-        padding: 14px 16px 16px;
-      }
-
-      .qrcode-item-head {
-        margin-bottom: 12px;
-      }
-
-      .car-number {
-        font-size: 17px;
-        padding: 4px 12px;
-      }
-
-      .text-content {
+      .qr-carousel-code {
         font-size: 20px;
       }
 
-      .qr-canvas {
-        padding: 16px;
+      .qr-carousel-body {
+        padding: 14px 14px 12px;
       }
 
-      .qr-canvas svg {
-        width: 228px;
+      .qr-carousel-box {
+        width: 248px;
+        padding: 12px;
       }
 
-      /* 手機版：切換為雙欄排列 */
+      /* 手機版：雙欄總覽模式 */
       [data-qr-layout="double"] .qrcode-container {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
@@ -1050,17 +1127,8 @@
       }
     }
 
-    /* 桌面版：大 QR vs 雙欄／緊湊格線切換 */
+    /* 桌面版：雙欄／多欄總覽格線 */
     @media (min-width: 721px) {
-      [data-qr-layout="single"] .qrcode-container {
-        grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
-        gap: 16px;
-      }
-
-      [data-qr-layout="single"] .qr-canvas svg {
-        width: 212px;
-      }
-
       [data-qr-layout="double"] .qrcode-container {
         grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
         gap: 12px;
@@ -1336,6 +1404,9 @@
           try {
             localStorage.setItem(QR_LAYOUT_STORAGE_KEY, next);
           } catch (_) {}
+          if (typeof renderPipeline === 'function') {
+            renderPipeline(isDualMode ? 'group1' : 'hero', false);
+          }
         });
       }
     })();
@@ -1343,6 +1414,7 @@
     // 狀態隔離 (State Isolation)
     const AppState = { rawString: '', isReversed: false, currentRuleKey: null };
     const AppState2 = { rawString: '', isReversed: false, currentRuleKey: null };
+    const carouselState = { single: 0, g1: 0, g2: 0 };
     let isDualMode = false;
 
     const REVERSIBLE_TYPES = ['500', '600', '700', '800', '900'];
@@ -1448,15 +1520,37 @@
     }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
-      if (!qrZoomModal.classList.contains('open')) return;
-      if (e.key === 'Escape') {
-        closeQrZoom();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        stepQrZoom(-1);
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        stepQrZoom(1);
+      if (qrZoomModal.classList.contains('open')) {
+        if (e.key === 'Escape') {
+          closeQrZoom();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepQrZoom(-1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepQrZoom(1);
+        }
+        return;
+      }
+
+      // 大 QR 單組內嵌輪播時亦支援鍵盤左右方向鍵切換
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (
+        document.documentElement.dataset.qrLayout !== 'double' &&
+        !isDualMode &&
+        currentQrList.length > 1 &&
+        activeTag !== 'INPUT' &&
+        activeTag !== 'TEXTAREA'
+      ) {
+        if (e.key === 'ArrowLeft' && carouselState.single > 0) {
+          e.preventDefault();
+          carouselState.single -= 1;
+          renderPipeline('hero', false);
+        } else if (e.key === 'ArrowRight' && carouselState.single < currentQrList.length - 1) {
+          e.preventDefault();
+          carouselState.single += 1;
+          renderPipeline('hero', false);
+        }
       }
     });
 
@@ -1500,10 +1594,101 @@
     });
 
     /**
+     * 內嵌單張大 QR 輪播卡片（與懸浮視窗同款操作：上一車／下一車＋左右滑動）
+     */
+    function renderEmbeddedCarousel(displayEl, items, carouselKey) {
+      if (!items.length) return;
+      let idx = Math.max(0, Math.min(carouselState[carouselKey] || 0, items.length - 1));
+      carouselState[carouselKey] = idx;
+
+      const card = document.createElement('div');
+      card.className = 'qr-carousel-card';
+      card.innerHTML = `
+        <div class="qr-carousel-header">
+          <span class="modal-car-pill" data-role="car"></span>
+          <span class="qr-carousel-code" data-role="code"></span>
+        </div>
+        <div class="qr-carousel-body">
+          <div class="qr-carousel-box" data-role="qr"></div>
+          <div class="qr-carousel-nav">
+            <button type="button" class="modal-nav-btn" data-role="prev">
+              <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+              <span>上一車</span>
+            </button>
+            <span class="modal-progress-pill" data-role="progress"></span>
+            <button type="button" class="modal-nav-btn next-btn" data-role="next">
+              <span>下一車</span>
+              <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="modal-swipe-hint">左右滑動即可切換上下車廂</div>
+        </div>
+      `;
+
+      const carEl = card.querySelector('[data-role="car"]');
+      const codeEl = card.querySelector('[data-role="code"]');
+      const qrEl = card.querySelector('[data-role="qr"]');
+      const progressEl = card.querySelector('[data-role="progress"]');
+      const prevBtn = card.querySelector('[data-role="prev"]');
+      const nextBtn = card.querySelector('[data-role="next"]');
+
+      function updateView() {
+        const entry = items[idx];
+        carouselState[carouselKey] = idx;
+        carEl.textContent = entry.carLabel;
+        codeEl.textContent = entry.text;
+        progressEl.textContent = `${idx + 1} / ${items.length}`;
+        renderOfflineQrSvg(qrEl, entry.text);
+        prevBtn.disabled = idx <= 0;
+        nextBtn.disabled = idx >= items.length - 1;
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (idx > 0) {
+          idx -= 1;
+          updateView();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (idx < items.length - 1) {
+          idx += 1;
+          updateView();
+        }
+      });
+
+      let startX = 0;
+      let startY = 0;
+      card.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      card.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0 && idx < items.length - 1) {
+            idx += 1;
+            updateView();
+          } else if (dx > 0 && idx > 0) {
+            idx -= 1;
+            updateView();
+          }
+        }
+      }, { passive: true });
+
+      updateView();
+      displayEl.appendChild(card);
+    }
+
+    /**
      * 核心渲染邏輯抽象化 (Core Render Engine)
      * 包含防撞檢測 (Collision Detection) 與 500/600型例外處理 (Routing Bypass)
      */
-    function processRender(state, displayEl, statusEl, toggleBtnEl, startIndex = 0, mustBeFourCar = false, conflictValue = null, qrCollector = null) {
+    function processRender(state, displayEl, statusEl, toggleBtnEl, startIndex = 0, mustBeFourCar = false, conflictValue = null, qrCollector = null, carouselKey = 'single') {
       if (!state.rawString || state.rawString.length < 3) {
         displayEl.innerHTML = '';
         statusEl.className = 'wait-msg';
@@ -1512,7 +1697,7 @@
         } else {
           statusEl.textContent = mustBeFourCar
             ? '請輸入 500 / 600 型車號'
-            : '輸入車號產生QR';
+            : '輸入編號產生Qrcode';
         }
         toggleBtnEl.classList.remove('visible');
         state.currentRuleKey = null;
@@ -1578,16 +1763,28 @@
       statusEl.className = 'group-name';
       statusEl.textContent = `${name}${reverseStatusText}`;
 
-      displayEl.innerHTML = '';
-      const fragment = document.createDocumentFragment();
-
-      finalCars.forEach((text, index) => {
+      const localItems = finalCars.map((text, index) => {
         const carLabel = `第 ${startIndex + index + 1} 車`;
         const globalIndex = qrCollector ? qrCollector.length : index;
         if (qrCollector) {
           qrCollector.push({ text, carLabel });
         }
+        return { text, carLabel, globalIndex };
+      });
 
+      displayEl.innerHTML = '';
+      const isDoubleLayout = document.documentElement.dataset.qrLayout === 'double';
+
+      if (!isDoubleLayout) {
+        // 大 QR 模式：直接內嵌懸浮視窗樣式的單張輪播卡片
+        renderEmbeddedCarousel(displayEl, localItems, carouselKey);
+        return { shortName, name, carCount: finalCars.length };
+      }
+
+      // 雙欄總覽模式：一次顯示全部車廂小卡片，點擊可跳出懸浮視窗放大掃描
+      const fragment = document.createDocumentFragment();
+
+      localItems.forEach(({ text, carLabel, globalIndex }, index) => {
         const item = document.createElement('div');
         item.className = 'qrcode-item';
         item.style.animationDelay = `${index * 0.035}s`;
@@ -1636,6 +1833,7 @@
       AppState2.rawString = '';
       AppState2.isReversed = false;
       AppState2.currentRuleKey = null;
+      carouselState.g2 = 0;
       document.getElementById('inputNumber2').value = '';
       document.getElementById('clearInput2').classList.remove('visible');
       document.getElementById('qrcodeDisplay2').innerHTML = '';
@@ -1691,9 +1889,9 @@
         }
         g1Clear.classList.toggle('visible', AppState.rawString.length > 0);
 
-        info1 = processRender(AppState, g1Display, g1Status, g1Btn, 0, true, null, nextQrList);
+        info1 = processRender(AppState, g1Display, g1Status, g1Btn, 0, true, null, nextQrList, 'g1');
         const firstGroupValue = AppState.rawString.length >= 3 ? parseInt(AppState.rawString, 10) : null;
-        info2 = processRender(AppState2, g2Display, g2Status, g2Btn, 4, true, firstGroupValue, nextQrList);
+        info2 = processRender(AppState2, g2Display, g2Status, g2Btn, 4, true, firstGroupValue, nextQrList, 'g2');
 
         if (info1 && info2) {
           heroStatus.className = 'group-name';
@@ -1710,7 +1908,7 @@
         g1Display.innerHTML = '';
         clearGroup2State();
 
-        info1 = processRender(AppState, heroDisplay, heroStatus, heroBtn, 0, false, null, nextQrList);
+        info1 = processRender(AppState, heroDisplay, heroStatus, heroBtn, 0, false, null, nextQrList, 'single');
         if (info1) {
           const rev = AppState.isReversed ? '' : '';
           heroStatus.textContent = `${info1.name} · ${info1.carCount}車${rev}`;
@@ -1777,6 +1975,8 @@
         AppState.rawString = val;
         AppState.isReversed = false;
         isDualMode = false;
+        carouselState.single = 0;
+        carouselState.g1 = 0;
         updateSampleRowVisibility();
         renderPipeline('hero');
       });
@@ -1793,6 +1993,8 @@
       if (AppState.rawString !== sanitizedValue) {
         AppState.rawString = sanitizedValue;
         AppState.isReversed = false;
+        carouselState.single = 0;
+        carouselState.g1 = 0;
         debouncedRender('hero', true);
       }
     });
@@ -1805,6 +2007,8 @@
       AppState.rawString = '';
       AppState.isReversed = false;
       isDualMode = false;
+      carouselState.single = 0;
+      carouselState.g1 = 0;
       updateSampleRowVisibility();
       renderPipeline('hero');
       input1El.focus();
@@ -1823,6 +2027,8 @@
       if (AppState.rawString !== sanitizedValue) {
         AppState.rawString = sanitizedValue;
         AppState.isReversed = false;
+        carouselState.single = 0;
+        carouselState.g1 = 0;
         debouncedRender('group1', true);
       }
     });
@@ -1834,6 +2040,8 @@
       clear1El.classList.remove('visible');
       AppState.rawString = '';
       AppState.isReversed = false;
+      carouselState.single = 0;
+      carouselState.g1 = 0;
       renderPipeline('group1');
       inputG1El.focus();
     });
@@ -1851,6 +2059,7 @@
       if (AppState2.rawString !== sanitizedValue) {
         AppState2.rawString = sanitizedValue;
         AppState2.isReversed = false;
+        carouselState.g2 = 0;
         debouncedRender('group2', true);
       }
     });
@@ -1860,6 +2069,7 @@
       clear2El.classList.remove('visible');
       AppState2.rawString = '';
       AppState2.isReversed = false;
+      carouselState.g2 = 0;
       renderPipeline('group2');
       input2El.focus();
     });
@@ -1868,8 +2078,11 @@
     window.toggleDirection = function(groupNum) {
       if (groupNum === 1) {
         AppState.isReversed = !AppState.isReversed;
+        carouselState.single = 0;
+        carouselState.g1 = 0;
       } else {
         AppState2.isReversed = !AppState2.isReversed;
+        carouselState.g2 = 0;
       }
       renderPipeline(isDualMode ? 'group1' : 'hero');
     };
