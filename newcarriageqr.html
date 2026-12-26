@@ -1369,20 +1369,18 @@
       }
     })();
 
-    // QR 排列切換（大 QR / 雙欄排列，自動記憶）
-    const QR_LAYOUT_STORAGE_KEY = 'tra_qr_layout_mode';
-
+    // QR 排列切換（單一／雙欄，每次產生預設為單一大 QR）
     function applyQrLayout(mode) {
       const normalized = mode === 'double' ? 'double' : 'single';
       document.documentElement.dataset.qrLayout = normalized;
       const btn = document.getElementById('layoutToggleBtn');
       if (btn) {
         if (normalized === 'double') {
-          btn.innerHTML = '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h2v2h-2z" stroke-width="1.5"/></svg><span>大 QR</span>';
-          btn.setAttribute('aria-label', '切換為單欄大 QR');
-          btn.setAttribute('title', '切換為單欄大 QR');
+          btn.innerHTML = '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h2v2h-2z" stroke-width="1.5"/></svg><span>單一</span>';
+          btn.setAttribute('aria-label', '切換為單一顯示');
+          btn.setAttribute('title', '切換為單一顯示');
         } else {
-          btn.innerHTML = '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="7.5" height="17" rx="2"/><rect x="13.5" y="3.5" width="7.5" height="17" rx="2"/></svg><span>雙欄</span>';
+          btn.innerHTML = '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="7.5" height="17" rx="2"/><rect x="13.5" y="3.5" width="7.5" height="17" rx="2"/></svg><span>雙欄</span>';
           btn.setAttribute('aria-label', '切換為雙欄排列');
           btn.setAttribute('title', '切換為雙欄排列');
         }
@@ -1390,20 +1388,13 @@
     }
 
     (function initQrLayout() {
-      let saved = 'single';
-      try {
-        saved = localStorage.getItem(QR_LAYOUT_STORAGE_KEY) || 'single';
-      } catch (_) {}
-      applyQrLayout(saved);
+      applyQrLayout('single');
 
       const btn = document.getElementById('layoutToggleBtn');
       if (btn) {
         btn.addEventListener('click', () => {
           const next = document.documentElement.dataset.qrLayout === 'double' ? 'single' : 'double';
           applyQrLayout(next);
-          try {
-            localStorage.setItem(QR_LAYOUT_STORAGE_KEY, next);
-          } catch (_) {}
           if (typeof renderPipeline === 'function') {
             renderPipeline(isDualMode ? 'group1' : 'hero', false);
           }
@@ -1875,6 +1866,9 @@
       }
 
       const layoutBtn = document.getElementById('layoutToggleBtn');
+      if (currentQrList.length === 0) {
+        applyQrLayout('single');
+      }
       const nextQrList = [];
       let info1 = null;
       let info2 = null;
