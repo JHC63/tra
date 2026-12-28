@@ -1,1 +1,62 @@
-{}
+{
+  "13yko0-Cf-mjJ9aXr8NLApCCuC5DGRURu": {
+    "fileId": "13yko0-Cf-mjJ9aXr8NLApCCuC5DGRURu",
+    "fileName": "新左營站商店2027年員工優惠(115.12.08產商字第1150009057號).pdf",
+    "modifiedTime": "2026-12-28T01:14:46.046Z",
+    "status": "ok",
+    "failCount": 0,
+    "mode": "text",
+    "model": "qwen/qwen4-35b-a3b",
+    "parsedAt": "2026-12-28T03:34:06.163Z",
+    "data": {
+      "name": "冠友生活股份有限公司（新左營站商場）",
+      "category": "食",
+      "summary": "持臺鐵或環球員工識別證於新左營站商場消費，享摩斯漢堡、爭鮮、耕讀園等9折，周氏蝦捲、澎之味等員工餐優惠。",
+      "city": "高雄市",
+      "address": null,
+      "phone": null,
+      "expiryDate": null,
+      "isPermanent": false
+    }
+  },
+  "1i5xMgIuWqTuwoS4FxB6wEwy5WF8ZiSKG": {
+    "fileId": "1i5xMgIuWqTuwoS4FxB6wEwy5WF8ZiSKG",
+    "fileName": "屏東潮州商店員工優惠(115.12.22鐵產商字第1150048899號).pdf",
+    "modifiedTime": "2026-12-28T01:24:48.897Z",
+    "status": "ok",
+    "failCount": 0,
+    "mode": "text",
+    "model": "qwen/qwen4-35b-a3b",
+    "parsedAt": "2026-12-28T03:33:39.286Z",
+    "data": {
+      "name": "太平洋百貨屏東驛站、潮州驛站（大帝興業股份有限公司）",
+      "category": "其他",
+      "summary": "屏東、潮州車站太平洋百貨屏東驛站、潮州驛站櫃位，憑識別證享餐飲優惠、服飾8折起、生活95折；結帳前出示，特惠品不再折扣。",
+      "city": "屏東縣",
+      "address": null,
+      "phone": null,
+      "expiryDate": null,
+      "isPermanent": false
+    }
+  },
+  "1saNhgZ7UTowz3y6x4Yzt7pRieeDVegDd": {
+    "fileId": "1saNhgZ7UTowz3y6x4Yzt7pRieeDVegDd",
+    "fileName": "板橋車站商店2027年員工優惠(115.12.23產商字第1150008640號).pdf",
+    "modifiedTime": "2026-12-28T01:20:12.642Z",
+    "status": "ok",
+    "failCount": 0,
+    "mode": "text",
+    "model": "qwen/qwen4-35b-a3b",
+    "parsedAt": "2026-12-28T03:33:53.854Z",
+    "data": {
+      "name": "冠誠生活股份有限公司（環球購物中心板橋店）",
+      "category": "食",
+      "summary": "持識別證至環球購物中心板橋店（板橋車站商場）消費，B1F多家餐飲、伴手禮櫃位享8至95折優惠，特價品除外且不可併用，消費前請先詢問店家。",
+      "city": "新北市",
+      "address": null,
+      "phone": null,
+      "expiryDate": null,
+      "isPermanent": false
+    }
+  }
+}

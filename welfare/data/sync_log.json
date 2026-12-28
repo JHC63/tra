@@ -1,5 +1,20 @@
 [
   {
+    "syncedAt": "2026-12-28T03:40:26.665Z",
+    "mode": "google-drive-api",
+    "totalVendors": 237,
+    "driveVendors": 206,
+    "branchVendors": 31,
+    "driveDocuments": 315,
+    "overrideSheetRules": 0,
+    "aiCallsUsed": 5,
+    "aiCacheHits": 0,
+    "aiSkippedCount": 0,
+    "geocodeCallsUsed": 0,
+    "geocodeResolved": 0,
+    "geocodeCacheHits": 31
+  },
+  {
     "syncedAt": "2026-12-24T08:24:54.005Z",
     "mode": "local-snapshot",
     "totalVendors": 231,

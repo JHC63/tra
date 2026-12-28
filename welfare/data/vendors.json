@@ -6,13 +6,13 @@
       "15P5gYgu-EVa9QZgzkwwIW9SmWWQ7Wf6o"
     ],
     "driveFolderUrl": "https://drive.google.com/drive/folders/16w_dDT7gbMbWUOujBpZAFi6XM1PygcIz",
-    "syncedAt": "2026-12-24T08:24:54.005Z",
-    "totalVendors": 231,
-    "driveVendors": 200,
+    "syncedAt": "2026-12-28T03:40:26.665Z",
+    "totalVendors": 237,
+    "driveVendors": 206,
     "branchVendors": 31,
     "extraDriveVendors": 0,
-    "driveDocuments": 306,
-    "totalPins": 184,
+    "driveDocuments": 315,
+    "totalPins": 189,
     "taxId": "07524729"
   },
   "vendors": [
@@ -701,6 +701,66 @@
       ]
     },
     {
+      "id": "CODE:C003",
+      "code": "C003",
+      "name": "凱達大飯店（台北萬華）",
+      "category": "住",
+      "sources": [
+        "臺鐵職福會"
+      ],
+      "branchLabel": null,
+      "summary": "與台鐵萬華車站共構的指標星級飯店，搭火車出站即達！臺鐵員工享住房與餐飲特約優惠。",
+      "highlight": "萬華車站共構飯店特約",
+      "city": "台北市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "凱達大飯店 Caesar Metro",
+          "city": "台北市",
+          "address": "台北市萬華區艋舺大道167號（萬華車站共構）",
+          "lat": 25.0335,
+          "lng": 121.5002
+        }
+      ],
+      "phone": null,
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2027-12-23",
+      "expiryLabel": "116.12.23 止",
+      "updatedAt": "2026-12-28T03:12:00.218Z",
+      "primaryUrl": "https://drive.google.com/file/d/1kbLY4v0ZNvMBYZ7zwMBs0U_6WFC9XpFs/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1kbLY4v0ZNvMBYZ7zwMBs0U_6WFC9XpFs/preview",
+      "note": null,
+      "documents": [
+        {
+          "id": "1kbLY4v0ZNvMBYZ7zwMBs0U_6WFC9XpFs",
+          "title": "C003.凱達大飯店特約(迄116.12.23止)",
+          "rawName": "C003.凱達大飯店特約(迄116.12.23止).pdf.pdf",
+          "fileType": "pdf",
+          "size": 365814,
+          "modifiedTime": "2026-12-28T02:59:12.651Z",
+          "expiryDate": "2027-12-23",
+          "expiryLabel": "116.12.23 止",
+          "viewUrl": "https://drive.google.com/file/d/1kbLY4v0ZNvMBYZ7zwMBs0U_6WFC9XpFs/view",
+          "previewUrl": "https://drive.google.com/file/d/1kbLY4v0ZNvMBYZ7zwMBs0U_6WFC9XpFs/preview",
+          "isPrimary": true
+        },
+        {
+          "id": "16srNVjQCUWTsMefgmVAeoFZM7LAX9crF",
+          "title": "C003.凱達大飯店特約(迄115.12.29止).",
+          "rawName": "C003.凱達大飯店特約(迄115.12.29止).pdf.",
+          "fileType": "pdf",
+          "size": 900421,
+          "modifiedTime": "2026-12-28T03:12:00.218Z",
+          "expiryDate": "2026-12-29",
+          "expiryLabel": "115.12.29 止",
+          "viewUrl": "https://drive.google.com/file/d/16srNVjQCUWTsMefgmVAeoFZM7LAX9crF/view",
+          "previewUrl": "https://drive.google.com/file/d/16srNVjQCUWTsMefgmVAeoFZM7LAX9crF/preview",
+          "isPrimary": false
+        }
+      ]
+    },
+    {
       "id": "CODE:C016",
       "code": "C016",
       "name": "台北兄弟大飯店",
@@ -969,53 +1029,6 @@
       ]
     },
     {
-      "id": "CODE:C003",
-      "code": "C003",
-      "name": "凱達大飯店（台北萬華）",
-      "category": "住",
-      "sources": [
-        "臺鐵職福會"
-      ],
-      "branchLabel": null,
-      "summary": "與台鐵萬華車站共構的指標星級飯店，搭火車出站即達！臺鐵員工享住房與餐飲特約優惠。",
-      "highlight": "萬華車站共構飯店特約",
-      "city": "台北市",
-      "locationType": "exact",
-      "locations": [
-        {
-          "label": "凱達大飯店 Caesar Metro",
-          "city": "台北市",
-          "address": "台北市萬華區艋舺大道167號（萬華車站共構）",
-          "lat": 25.0335,
-          "lng": 121.5002
-        }
-      ],
-      "phone": null,
-      "isPermanent": false,
-      "isAutoRenew": false,
-      "expiryDate": "2026-12-29",
-      "expiryLabel": "115.12.29 止",
-      "updatedAt": "2025-11-27T03:22:01.000Z",
-      "primaryUrl": "https://drive.google.com/file/d/16srNVjQCUWTsMefgmVAeoFZM7LAX9crF/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/16srNVjQCUWTsMefgmVAeoFZM7LAX9crF/preview",
-      "note": null,
-      "documents": [
-        {
-          "id": "16srNVjQCUWTsMefgmVAeoFZM7LAX9crF",
-          "title": "C003.凱達大飯店特約(迄115.12.29止)",
-          "rawName": "C003.凱達大飯店特約(迄115.12.29止).pdf.pdf",
-          "fileType": "pdf",
-          "size": 900421,
-          "modifiedTime": "2025-11-27T03:22:01.000Z",
-          "expiryDate": "2026-12-29",
-          "expiryLabel": "115.12.29 止",
-          "viewUrl": "https://drive.google.com/file/d/16srNVjQCUWTsMefgmVAeoFZM7LAX9crF/view",
-          "previewUrl": "https://drive.google.com/file/d/16srNVjQCUWTsMefgmVAeoFZM7LAX9crF/preview",
-          "isPrimary": true
-        }
-      ]
-    },
-    {
       "id": "CODE:C031",
       "code": "C031",
       "name": "台北天成大飯店",
@@ -1169,7 +1182,8 @@
       "name": "以諾教保中心（臺鐵聯合教保服務）",
       "category": "育樂",
       "sources": [
-        "臺鐵公司"
+        "臺鐵公司",
+        "臺鐵職福會"
       ],
       "branchLabel": null,
       "summary": "國有財產署北區分署同意提供臺鐵員工聯合教保服務（台財產北人字第 11500151470 號函），造福台北區有托育需求同仁。",
@@ -1600,6 +1614,54 @@
       ]
     },
     {
+      "id": "PROMO:板橋車站商店2027年員工優惠(115.",
+      "code": null,
+      "name": "板橋車站商店2027年員工優惠(115.12.23產商字第1150008640號)",
+      "category": "其他",
+      "sources": [
+        "臺鐵公司"
+      ],
+      "branchLabel": null,
+      "summary": "持識別證至環球購物中心板橋店（板橋車站商場）消費，B1F多家餐飲、伴手禮櫃位享8至95折優惠，特價品除外且不可併用，消費前請先詢問店家。",
+      "highlight": null,
+      "city": "新北市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "板橋車站商店2027年員工優惠(115.12.23產商字第1150008640號)",
+          "city": "新北市",
+          "address": "新北市（僅供縣市位置參考，確切地址請見特約 PDF）",
+          "lat": 25.012,
+          "lng": 121.4657,
+          "approx": true
+        }
+      ],
+      "phone": null,
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2026-12-23",
+      "expiryLabel": "115.12.23 止",
+      "updatedAt": "2026-12-28T01:20:12.642Z",
+      "primaryUrl": "https://drive.google.com/file/d/1saNhgZ7UTowz3y6x4Yzt7pRieeDVegDd/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1saNhgZ7UTowz3y6x4Yzt7pRieeDVegDd/preview",
+      "note": null,
+      "documents": [
+        {
+          "id": "1saNhgZ7UTowz3y6x4Yzt7pRieeDVegDd",
+          "title": "板橋車站商店2027年員工優惠(115.12.23產商字第1150008640號)",
+          "rawName": "板橋車站商店2027年員工優惠(115.12.23產商字第1150008640號).pdf",
+          "fileType": "pdf",
+          "size": 425476,
+          "modifiedTime": "2026-12-28T01:20:12.642Z",
+          "expiryDate": "2026-12-23",
+          "expiryLabel": "115.12.23 止",
+          "viewUrl": "https://drive.google.com/file/d/1saNhgZ7UTowz3y6x4Yzt7pRieeDVegDd/view",
+          "previewUrl": "https://drive.google.com/file/d/1saNhgZ7UTowz3y6x4Yzt7pRieeDVegDd/preview",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
       "id": "CODE:C033",
       "code": "C033",
       "name": "桃園悅華大酒店＆朋趣 Bon Chill 露營車",
@@ -1674,23 +1736,10 @@
       "expiryDate": "2026-12-31",
       "expiryLabel": "115.12.31 止（自動續約）",
       "updatedAt": "2026-12-09T05:32:00.000Z",
-      "primaryUrl": "https://drive.google.com/file/d/11Dt-UW9J669zE0SEnwlVmwk_y9uOwEpq/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/11Dt-UW9J669zE0SEnwlVmwk_y9uOwEpq/preview",
+      "primaryUrl": "https://drive.google.com/file/d/1eTdoR7id9so9uD96IbTwUoes5Zan3Eb0/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1eTdoR7id9so9uD96IbTwUoes5Zan3Eb0/preview",
       "note": null,
       "documents": [
-        {
-          "id": "11Dt-UW9J669zE0SEnwlVmwk_y9uOwEpq",
-          "title": "115.12.31止-小人國優惠",
-          "rawName": "115.12.31止-小人國優惠.pdf",
-          "fileType": "pdf",
-          "size": 208019,
-          "modifiedTime": "2026-12-09T05:32:00.000Z",
-          "expiryDate": "2026-12-31",
-          "expiryLabel": "115.12.31 止",
-          "viewUrl": "https://drive.google.com/file/d/11Dt-UW9J669zE0SEnwlVmwk_y9uOwEpq/view",
-          "previewUrl": "https://drive.google.com/file/d/11Dt-UW9J669zE0SEnwlVmwk_y9uOwEpq/preview",
-          "isPrimary": true
-        },
         {
           "id": "1eTdoR7id9so9uD96IbTwUoes5Zan3Eb0",
           "title": "E010.小人國特約(永久-自動續約)",
@@ -1702,6 +1751,19 @@
           "expiryLabel": "永久自動續約",
           "viewUrl": "https://drive.google.com/file/d/1eTdoR7id9so9uD96IbTwUoes5Zan3Eb0/view",
           "previewUrl": "https://drive.google.com/file/d/1eTdoR7id9so9uD96IbTwUoes5Zan3Eb0/preview",
+          "isPrimary": true
+        },
+        {
+          "id": "11Dt-UW9J669zE0SEnwlVmwk_y9uOwEpq",
+          "title": "115.12.31止-小人國優惠",
+          "rawName": "115.12.31止-小人國優惠.pdf",
+          "fileType": "pdf",
+          "size": 208019,
+          "modifiedTime": "2026-12-09T05:32:00.000Z",
+          "expiryDate": "2026-12-31",
+          "expiryLabel": "115.12.31 止",
+          "viewUrl": "https://drive.google.com/file/d/11Dt-UW9J669zE0SEnwlVmwk_y9uOwEpq/view",
+          "previewUrl": "https://drive.google.com/file/d/11Dt-UW9J669zE0SEnwlVmwk_y9uOwEpq/preview",
           "isPrimary": false
         }
       ]
@@ -3420,25 +3482,38 @@
       "phone": null,
       "isPermanent": false,
       "isAutoRenew": false,
-      "expiryDate": "2026-12-31",
-      "expiryLabel": "115.12.31 止",
-      "updatedAt": "2025-11-18T07:30:54.000Z",
-      "primaryUrl": "https://drive.google.com/file/d/1WFGmx2YP6Sh8grmfh6CoEyBPSRaQPP9d/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/1WFGmx2YP6Sh8grmfh6CoEyBPSRaQPP9d/preview",
+      "expiryDate": "2027-12-31",
+      "expiryLabel": "116.12.31 止",
+      "updatedAt": "2026-12-28T03:10:25.007Z",
+      "primaryUrl": "https://drive.google.com/file/d/1OuasyjRlqc-_HLNla8RVv68zN7ohMe_R/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1OuasyjRlqc-_HLNla8RVv68zN7ohMe_R/preview",
       "note": null,
       "documents": [
         {
+          "id": "1OuasyjRlqc-_HLNla8RVv68zN7ohMe_R",
+          "title": "E009.九族文化村特約(迄116.12.31止).",
+          "rawName": "E009.九族文化村特約(迄116.12.31止).pdf..pdf",
+          "fileType": "pdf",
+          "size": 1005304,
+          "modifiedTime": "2026-12-28T02:58:51.138Z",
+          "expiryDate": "2027-12-31",
+          "expiryLabel": "116.12.31 止",
+          "viewUrl": "https://drive.google.com/file/d/1OuasyjRlqc-_HLNla8RVv68zN7ohMe_R/view",
+          "previewUrl": "https://drive.google.com/file/d/1OuasyjRlqc-_HLNla8RVv68zN7ohMe_R/preview",
+          "isPrimary": true
+        },
+        {
           "id": "1WFGmx2YP6Sh8grmfh6CoEyBPSRaQPP9d",
           "title": "E009.九族文化村特約(迄115.12.31止).",
-          "rawName": "E009.九族文化村特約(迄115.12.31止).pdf..pdf",
+          "rawName": "E009.九族文化村特約(迄115.12.31止).pdf..",
           "fileType": "pdf",
           "size": 2378944,
-          "modifiedTime": "2025-11-18T07:30:54.000Z",
+          "modifiedTime": "2026-12-28T03:10:25.007Z",
           "expiryDate": "2026-12-31",
           "expiryLabel": "115.12.31 止",
           "viewUrl": "https://drive.google.com/file/d/1WFGmx2YP6Sh8grmfh6CoEyBPSRaQPP9d/view",
           "previewUrl": "https://drive.google.com/file/d/1WFGmx2YP6Sh8grmfh6CoEyBPSRaQPP9d/preview",
-          "isPrimary": true
+          "isPrimary": false
         }
       ]
     },
@@ -3516,7 +3591,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.003Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -3527,7 +3602,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.003Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -3563,7 +3638,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.002Z",
+      "updatedAt": "2026-12-28T03:40:24.838Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -3574,7 +3649,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.002Z",
+          "modifiedTime": "2026-12-28T03:40:24.838Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -3610,7 +3685,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -3621,7 +3696,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -3657,7 +3732,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.003Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -3668,7 +3743,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.003Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -3704,7 +3779,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.003Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -3715,7 +3790,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.003Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -3751,7 +3826,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -3762,7 +3837,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -3798,7 +3873,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -3809,7 +3884,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -3845,7 +3920,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.003Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -3856,7 +3931,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.003Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -3892,7 +3967,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -3903,7 +3978,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -3946,7 +4021,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.003Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -3957,7 +4032,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.003Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -3993,7 +4068,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4004,7 +4079,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4040,7 +4115,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.003Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4051,7 +4126,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.003Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4087,7 +4162,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.840Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4098,7 +4173,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.840Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4141,7 +4216,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.003Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4152,7 +4227,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.003Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4188,7 +4263,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4199,7 +4274,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4235,7 +4310,7 @@
       "isAutoRenew": false,
       "expiryDate": "2027-12-31",
       "expiryLabel": "116.12.31 止",
-      "updatedAt": "2026-12-24T08:24:54.003Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4246,7 +4321,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.003Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": "2027-12-31",
           "expiryLabel": "116.12.31 止",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4282,7 +4357,7 @@
       "isAutoRenew": false,
       "expiryDate": "2027-11-15",
       "expiryLabel": "116.11.15 止",
-      "updatedAt": "2026-12-24T08:24:54.003Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4293,7 +4368,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.003Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": "2027-11-15",
           "expiryLabel": "116.11.15 止",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4329,7 +4404,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.840Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4340,7 +4415,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.840Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4376,7 +4451,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.840Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4387,7 +4462,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.840Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4517,7 +4592,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4528,7 +4603,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4564,7 +4639,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4575,7 +4650,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4611,7 +4686,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.840Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4622,7 +4697,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.840Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4658,7 +4733,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4669,7 +4744,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4705,7 +4780,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.840Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4716,7 +4791,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.840Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -4846,7 +4921,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.840Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -4857,7 +4932,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.840Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -5263,23 +5338,10 @@
       "expiryDate": "2026-03-07",
       "expiryLabel": "115.03.07 止（自動續約）",
       "updatedAt": "2026-12-01T03:55:33.916Z",
-      "primaryUrl": "https://drive.google.com/file/d/13Uu4VPYM130ab3MrdfKncTsq_Y6b67OV/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/13Uu4VPYM130ab3MrdfKncTsq_Y6b67OV/preview",
+      "primaryUrl": "https://drive.google.com/file/d/1VrH9hwNdfny5Af5njFV4hNsCGXS0N4za/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1VrH9hwNdfny5Af5njFV4hNsCGXS0N4za/preview",
       "note": null,
       "documents": [
-        {
-          "id": "13Uu4VPYM130ab3MrdfKncTsq_Y6b67OV",
-          "title": "115.03.07止-好市多優惠專案",
-          "rawName": "115.03.07止-好市多優惠專案.pdf",
-          "fileType": "pdf",
-          "size": 1702462,
-          "modifiedTime": "2026-12-01T03:55:33.916Z",
-          "expiryDate": "2026-03-07",
-          "expiryLabel": "115.03.07 止",
-          "viewUrl": "https://drive.google.com/file/d/13Uu4VPYM130ab3MrdfKncTsq_Y6b67OV/view",
-          "previewUrl": "https://drive.google.com/file/d/13Uu4VPYM130ab3MrdfKncTsq_Y6b67OV/preview",
-          "isPrimary": true
-        },
         {
           "id": "1VrH9hwNdfny5Af5njFV4hNsCGXS0N4za",
           "title": "Z014.好市多台南分公司-合約(永久-自動續約)",
@@ -5291,6 +5353,19 @@
           "expiryLabel": "永久自動續約",
           "viewUrl": "https://drive.google.com/file/d/1VrH9hwNdfny5Af5njFV4hNsCGXS0N4za/view",
           "previewUrl": "https://drive.google.com/file/d/1VrH9hwNdfny5Af5njFV4hNsCGXS0N4za/preview",
+          "isPrimary": true
+        },
+        {
+          "id": "13Uu4VPYM130ab3MrdfKncTsq_Y6b67OV",
+          "title": "115.03.07止-好市多優惠專案",
+          "rawName": "115.03.07止-好市多優惠專案.pdf",
+          "fileType": "pdf",
+          "size": 1702462,
+          "modifiedTime": "2026-12-01T03:55:33.916Z",
+          "expiryDate": "2026-03-07",
+          "expiryLabel": "115.03.07 止",
+          "viewUrl": "https://drive.google.com/file/d/13Uu4VPYM130ab3MrdfKncTsq_Y6b67OV/view",
+          "previewUrl": "https://drive.google.com/file/d/13Uu4VPYM130ab3MrdfKncTsq_Y6b67OV/preview",
           "isPrimary": false
         }
       ]
@@ -5322,7 +5397,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.840Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -5333,7 +5408,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.840Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -5399,6 +5474,54 @@
           "viewUrl": "https://drive.google.com/file/d/1otz-VwBPievRk25-rIXL5JyvpwvJ3BhM/view",
           "previewUrl": "https://drive.google.com/file/d/1otz-VwBPievRk25-rIXL5JyvpwvJ3BhM/preview",
           "isPrimary": false
+        }
+      ]
+    },
+    {
+      "id": "PROMO:易飛網-高雄羽田",
+      "code": null,
+      "name": "易飛網-高雄羽田",
+      "category": "住",
+      "sources": [
+        "臺鐵職福會"
+      ],
+      "branchLabel": null,
+      "summary": "臺鐵員工及眷屬住宿／旅遊特約，訂房方式與房價請見原檔。",
+      "highlight": null,
+      "city": "高雄市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "易飛網-高雄羽田",
+          "city": "高雄市",
+          "address": "高雄市（僅供縣市位置參考，確切地址請見特約 PDF）",
+          "lat": 22.6273,
+          "lng": 120.3014,
+          "approx": true
+        }
+      ],
+      "phone": null,
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2027-01-31",
+      "expiryLabel": "116.01.31 止",
+      "updatedAt": "2026-12-28T01:24:40.561Z",
+      "primaryUrl": "https://drive.google.com/file/d/1ay7T9k_Q357ImtUgIgDAmlbB-wP44ezn/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1ay7T9k_Q357ImtUgIgDAmlbB-wP44ezn/preview",
+      "note": null,
+      "documents": [
+        {
+          "id": "1ay7T9k_Q357ImtUgIgDAmlbB-wP44ezn",
+          "title": "116.01.31止-易飛網-高雄羽田",
+          "rawName": "116.01.31止-易飛網-高雄羽田.pdf",
+          "fileType": "pdf",
+          "size": 486834,
+          "modifiedTime": "2026-12-28T01:24:40.561Z",
+          "expiryDate": "2027-01-31",
+          "expiryLabel": "116.01.31 止",
+          "viewUrl": "https://drive.google.com/file/d/1ay7T9k_Q357ImtUgIgDAmlbB-wP44ezn/view",
+          "previewUrl": "https://drive.google.com/file/d/1ay7T9k_Q357ImtUgIgDAmlbB-wP44ezn/preview",
+          "isPrimary": true
         }
       ]
     },
@@ -5591,6 +5714,54 @@
       ]
     },
     {
+      "id": "PROMO:新左營站商店2027年員工優惠(115.",
+      "code": null,
+      "name": "新左營站商店2027年員工優惠(115.12.08產商字第1150009057號)",
+      "category": "其他",
+      "sources": [
+        "臺鐵公司"
+      ],
+      "branchLabel": null,
+      "summary": "持臺鐵或環球員工識別證於新左營站商場消費，享摩斯漢堡、爭鮮、耕讀園等9折，周氏蝦捲、澎之味等員工餐優惠。",
+      "highlight": null,
+      "city": "高雄市",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "新左營站商店2027年員工優惠(115.12.08產商字第1150009057號)",
+          "city": "高雄市",
+          "address": "高雄市（僅供縣市位置參考，確切地址請見特約 PDF）",
+          "lat": 22.6273,
+          "lng": 120.3014,
+          "approx": true
+        }
+      ],
+      "phone": null,
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2026-12-08",
+      "expiryLabel": "115.12.08 止",
+      "updatedAt": "2026-12-28T01:14:46.046Z",
+      "primaryUrl": "https://drive.google.com/file/d/13yko0-Cf-mjJ9aXr8NLApCCuC5DGRURu/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/13yko0-Cf-mjJ9aXr8NLApCCuC5DGRURu/preview",
+      "note": null,
+      "documents": [
+        {
+          "id": "13yko0-Cf-mjJ9aXr8NLApCCuC5DGRURu",
+          "title": "新左營站商店2027年員工優惠(115.12.08產商字第1150009057號)",
+          "rawName": "新左營站商店2027年員工優惠(115.12.08產商字第1150009057號).pdf",
+          "fileType": "pdf",
+          "size": 600660,
+          "modifiedTime": "2026-12-28T01:14:46.046Z",
+          "expiryDate": "2026-12-08",
+          "expiryLabel": "115.12.08 止",
+          "viewUrl": "https://drive.google.com/file/d/13yko0-Cf-mjJ9aXr8NLApCCuC5DGRURu/view",
+          "previewUrl": "https://drive.google.com/file/d/13yko0-Cf-mjJ9aXr8NLApCCuC5DGRURu/preview",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
       "id": "CODE:C027",
       "code": "C027",
       "name": "小墾丁渡假村（南仁湖集團）",
@@ -5660,6 +5831,54 @@
           "viewUrl": "https://drive.google.com/file/d/1ArsGcTC8Sy50h5UAvwRJExCZ5gKg3nB0/view",
           "previewUrl": "https://drive.google.com/file/d/1ArsGcTC8Sy50h5UAvwRJExCZ5gKg3nB0/preview",
           "isPrimary": false
+        }
+      ]
+    },
+    {
+      "id": "CODE:C020",
+      "code": "C020",
+      "name": "屏東中心假日酒店",
+      "category": "住",
+      "sources": [
+        "臺鐵職福會"
+      ],
+      "branchLabel": null,
+      "summary": "臺鐵員工及眷屬住宿／旅遊特約，訂房方式與房價請見原檔。",
+      "highlight": null,
+      "city": "屏東縣",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "屏東中心假日酒店",
+          "city": "屏東縣",
+          "address": "屏東縣（僅供縣市位置參考，確切地址請見特約 PDF）",
+          "lat": 22.6762,
+          "lng": 120.4929,
+          "approx": true
+        }
+      ],
+      "phone": null,
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2027-12-31",
+      "expiryLabel": "116.12.31 止",
+      "updatedAt": "2026-12-28T02:58:13.301Z",
+      "primaryUrl": "https://drive.google.com/file/d/1OFVAxnPDMHvnJssHxmsdb4YomG-09S9p/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1OFVAxnPDMHvnJssHxmsdb4YomG-09S9p/preview",
+      "note": null,
+      "documents": [
+        {
+          "id": "1OFVAxnPDMHvnJssHxmsdb4YomG-09S9p",
+          "title": "C020.屏東中心假日酒店(迄116.12.31止).",
+          "rawName": "C020.屏東中心假日酒店(迄116.12.31止).pdf..pdf",
+          "fileType": "pdf",
+          "size": 1282306,
+          "modifiedTime": "2026-12-28T02:58:13.301Z",
+          "expiryDate": "2027-12-31",
+          "expiryLabel": "116.12.31 止",
+          "viewUrl": "https://drive.google.com/file/d/1OFVAxnPDMHvnJssHxmsdb4YomG-09S9p/view",
+          "previewUrl": "https://drive.google.com/file/d/1OFVAxnPDMHvnJssHxmsdb4YomG-09S9p/preview",
+          "isPrimary": true
         }
       ]
     },
@@ -5813,6 +6032,54 @@
           "expiryLabel": "114.12.31 止",
           "viewUrl": "https://drive.google.com/file/d/1QK2B1IxZKlZwRjNnWw14n4TH_G1lmDLb/view",
           "previewUrl": "https://drive.google.com/file/d/1QK2B1IxZKlZwRjNnWw14n4TH_G1lmDLb/preview",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "id": "PROMO:屏東潮州商店員工優惠(115.12.22",
+      "code": null,
+      "name": "屏東潮州商店員工優惠(115.12.22鐵產商字第1150048899號)",
+      "category": "其他",
+      "sources": [
+        "臺鐵公司"
+      ],
+      "branchLabel": null,
+      "summary": "屏東、潮州車站太平洋百貨屏東驛站、潮州驛站櫃位，憑識別證享餐飲優惠、服飾8折起、生活95折；結帳前出示，特惠品不再折扣。",
+      "highlight": null,
+      "city": "屏東縣",
+      "locationType": "exact",
+      "locations": [
+        {
+          "label": "屏東潮州商店員工優惠(115.12.22鐵產商字第1150048899號)",
+          "city": "屏東縣",
+          "address": "屏東縣（僅供縣市位置參考，確切地址請見特約 PDF）",
+          "lat": 22.6762,
+          "lng": 120.4929,
+          "approx": true
+        }
+      ],
+      "phone": null,
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2026-12-22",
+      "expiryLabel": "115.12.22 止",
+      "updatedAt": "2026-12-28T01:24:48.897Z",
+      "primaryUrl": "https://drive.google.com/file/d/1i5xMgIuWqTuwoS4FxB6wEwy5WF8ZiSKG/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1i5xMgIuWqTuwoS4FxB6wEwy5WF8ZiSKG/preview",
+      "note": null,
+      "documents": [
+        {
+          "id": "1i5xMgIuWqTuwoS4FxB6wEwy5WF8ZiSKG",
+          "title": "屏東潮州商店員工優惠(115.12.22鐵產商字第1150048899號)",
+          "rawName": "屏東潮州商店員工優惠(115.12.22鐵產商字第1150048899號).pdf",
+          "fileType": "pdf",
+          "size": 540022,
+          "modifiedTime": "2026-12-28T01:24:48.897Z",
+          "expiryDate": "2026-12-22",
+          "expiryLabel": "115.12.22 止",
+          "viewUrl": "https://drive.google.com/file/d/1i5xMgIuWqTuwoS4FxB6wEwy5WF8ZiSKG/view",
+          "previewUrl": "https://drive.google.com/file/d/1i5xMgIuWqTuwoS4FxB6wEwy5WF8ZiSKG/preview",
           "isPrimary": true
         }
       ]
@@ -7332,7 +7599,7 @@
     },
     {
       "id": "CODE:C002",
-      "code": "C002A",
+      "code": "C002",
       "name": "福容大飯店集團（連鎖各館＋高雄五福）",
       "category": "住",
       "sources": [
@@ -7379,23 +7646,10 @@
       "expiryDate": "2026-12-31",
       "expiryLabel": "115.12.31 止",
       "updatedAt": "2026-02-24T01:37:30.000Z",
-      "primaryUrl": "https://drive.google.com/file/d/1YnYc6g65mQbCbdhYHFRqpHfaXkGXknxA/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/1YnYc6g65mQbCbdhYHFRqpHfaXkGXknxA/preview",
+      "primaryUrl": "https://drive.google.com/file/d/13GpOWfAUT5e-rB16-DsLqfJMQ4rPHsdY/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/13GpOWfAUT5e-rB16-DsLqfJMQ4rPHsdY/preview",
       "note": null,
       "documents": [
-        {
-          "id": "1YnYc6g65mQbCbdhYHFRqpHfaXkGXknxA",
-          "title": "115.12.31止-福容大飯店公務出差優惠專案-依據臺鐵公司11150005950號函",
-          "rawName": "115.12.31止-福容大飯店公務出差優惠專案-依據臺鐵公司11150005950號函.pdf",
-          "fileType": "pdf",
-          "size": 556559,
-          "modifiedTime": "2026-02-24T01:37:30.000Z",
-          "expiryDate": "2026-12-31",
-          "expiryLabel": "115.12.31 止",
-          "viewUrl": "https://drive.google.com/file/d/1YnYc6g65mQbCbdhYHFRqpHfaXkGXknxA/view",
-          "previewUrl": "https://drive.google.com/file/d/1YnYc6g65mQbCbdhYHFRqpHfaXkGXknxA/preview",
-          "isPrimary": true
-        },
         {
           "id": "13GpOWfAUT5e-rB16-DsLqfJMQ4rPHsdY",
           "title": "C002A.福容大飯店特約(高雄五福館特惠迄-115.12.30止)",
@@ -7407,7 +7661,7 @@
           "expiryLabel": "115.12.30 止",
           "viewUrl": "https://drive.google.com/file/d/13GpOWfAUT5e-rB16-DsLqfJMQ4rPHsdY/view",
           "previewUrl": "https://drive.google.com/file/d/13GpOWfAUT5e-rB16-DsLqfJMQ4rPHsdY/preview",
-          "isPrimary": false
+          "isPrimary": true
         },
         {
           "id": "1-8Ji5zflH3nFcYDEXSg8TZYAq2YTaHZZ",
@@ -7420,6 +7674,19 @@
           "expiryLabel": "114.12.31 止",
           "viewUrl": "https://drive.google.com/file/d/1-8Ji5zflH3nFcYDEXSg8TZYAq2YTaHZZ/view",
           "previewUrl": "https://drive.google.com/file/d/1-8Ji5zflH3nFcYDEXSg8TZYAq2YTaHZZ/preview",
+          "isPrimary": false
+        },
+        {
+          "id": "1YnYc6g65mQbCbdhYHFRqpHfaXkGXknxA",
+          "title": "115.12.31止-福容大飯店公務出差優惠專案-依據臺鐵公司11150005950號函",
+          "rawName": "115.12.31止-福容大飯店公務出差優惠專案-依據臺鐵公司11150005950號函.pdf",
+          "fileType": "pdf",
+          "size": 556559,
+          "modifiedTime": "2026-02-24T01:37:30.000Z",
+          "expiryDate": "2026-12-31",
+          "expiryLabel": "115.12.31 止",
+          "viewUrl": "https://drive.google.com/file/d/1YnYc6g65mQbCbdhYHFRqpHfaXkGXknxA/view",
+          "previewUrl": "https://drive.google.com/file/d/1YnYc6g65mQbCbdhYHFRqpHfaXkGXknxA/preview",
           "isPrimary": false
         }
       ]
@@ -7519,7 +7786,7 @@
       "isAutoRenew": false,
       "expiryDate": "2026-12-31",
       "expiryLabel": "115.12.31 止",
-      "updatedAt": "2026-09-23T08:40:26.782Z",
+      "updatedAt": "2026-12-28T03:03:52.009Z",
       "primaryUrl": "https://drive.google.com/file/d/1L4_x1CkjHriaYPVTs-Bn30b9excZoLAR/view",
       "primaryPreviewUrl": "https://drive.google.com/file/d/1L4_x1CkjHriaYPVTs-Bn30b9excZoLAR/preview",
       "note": null,
@@ -7527,15 +7794,28 @@
         {
           "id": "1L4_x1CkjHriaYPVTs-Bn30b9excZoLAR",
           "title": "E30.環球購物中心股份有限公司(健身房)-特約(1151.12.31止)",
-          "rawName": "E30.環球購物中心股份有限公司(健身房)-特約(1151.12.31止).pdf.pdf.pdf",
+          "rawName": "E30.環球購物中心股份有限公司(健身房)-特約(1151.12.31止).pdf",
           "fileType": "pdf",
           "size": 194805,
-          "modifiedTime": "2026-09-23T08:40:26.782Z",
+          "modifiedTime": "2026-12-28T03:03:52.009Z",
           "expiryDate": "2026-12-31",
           "expiryLabel": "115.12.31 止",
           "viewUrl": "https://drive.google.com/file/d/1L4_x1CkjHriaYPVTs-Bn30b9excZoLAR/view",
           "previewUrl": "https://drive.google.com/file/d/1L4_x1CkjHriaYPVTs-Bn30b9excZoLAR/preview",
           "isPrimary": true
+        },
+        {
+          "id": "1L8e6fOK-SBXI86SCzNssla5pY-q0JPfT",
+          "title": "E30.環球購物中心股份有限公司(健身房)-特約(1171.12.31止)",
+          "rawName": "E30.環球購物中心股份有限公司(健身房)-特約(1171.12.31止).pdf.pdf",
+          "fileType": "pdf",
+          "size": 352591,
+          "modifiedTime": "2026-12-28T02:57:36.300Z",
+          "expiryDate": null,
+          "expiryLabel": null,
+          "viewUrl": "https://drive.google.com/file/d/1L8e6fOK-SBXI86SCzNssla5pY-q0JPfT/view",
+          "previewUrl": "https://drive.google.com/file/d/1L8e6fOK-SBXI86SCzNssla5pY-q0JPfT/preview",
+          "isPrimary": false
         }
       ]
     },
@@ -7703,7 +7983,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -7714,7 +7994,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -7836,7 +8116,7 @@
       "isAutoRenew": false,
       "expiryDate": "2027-12-31",
       "expiryLabel": "116.12.31 止",
-      "updatedAt": "2026-12-24T08:24:54.003Z",
+      "updatedAt": "2026-12-28T03:40:24.839Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -7847,7 +8127,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.003Z",
+          "modifiedTime": "2026-12-28T03:40:24.839Z",
           "expiryDate": "2027-12-31",
           "expiryLabel": "116.12.31 止",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -7963,7 +8243,7 @@
       "isAutoRenew": false,
       "expiryDate": "2027-12-31",
       "expiryLabel": "116.12.31 止",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.840Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -7974,7 +8254,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.840Z",
           "expiryDate": "2027-12-31",
           "expiryLabel": "116.12.31 止",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -8362,23 +8642,10 @@
       "expiryDate": "2026-12-31",
       "expiryLabel": "115.12.31 止（自動續約）",
       "updatedAt": "2026-10-27T09:11:33.779Z",
-      "primaryUrl": "https://drive.google.com/file/d/1YI0ZRGiL9QMeZ8FXWDhhp0hRvlj1KFl9/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/1YI0ZRGiL9QMeZ8FXWDhhp0hRvlj1KFl9/preview",
+      "primaryUrl": "https://drive.google.com/file/d/18iqjQSNTaK_LWO0FCYgAZL53dBQ0ZQNN/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/18iqjQSNTaK_LWO0FCYgAZL53dBQ0ZQNN/preview",
       "note": null,
       "documents": [
-        {
-          "id": "1YI0ZRGiL9QMeZ8FXWDhhp0hRvlj1KFl9",
-          "title": "115.12.31止-乾唐軒特惠專案",
-          "rawName": "115.12.31止-乾唐軒特惠專案.pdf",
-          "fileType": "pdf",
-          "size": 731172,
-          "modifiedTime": "2026-01-26T06:42:48.000Z",
-          "expiryDate": "2026-12-31",
-          "expiryLabel": "115.12.31 止",
-          "viewUrl": "https://drive.google.com/file/d/1YI0ZRGiL9QMeZ8FXWDhhp0hRvlj1KFl9/view",
-          "previewUrl": "https://drive.google.com/file/d/1YI0ZRGiL9QMeZ8FXWDhhp0hRvlj1KFl9/preview",
-          "isPrimary": true
-        },
         {
           "id": "18iqjQSNTaK_LWO0FCYgAZL53dBQ0ZQNN",
           "title": "B010.乾唐軒美術工藝股份有限公司優惠活動(永久.自動續約)",
@@ -8390,6 +8657,19 @@
           "expiryLabel": "永久自動續約",
           "viewUrl": "https://drive.google.com/file/d/18iqjQSNTaK_LWO0FCYgAZL53dBQ0ZQNN/view",
           "previewUrl": "https://drive.google.com/file/d/18iqjQSNTaK_LWO0FCYgAZL53dBQ0ZQNN/preview",
+          "isPrimary": true
+        },
+        {
+          "id": "1YI0ZRGiL9QMeZ8FXWDhhp0hRvlj1KFl9",
+          "title": "115.12.31止-乾唐軒特惠專案",
+          "rawName": "115.12.31止-乾唐軒特惠專案.pdf",
+          "fileType": "pdf",
+          "size": 731172,
+          "modifiedTime": "2026-01-26T06:42:48.000Z",
+          "expiryDate": "2026-12-31",
+          "expiryLabel": "115.12.31 止",
+          "viewUrl": "https://drive.google.com/file/d/1YI0ZRGiL9QMeZ8FXWDhhp0hRvlj1KFl9/view",
+          "previewUrl": "https://drive.google.com/file/d/1YI0ZRGiL9QMeZ8FXWDhhp0hRvlj1KFl9/preview",
           "isPrimary": false
         },
         {
@@ -8465,7 +8745,7 @@
       "isAutoRenew": false,
       "expiryDate": null,
       "expiryLabel": "永久有效",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.840Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -8476,7 +8756,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.840Z",
           "expiryDate": null,
           "expiryLabel": "永久有效",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -8668,7 +8948,7 @@
       "isAutoRenew": true,
       "expiryDate": "2027-12-31",
       "expiryLabel": "116.12.31 止",
-      "updatedAt": "2026-12-24T08:24:54.004Z",
+      "updatedAt": "2026-12-28T03:40:24.840Z",
       "primaryUrl": "./docs/chiayi-union.pdf",
       "primaryPreviewUrl": "./docs/chiayi-union.pdf",
       "note": null,
@@ -8679,7 +8959,7 @@
           "rawName": "嘉義分會特約商店清冊與地圖.pdf",
           "fileType": "pdf",
           "size": null,
-          "modifiedTime": "2026-12-24T08:24:54.004Z",
+          "modifiedTime": "2026-12-28T03:40:24.840Z",
           "expiryDate": "2027-12-31",
           "expiryLabel": "116.12.31 止",
           "viewUrl": "./docs/chiayi-union.pdf",
@@ -10661,7 +10941,7 @@
     },
     {
       "id": "CODE:C042",
-      "code": "C042",
+      "code": "C044",
       "name": "易遊網旅行社（ezTravel）",
       "category": "住",
       "sources": [
@@ -10678,11 +10958,24 @@
       "isAutoRenew": true,
       "expiryDate": null,
       "expiryLabel": "永久自動續約",
-      "updatedAt": "2025-01-03T02:06:23.065Z",
-      "primaryUrl": "https://drive.google.com/file/d/135GTXaq0UBoODuRBVYBRDlH0CeMUb9B5/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/135GTXaq0UBoODuRBVYBRDlH0CeMUb9B5/preview",
+      "updatedAt": "2026-12-28T01:23:57.823Z",
+      "primaryUrl": "https://drive.google.com/file/d/1llYX4LtfF8ldC8nBUDLH7CmhrFv7PKWc/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1llYX4LtfF8ldC8nBUDLH7CmhrFv7PKWc/preview",
       "note": null,
       "documents": [
+        {
+          "id": "1llYX4LtfF8ldC8nBUDLH7CmhrFv7PKWc",
+          "title": "C044.易飛網旅行社合約.(永久續約)",
+          "rawName": "C044.易飛網旅行社合約.(永久續約).pdf.pdf",
+          "fileType": "pdf",
+          "size": 2583644,
+          "modifiedTime": "2026-12-28T01:23:57.823Z",
+          "expiryDate": null,
+          "expiryLabel": "永久自動續約",
+          "viewUrl": "https://drive.google.com/file/d/1llYX4LtfF8ldC8nBUDLH7CmhrFv7PKWc/view",
+          "previewUrl": "https://drive.google.com/file/d/1llYX4LtfF8ldC8nBUDLH7CmhrFv7PKWc/preview",
+          "isPrimary": true
+        },
         {
           "id": "135GTXaq0UBoODuRBVYBRDlH0CeMUb9B5",
           "title": "C042.易遊網旅行社合約.(永久續約)",
@@ -10694,19 +10987,6 @@
           "expiryLabel": "永久自動續約",
           "viewUrl": "https://drive.google.com/file/d/135GTXaq0UBoODuRBVYBRDlH0CeMUb9B5/view",
           "previewUrl": "https://drive.google.com/file/d/135GTXaq0UBoODuRBVYBRDlH0CeMUb9B5/preview",
-          "isPrimary": true
-        },
-        {
-          "id": "1llYX4LtfF8ldC8nBUDLH7CmhrFv7PKWc",
-          "title": "C044.易遊網旅行社合約.(永久續約)",
-          "rawName": "C044.易遊網旅行社合約.(永久續約).pdf.pdf",
-          "fileType": "pdf",
-          "size": 2583644,
-          "modifiedTime": "2024-06-13T01:07:08.000Z",
-          "expiryDate": null,
-          "expiryLabel": "永久自動續約",
-          "viewUrl": "https://drive.google.com/file/d/1llYX4LtfF8ldC8nBUDLH7CmhrFv7PKWc/view",
-          "previewUrl": "https://drive.google.com/file/d/1llYX4LtfF8ldC8nBUDLH7CmhrFv7PKWc/preview",
           "isPrimary": false
         },
         {
@@ -10764,6 +11044,45 @@
       ]
     },
     {
+      "id": "PROMO:易飛網-聯絡資訊",
+      "code": null,
+      "name": "易飛網-聯絡資訊",
+      "category": "住",
+      "sources": [
+        "臺鐵職福會"
+      ],
+      "branchLabel": null,
+      "summary": "臺鐵員工及眷屬住宿／旅遊特約，訂房方式與房價請見原檔。",
+      "highlight": null,
+      "city": "線上／全台",
+      "locationType": "online",
+      "locations": [],
+      "phone": null,
+      "isPermanent": false,
+      "isAutoRenew": false,
+      "expiryDate": "2027-01-31",
+      "expiryLabel": "116.01.31 止",
+      "updatedAt": "2026-12-28T02:08:51.358Z",
+      "primaryUrl": "https://drive.google.com/file/d/1RhKI-5xOeKF3kqVWen8DRxB3LOBIyoaD/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1RhKI-5xOeKF3kqVWen8DRxB3LOBIyoaD/preview",
+      "note": null,
+      "documents": [
+        {
+          "id": "1RhKI-5xOeKF3kqVWen8DRxB3LOBIyoaD",
+          "title": "116.01.31止-易飛網-聯絡資訊",
+          "rawName": "116.01.31止-易飛網-聯絡資訊.png",
+          "fileType": "image",
+          "size": 715929,
+          "modifiedTime": "2026-12-28T02:08:51.358Z",
+          "expiryDate": "2027-01-31",
+          "expiryLabel": "116.01.31 止",
+          "viewUrl": "https://drive.google.com/file/d/1RhKI-5xOeKF3kqVWen8DRxB3LOBIyoaD/view",
+          "previewUrl": "https://drive.google.com/file/d/1RhKI-5xOeKF3kqVWen8DRxB3LOBIyoaD/preview",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
       "id": "PROMO:易飛網-台鐵員工日本旅遊優惠專案",
       "code": null,
       "name": "易飛網－台鐵員工日本旅遊專案",
@@ -10782,11 +11101,24 @@
       "isAutoRenew": false,
       "expiryDate": "2026-12-31",
       "expiryLabel": "115.12.31 止",
-      "updatedAt": "2026-12-02T11:26:24.244Z",
-      "primaryUrl": "https://drive.google.com/file/d/1jDNuFvk0ZWOTLNzk1oet63aa_RrczvOC/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/1jDNuFvk0ZWOTLNzk1oet63aa_RrczvOC/preview",
+      "updatedAt": "2026-12-28T01:24:38.911Z",
+      "primaryUrl": "https://drive.google.com/file/d/1Ja6IbB8262b8mwK41q5wYPM_NXM2uGgP/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1Ja6IbB8262b8mwK41q5wYPM_NXM2uGgP/preview",
       "note": null,
       "documents": [
+        {
+          "id": "1Ja6IbB8262b8mwK41q5wYPM_NXM2uGgP",
+          "title": "115.12.31止-易飛網-台鐵員工日本旅遊優惠專案",
+          "rawName": "115.12.31止-易飛網-台鐵員工日本旅遊優惠專案.pdf",
+          "fileType": "pdf",
+          "size": 582876,
+          "modifiedTime": "2026-12-28T01:24:38.911Z",
+          "expiryDate": "2026-12-31",
+          "expiryLabel": "115.12.31 止",
+          "viewUrl": "https://drive.google.com/file/d/1Ja6IbB8262b8mwK41q5wYPM_NXM2uGgP/view",
+          "previewUrl": "https://drive.google.com/file/d/1Ja6IbB8262b8mwK41q5wYPM_NXM2uGgP/preview",
+          "isPrimary": true
+        },
         {
           "id": "1jDNuFvk0ZWOTLNzk1oet63aa_RrczvOC",
           "title": "115.12.31止-易飛網-台鐵員工日本旅遊優惠專案",
@@ -10798,7 +11130,7 @@
           "expiryLabel": "115.12.31 止",
           "viewUrl": "https://drive.google.com/file/d/1jDNuFvk0ZWOTLNzk1oet63aa_RrczvOC/view",
           "previewUrl": "https://drive.google.com/file/d/1jDNuFvk0ZWOTLNzk1oet63aa_RrczvOC/preview",
-          "isPrimary": true
+          "isPrimary": false
         }
       ]
     },
@@ -11004,23 +11336,10 @@
       "expiryDate": "2026-12-31",
       "expiryLabel": "115.12.31 止",
       "updatedAt": "2026-05-05T04:09:00.000Z",
-      "primaryUrl": "https://drive.google.com/file/d/1E_-4Q3F1GSEZEhQc7kn9eAgPZNJQEU17/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/1E_-4Q3F1GSEZEhQc7kn9eAgPZNJQEU17/preview",
+      "primaryUrl": "https://drive.google.com/file/d/1t24HhOWvSMJpur1qhyfimKVkx9tGhRE4/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1t24HhOWvSMJpur1qhyfimKVkx9tGhRE4/preview",
       "note": null,
       "documents": [
-        {
-          "id": "1E_-4Q3F1GSEZEhQc7kn9eAgPZNJQEU17",
-          "title": "115.12.31止-ALL NEW 華航企業會員網路購票優惠",
-          "rawName": "115.12.31止-ALL NEW 華航企業會員網路購票優惠.pdf",
-          "fileType": "pdf",
-          "size": 336753,
-          "modifiedTime": "2026-05-05T04:09:00.000Z",
-          "expiryDate": "2026-12-31",
-          "expiryLabel": "115.12.31 止",
-          "viewUrl": "https://drive.google.com/file/d/1E_-4Q3F1GSEZEhQc7kn9eAgPZNJQEU17/view",
-          "previewUrl": "https://drive.google.com/file/d/1E_-4Q3F1GSEZEhQc7kn9eAgPZNJQEU17/preview",
-          "isPrimary": true
-        },
         {
           "id": "1t24HhOWvSMJpur1qhyfimKVkx9tGhRE4",
           "title": "D004.中華航空企業會員-台鐵員工購票優惠說明(20220221)",
@@ -11032,6 +11351,19 @@
           "expiryLabel": null,
           "viewUrl": "https://drive.google.com/file/d/1t24HhOWvSMJpur1qhyfimKVkx9tGhRE4/view",
           "previewUrl": "https://drive.google.com/file/d/1t24HhOWvSMJpur1qhyfimKVkx9tGhRE4/preview",
+          "isPrimary": true
+        },
+        {
+          "id": "1E_-4Q3F1GSEZEhQc7kn9eAgPZNJQEU17",
+          "title": "115.12.31止-ALL NEW 華航企業會員網路購票優惠",
+          "rawName": "115.12.31止-ALL NEW 華航企業會員網路購票優惠.pdf",
+          "fileType": "pdf",
+          "size": 336753,
+          "modifiedTime": "2026-05-05T04:09:00.000Z",
+          "expiryDate": "2026-12-31",
+          "expiryLabel": "115.12.31 止",
+          "viewUrl": "https://drive.google.com/file/d/1E_-4Q3F1GSEZEhQc7kn9eAgPZNJQEU17/view",
+          "previewUrl": "https://drive.google.com/file/d/1E_-4Q3F1GSEZEhQc7kn9eAgPZNJQEU17/preview",
           "isPrimary": false
         }
       ]
@@ -11511,36 +11843,10 @@
       "expiryDate": "2027-01-18",
       "expiryLabel": "116.01.18 止（自動續約）",
       "updatedAt": "2026-12-11T07:46:10.693Z",
-      "primaryUrl": "https://drive.google.com/file/d/1dLQaCqbVkJwbvuEOzA5YrJ56GRW3z_R0/view",
-      "primaryPreviewUrl": "https://drive.google.com/file/d/1dLQaCqbVkJwbvuEOzA5YrJ56GRW3z_R0/preview",
+      "primaryUrl": "https://drive.google.com/file/d/1mvN3mCliHw-pO76GQhJhbXjkhCllT0ZK/view",
+      "primaryPreviewUrl": "https://drive.google.com/file/d/1mvN3mCliHw-pO76GQhJhbXjkhCllT0ZK/preview",
       "note": null,
       "documents": [
-        {
-          "id": "1dLQaCqbVkJwbvuEOzA5YrJ56GRW3z_R0",
-          "title": "116.01.18.止-【聯合數位文創】通路行銷中心-藝文展演票券優惠方案列表(特約)-26年11月",
-          "rawName": "116.01.18.止-【聯合數位文創】通路行銷中心-藝文展演票券優惠方案列表(特約)-26年11月.pdf.pdf",
-          "fileType": "pdf",
-          "size": 740996,
-          "modifiedTime": "2026-12-11T07:46:10.693Z",
-          "expiryDate": "2027-01-18",
-          "expiryLabel": "116.01.18 止",
-          "viewUrl": "https://drive.google.com/file/d/1dLQaCqbVkJwbvuEOzA5YrJ56GRW3z_R0/view",
-          "previewUrl": "https://drive.google.com/file/d/1dLQaCqbVkJwbvuEOzA5YrJ56GRW3z_R0/preview",
-          "isPrimary": true
-        },
-        {
-          "id": "1yUx8Jn1ornPGE0iv4We-MmRWlzATDfbm",
-          "title": "115.12.15止-【聯合數位文創】通路行銷中心-藝文展演票券優惠方案列表(特約)-26年11月",
-          "rawName": "115.12.15止-【聯合數位文創】通路行銷中心-藝文展演票券優惠方案列表(特約)-26年11月.pdf",
-          "fileType": "pdf",
-          "size": 741008,
-          "modifiedTime": "2026-11-16T01:28:14.203Z",
-          "expiryDate": "2026-12-15",
-          "expiryLabel": "115.12.15 止",
-          "viewUrl": "https://drive.google.com/file/d/1yUx8Jn1ornPGE0iv4We-MmRWlzATDfbm/view",
-          "previewUrl": "https://drive.google.com/file/d/1yUx8Jn1ornPGE0iv4We-MmRWlzATDfbm/preview",
-          "isPrimary": false
-        },
         {
           "id": "1mvN3mCliHw-pO76GQhJhbXjkhCllT0ZK",
           "title": "E001.聯合數位文創(股)公司特約(永久-自動續約)",
@@ -11552,6 +11858,19 @@
           "expiryLabel": "永久自動續約",
           "viewUrl": "https://drive.google.com/file/d/1mvN3mCliHw-pO76GQhJhbXjkhCllT0ZK/view",
           "previewUrl": "https://drive.google.com/file/d/1mvN3mCliHw-pO76GQhJhbXjkhCllT0ZK/preview",
+          "isPrimary": true
+        },
+        {
+          "id": "1dLQaCqbVkJwbvuEOzA5YrJ56GRW3z_R0",
+          "title": "116.01.18.止-【聯合數位文創】通路行銷中心-藝文展演票券優惠方案列表(特約)-26年11月",
+          "rawName": "116.01.18.止-【聯合數位文創】通路行銷中心-藝文展演票券優惠方案列表(特約)-26年11月.pdf.pdf",
+          "fileType": "pdf",
+          "size": 740996,
+          "modifiedTime": "2026-12-11T07:46:10.693Z",
+          "expiryDate": "2027-01-18",
+          "expiryLabel": "116.01.18 止",
+          "viewUrl": "https://drive.google.com/file/d/1dLQaCqbVkJwbvuEOzA5YrJ56GRW3z_R0/view",
+          "previewUrl": "https://drive.google.com/file/d/1dLQaCqbVkJwbvuEOzA5YrJ56GRW3z_R0/preview",
           "isPrimary": false
         }
       ]
@@ -11776,19 +12095,6 @@
           "isPrimary": true
         },
         {
-          "id": "1W9SWixz98aaHaX_IbILJQkDu4lkRfycC",
-          "title": "(01.01起)東森購物APP-首次完成綁定及任務贈200-600東森幣",
-          "rawName": "(01.01起)東森購物APP-首次完成綁定及任務贈200-600東森幣.pdf",
-          "fileType": "pdf",
-          "size": 442627,
-          "modifiedTime": "2024-01-12T09:24:24.140Z",
-          "expiryDate": null,
-          "expiryLabel": null,
-          "viewUrl": "https://drive.google.com/file/d/1W9SWixz98aaHaX_IbILJQkDu4lkRfycC/view",
-          "previewUrl": "https://drive.google.com/file/d/1W9SWixz98aaHaX_IbILJQkDu4lkRfycC/preview",
-          "isPrimary": false
-        },
-        {
           "id": "1DBKqfzBc2OIaEWJFSGoiIYsXe4pUJIEK",
           "title": "Z003-1.東森_臺鐵局職福會三大優惠_含註冊操作手冊快速連結",
           "rawName": "Z003-1.東森_臺鐵局職福會三大優惠_含註冊操作手冊快速連結.pdf",
@@ -11812,6 +12118,19 @@
           "expiryLabel": "永久自動續約",
           "viewUrl": "https://drive.google.com/file/d/1N49b_jZgwnYuyhrAj_RVVWVZ8QobPYWT/view",
           "previewUrl": "https://drive.google.com/file/d/1N49b_jZgwnYuyhrAj_RVVWVZ8QobPYWT/preview",
+          "isPrimary": false
+        },
+        {
+          "id": "1W9SWixz98aaHaX_IbILJQkDu4lkRfycC",
+          "title": "(01.01起)東森購物APP-首次完成綁定及任務贈200-600東森幣",
+          "rawName": "(01.01起)東森購物APP-首次完成綁定及任務贈200-600東森幣.pdf",
+          "fileType": "pdf",
+          "size": 442627,
+          "modifiedTime": "2024-01-12T09:24:24.140Z",
+          "expiryDate": null,
+          "expiryLabel": null,
+          "viewUrl": "https://drive.google.com/file/d/1W9SWixz98aaHaX_IbILJQkDu4lkRfycC/view",
+          "previewUrl": "https://drive.google.com/file/d/1W9SWixz98aaHaX_IbILJQkDu4lkRfycC/preview",
           "isPrimary": false
         },
         {
