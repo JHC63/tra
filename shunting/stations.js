@@ -9,6 +9,17 @@
 (function (root) {
   root.SHUNTING_STATIONS = [
     {
+      id: 'linnei',
+      code: '3450',
+      folder: '3450-linnei',
+      name: '林內站',
+      line: '縱貫線（南段）',
+      turnouts: 21,
+      northDir: '往北（二水方向）',
+      southDir: '往南（斗六方向）',
+      zones: ['有效長直顯', '林內路平交道', '石碴支線'],
+    },
+    {
       id: 'xinying',
       code: '4120',
       folder: '4120-xinying',
