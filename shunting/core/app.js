@@ -447,16 +447,31 @@
         g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 7.5, class: 'trail-pulse' }));
       }
 
+      const lbl = String(n.label || '');
+      const lenCls = lbl.length >= 4 ? ' len-4' : lbl.length === 3 ? ' len-3' : '';
+      let idEl;
+
       if (info) {
         g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 6.2, class: 'turnout-circle' }));
-        g.appendChild(el('text', { x: c.x, y: c.y - 2.1, class: 'turnout-id' }, n.label));
+        idEl = el('text', { x: c.x, y: c.y - 2.0, class: 'turnout-id' + lenCls }, lbl);
+        g.appendChild(idEl);
         g.appendChild(el('text', { x: c.x, y: c.y + 2.3, class: 'turnout-dir' }, info.openArrow));
       } else {
         g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 5.0, class: 'turnout-circle' }));
-        g.appendChild(el('text', { x: c.x, y: c.y + 0.3, class: 'turnout-id' }, n.label));
+        idEl = el('text', { x: c.x, y: c.y + 0.2, class: 'turnout-id' + lenCls }, lbl);
+        g.appendChild(idEl);
       }
 
       layers.turnouts.appendChild(g);
+
+      if (idEl && typeof idEl.getComputedTextLength === 'function') {
+        const maxW = info ? 8.2 : 8.0;
+        const w = idEl.getComputedTextLength();
+        if (w > maxW) {
+          idEl.setAttribute('textLength', maxW.toFixed(2));
+          idEl.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+        }
+      }
     }
 
     // 7. 起／終圖釘

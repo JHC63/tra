@@ -700,11 +700,22 @@ html, body {
 
 .turnout-id {
   fill: var(--sw-text);
-  font-size: 5.2px;
+  font-size: 5.0px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
+}
+
+.turnout-id.len-3 {
+  font-size: 4.0px;
+  letter-spacing: -0.2px;
+}
+
+.turnout-id.len-4 {
+  font-size: 3.3px;
+  letter-spacing: -0.25px;
 }
 
 .on-route .turnout-circle {
@@ -755,8 +766,18 @@ html, body {
 }
 
 .on-route .turnout-id {
-  font-size: 4.5px;
+  font-size: 4.4px;
   font-weight: 900;
+}
+
+.on-route .turnout-id.len-3 {
+  font-size: 3.8px;
+  letter-spacing: -0.2px;
+}
+
+.on-route .turnout-id.len-4 {
+  font-size: 3.2px;
+  letter-spacing: -0.25px;
 }
 
 .turnout-dir {
