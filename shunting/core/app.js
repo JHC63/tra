@@ -1,11 +1,25 @@
 (function () {
   const XY = window.XY;
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const THEME_KEYS = ['tra_railkit_theme', 'tra_shunting_theme', 'tra_nrseat_theme'];
+
+  const ICON_MOON =
+    '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const ICON_SUN =
+    '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  const ICON_CHECK =
+    '<svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const ICON_LIST =
+    '<svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>';
+  const ICON_BACK =
+    '<svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+  const ICON_ARROW_RIGHT =
+    '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
 
   const state = {
     stationId: XY.ACTIVE_STATION_ID || 'station',
     orientation: 'NS',
-    theme: 'ep',
+    theme: 'light',
     popoverOpen: false,
     startPt: null,
     endPt: null,
@@ -32,6 +46,38 @@
     turnouts: document.getElementById('layerTurnouts'),
     pins: document.getElementById('layerPins'),
   };
+
+  function readSavedTheme() {
+    try {
+      for (const key of THEME_KEYS) {
+        const val = localStorage.getItem(key);
+        if (val === 'dark' || val === 'light') return val;
+      }
+    } catch (_) {}
+    const attr = document.documentElement.getAttribute('data-theme');
+    return attr === 'dark' || attr === 'ep' ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme, persist = false) {
+    const normalized = theme === 'dark' || theme === 'ep' ? 'dark' : 'light';
+    state.theme = normalized;
+    document.documentElement.setAttribute('data-theme', normalized);
+    if (elBtnTheme) {
+      elBtnTheme.innerHTML = normalized === 'dark' ? ICON_SUN : ICON_MOON;
+      const label = normalized === 'dark' ? '切換為日間模式' : '切換為夜間模式';
+      elBtnTheme.setAttribute('aria-label', label);
+      elBtnTheme.setAttribute('title', label);
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', normalized === 'dark' ? '#0c131d' : '#0057b8');
+    }
+    if (persist) {
+      try {
+        THEME_KEYS.forEach((key) => localStorage.setItem(key, normalized));
+      } catch (_) {}
+    }
+  }
 
   function el(tag, attrs = {}, text = null) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -140,16 +186,16 @@
           const code = st.code ? `<span class="popover-code">${st.code}</span>` : '';
           return `
             <button class="popover-item ${active ? 'active' : ''}" data-station="${st.id}" data-folder="${st.folder}" role="option" aria-selected="${active}" type="button">
-              <span>${code}${st.name}</span>
-              <small>${active ? '✓' : ''}</small>
+              <span class="popover-label">${code}<span>${st.name}</span></span>
+              <span class="popover-check">${active ? ICON_CHECK : ''}</span>
             </button>
           `;
         })
         .join('') +
       `
         <div class="popover-divider" role="separator"></div>
-        <a class="popover-nav-link" href="../../index.html"><span>📋 所有車站總覽</span><span>→</span></a>
-        <a class="popover-nav-link" href="../../../index.html"><span>🏠 返回 RailKit</span><span>→</span></a>
+        <a class="popover-nav-link" href="../../index.html"><span class="popover-label">${ICON_LIST}<span>所有車站總覽</span></span>${ICON_ARROW_RIGHT}</a>
+        <a class="popover-nav-link" href="../../../index.html"><span class="popover-label">${ICON_BACK}<span>返回 RailKit</span></span>${ICON_ARROW_RIGHT}</a>
       `;
 
     elPopover.querySelectorAll('[data-station]').forEach((btn) => {
@@ -486,13 +532,13 @@
   });
 
   elBtnTheme.addEventListener('click', () => {
-    state.theme = state.theme === 'ep' ? 'day' : 'ep';
-    document.documentElement.setAttribute('data-theme', state.theme);
-    elBtnTheme.textContent = state.theme === 'ep' ? '☀️' : '🌙';
+    const next = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next, true);
   });
 
   window.addEventListener('resize', resetView);
 
+  applyTheme(readSavedTheme(), false);
   if (typeof XY.rebuildGraph === 'function') XY.rebuildGraph();
   try { localStorage.setItem('tra_shunting_station', state.stationId); } catch {}
   renderStationSwitcher();

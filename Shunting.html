@@ -1,29 +1,116 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0057b8" />
   <title>正在前往調車EP盤 | RailKit</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230057b8'/><path d='M14 46h36M14 34h16l12-14h8M30 34h20' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/><circle cx='30' cy='34' r='3.5' fill='%23ffffff'/></svg>">
   <noscript><meta http-equiv="refresh" content="0; url=./shunting/index.html" /></noscript>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tra_railkit_theme')
+          || localStorage.getItem('tra_shunting_theme')
+          || localStorage.getItem('tra_nrseat_theme')
+          || 'light';
+        var theme = t === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', theme === 'dark' ? '#0c131d' : '#0057b8');
+      } catch (_) {}
+    })();
+  </script>
   <style>
-    body {
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --bg: #f2f5f9;
+      --surface: #ffffff;
+      --border: #dfe5ee;
+      --text-primary: #0f172a;
+      --text-muted: #526071;
+      --brand: #0057b8;
+      --brand-accent: #0057b8;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c131d;
+      --surface: #131d2b;
+      --border: rgba(148, 163, 184, 0.2);
+      --text-primary: #f1f5f9;
+      --text-muted: #9fb0c6;
+      --brand: #0284c7;
+      --brand-accent: #38bdf8;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+    }
+
+    body {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #070b11;
-      color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
       padding: 20px;
-      text-align: center;
     }
-    a { color: #38bdf8; }
+
+    .redirect-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3.5px solid var(--brand-accent);
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .redirect-icon {
+      color: var(--brand-accent);
+      margin-bottom: 10px;
+    }
+
+    .redirect-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .redirect-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .redirect-desc a {
+      color: var(--brand-accent);
+      font-weight: 700;
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
-  <p>正在前往調車EP盤… 若未自動跳轉，請點擊 <a href="./shunting/index.html">這裡前往車站總覽</a>。</p>
+  <main class="redirect-card">
+    <svg class="redirect-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 19h16"></path>
+      <path d="M4 13h7l5-6h4"></path>
+      <path d="M11 13h9"></path>
+      <circle cx="11" cy="13" r="1.5" fill="currentColor"></circle>
+    </svg>
+    <h1 class="redirect-title">正在前往調車EP盤</h1>
+    <p class="redirect-desc">若未自動跳轉，請點擊 <a href="./shunting/index.html">前往車站總覽</a>。</p>
+  </main>
+
   <script src="./shunting/stations.js"></script>
   <script>
     (function () {
