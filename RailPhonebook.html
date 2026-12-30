@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0057b8" />
+  <title>鐵路電話簿 | RailKit</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230057b8'/><path d='M22 16h20a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z' fill='none' stroke='%23ffffff' stroke-width='4'/><path d='M26 24h12M26 32h12M26 40h8' stroke='%23ffffff' stroke-width='3.6' stroke-linecap='round'/></svg>">
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Strict 4-Step Modular Typography Scale (Matching RailKit NRSeat) */
+      --fs-title: 20px;  /* L1: 主標 / 分類標題 */
+      --fs-core: 18px;   /* L2: 分頁 / 搜尋列 / 單位名稱 / 電話主體 */
+      --fs-sub: 15px;    /* L3: 區塊小標 / 頂列按鈕 / 篩選鈕 */
+      --fs-meta: 13px;   /* L4: 副標 / 標籤 / 區段提示 */
+
+      /* ANA × JR × SBB Clean Precision Light Palette */
+      --bg: #f2f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f7f9fc;
+      --surface-elevated: #ffffff;
+      --border: #dfe5ee;
+      --border-strong: #c8d2e0;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #526071;
+
+      --brand: #0057b8;
+      --brand-accent: #0057b8;
+      --brand-deep: #0b356b;
+      --brand-light: #ebf3fc;
+      --brand-border: #93c0f5;
+
+      /* Service Desk / Highlight Accent */
+      --desk-bg: #eafaf3;
+      --desk-border: #6ee7b7;
+      --desk-text: #065f46;
+
+      /* Category Color Coding (Refined JR/SBB) */
+      --cat-crew: #0057b8;
+      --cat-station: #0b4f9c;
+      --cat-desk: #0d7a5f;
+      --cat-dispatch: #c85a17;
+      --cat-police: #1e3a5f;
+      --cat-inspect: #15803d;
+      --cat-catering: #9a5b13;
+      --cat-support: #b91c1c;
+      --cat-other: #475569;
+
+      --success: #059669;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --mark-bg: #fef08a;
+      --mark-text: #0f172a;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-float: 0 6px 20px rgba(15, 23, 42, 0.16);
+    }
+
+    /* ANA × JR × SBB Night / Dark Mode */
+    [data-theme="dark"] {
+      --bg: #0c131d;
+      --surface: #131d2b;
+      --surface-subtle: #192537;
+      --surface-elevated: #182334;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-strong: rgba(148, 163, 184, 0.36);
+      --text-primary: #f1f5f9;
+      --text-secondary: #d5dfec;
+      --text-muted: #9fb0c6;
+
+      --brand: #0284c7;
+      --brand-accent: #38bdf8;
+      --brand-deep: #e0f2fe;
+      --brand-light: rgba(56, 189, 248, 0.14);
+      --brand-border: rgba(56, 189, 248, 0.45);
+
+      --desk-bg: rgba(16, 185, 129, 0.16);
+      --desk-border: rgba(52, 211, 153, 0.5);
+      --desk-text: #a7f3d0;
+
+      --cat-crew: #0284c7;
+      --cat-station: #1d4ed8;
+      --cat-desk: #0f766e;
+      --cat-dispatch: #c2410c;
+      --cat-police: #334155;
+      --cat-inspect: #15803d;
+      --cat-catering: #a16207;
+      --cat-support: #b91c1c;
+      --cat-other: #475569;
+
+      --success: #10b981;
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.36);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.38);
+      --warn-text: #fde68a;
+      --mark-bg: rgba(250, 204, 21, 0.32);
+      --mark-text: #fef08a;
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.44);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding: 14px 14px 82px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .ui-icon {
+      display: inline-block;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    /* Top Utility Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .portal-home-link,
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      font-size: var(--fs-sub);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.16s ease, color 0.16s ease;
+      font-family: inherit;
+    }
+
+    .portal-home-link:hover,
+    .theme-toggle-btn:hover {
+      border-color: var(--brand-accent);
+      color: var(--brand-accent);
+    }
+
+    /* SBB/ANA Compact Railway Status Header */
+    .hero {
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-top: 3.5px solid var(--brand-accent);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: var(--fs-title);
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.25;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hero h1 .ui-icon {
+      color: var(--brand-accent);
+    }
+
+    .hero p {
+      font-size: var(--fs-meta);
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Main Tabs — Swiss Segmented Control (L2: 18px) */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .tab-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      font-size: var(--fs-core);
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .tab-button:hover {
+      background: var(--brand-light);
+      color: var(--brand-deep);
+    }
+
+    .tab-button.active {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Clean Surface Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .card-title {
+      font-size: var(--fs-sub);
+      font-weight: 800;
+      color: var(--text-secondary);
+      letter-spacing: 0.2px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .card-title-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .filter-reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: var(--fs-meta);
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .filter-reset-btn:hover {
+      border-color: var(--brand-accent);
+      color: var(--brand-deep);
+      background: var(--brand-light);
+    }
+
+    .filter-reset-btn[hidden] {
+      display: none;
+    }
+
+    /* Search Input */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 42px 11px 40px;
+      font-size: var(--fs-core);
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      font-family: inherit;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: var(--fs-sub);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brand-accent);
+      box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.12);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--border);
+      color: var(--text-secondary);
+      font-size: var(--fs-sub);
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .search-clear-btn.show {
+      display: inline-flex;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    /* Category Filter Grid (Matching NRSeat station-filter-buttons, clean without count badges) */
+    .category-filter-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cat-filter-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 44px;
+      padding: 0 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: var(--fs-sub);
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .cat-filter-btn:hover {
+      border-color: var(--brand-accent);
+      background: var(--brand-light);
+      color: var(--brand-deep);
+    }
+
+    .cat-filter-btn.desk-highlight {
+      box-shadow: inset 4px 0 0 var(--success);
+      padding-left: 9px;
+    }
+
+    .cat-filter-btn.active-filter,
+    .cat-filter-btn.desk-highlight.active-filter {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+      box-shadow: none;
+      padding-left: 6px;
+    }
+
+    [data-theme="dark"] .cat-filter-btn.active-filter,
+    [data-theme="dark"] .cat-filter-btn.desk-highlight.active-filter {
+      border-color: var(--brand-accent);
+    }
+
+    .cat-filter-btn.dimmed {
+      opacity: 0.42;
+    }
+
+    /* Route Segment Sub-bar (for 車站 browsing) */
+    .route-filter-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .route-filter-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .route-filter-wrap[hidden] {
+      display: none;
+    }
+
+    .route-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: var(--fs-meta);
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+
+    .route-pill:hover {
+      border-color: var(--brand-accent);
+      color: var(--brand-deep);
+      background: var(--brand-light);
+    }
+
+    .route-pill.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    /* Directory Group Container (Matching NRSeat car-chart-container) */
+    .group-container {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      overflow: clip;
+    }
+
+    .group-container[data-group="車班"] { --group-accent: var(--cat-crew); }
+    .group-container[data-group="車站"] { --group-accent: var(--cat-station); }
+    .group-container[data-group="車站服務台"] { --group-accent: var(--cat-desk); }
+    .group-container[data-group="調度所行車台"] { --group-accent: var(--cat-dispatch); }
+    .group-container[data-group="鐵路警所"] { --group-accent: var(--cat-police); }
+    .group-container[data-group="檢車單位"] { --group-accent: var(--cat-inspect); }
+    .group-container[data-group="餐旅服務單位"] { --group-accent: var(--cat-catering); }
+    .group-container[data-group="客服與通報"] { --group-accent: var(--cat-support); }
+    .group-container[data-group="其他 (112/10)"] { --group-accent: var(--cat-other); }
+
+    .group-title-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--group-accent, var(--brand));
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .group-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .group-title-text {
+      font-size: var(--fs-title);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .group-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: var(--fs-meta);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .group-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: #ffffff;
+    }
+
+    .group-toggle-btn svg {
+      transition: transform 0.18s ease;
+    }
+
+    .group-container.collapsed .group-toggle-btn svg {
+      transform: rotate(-90deg);
+    }
+
+    .group-body {
+      padding: 12px;
+    }
+
+    .group-container.collapsed .group-body {
+      display: none;
+    }
+
+    /* Route Subheader inside 車站 group */
+    .route-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 2px 8px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border-left: 3.5px solid var(--brand-accent);
+      font-size: var(--fs-meta);
+      font-weight: 800;
+      color: var(--brand-deep);
+    }
+
+    .route-divider:first-child {
+      margin-top: 0;
+    }
+
+    .route-divider-sub {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Contact Grid & Cards */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .contact-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      padding: 10px 11px 10px 13px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+      min-width: 0;
+    }
+
+    .contact-card:hover {
+      border-color: var(--brand-border);
+      background: var(--surface);
+    }
+
+    /* Stacked layout for public/long-phone or long-name entries so text and phone never collide */
+    .contact-card.is-stacked {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .contact-card.is-stacked .contact-info {
+      flex: 0 0 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .contact-card.is-stacked .contact-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+
+    .contact-card.is-stacked .phone-btn {
+      flex: 1;
+      justify-content: center;
+    }
+
+    /* Style C Left Accent Bar for Major Stations */
+    .contact-card.is-major {
+      background: var(--surface);
+      border-color: var(--brand-border);
+      box-shadow: inset 4px 0 0 var(--brand-accent);
+      padding-left: 14px;
+    }
+
+    /* Distinct Service Desk Highlight */
+    .contact-card.is-desk {
+      background: var(--desk-bg);
+      border-color: var(--desk-border);
+      box-shadow: inset 4px 0 0 var(--success);
+      padding-left: 14px;
+    }
+
+    .contact-info {
+      min-width: 0;
+      flex: 1 1 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .contact-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .contact-name {
+      font-size: var(--fs-core);
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+      overflow-wrap: break-word;
+    }
+
+    .contact-card.is-desk .contact-name {
+      color: var(--desk-text);
+    }
+
+    .contact-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+
+    .pill-desk {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .pill-pub {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .pill-emergency {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+    }
+
+    .pill-route {
+      background: var(--brand-light);
+      color: var(--brand-deep);
+      font-weight: 700;
+    }
+
+    .contact-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    /* Click-to-Copy Phone Button */
+    .phone-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--brand-border);
+      background: var(--brand-light);
+      color: var(--brand-deep);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--fs-core);
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .phone-btn .phone-prefix {
+      opacity: 0.72;
+      font-weight: 700;
+    }
+
+    .phone-btn .copy-icon {
+      opacity: 0.6;
+      transition: opacity 0.14s ease;
+    }
+
+    .phone-btn:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .phone-btn:hover .phone-prefix,
+    .phone-btn:hover .copy-icon {
+      opacity: 1;
+    }
+
+    .phone-btn:active {
+      transform: scale(0.96);
+    }
+
+    .phone-btn.copied {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .phone-btn.copied .phone-prefix,
+    .phone-btn.copied .copy-icon {
+      opacity: 1;
+    }
+
+    .contact-card.is-desk .phone-btn {
+      background: var(--surface);
+      border-color: var(--desk-border);
+      color: var(--desk-text);
+    }
+
+    .contact-card.is-desk .phone-btn:hover {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .phone-btn.is-long {
+      font-size: 16.5px;
+      padding: 7px 11px;
+    }
+
+    /* Call Button (Public Phone Only) */
+    .dial-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--desk-border);
+      background: var(--desk-bg);
+      color: var(--success);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .dial-btn:hover {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    /* Favorite Star Button */
+    .fav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .fav-btn:hover {
+      border-color: var(--warn);
+      color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .fav-btn.active {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .fav-btn.active svg {
+      fill: currentColor;
+    }
+
+    /* Search Highlight */
+    mark.hl {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    /* Empty State & Quick Suggestions */
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--brand-light);
+      color: var(--brand-accent);
+      margin-bottom: 10px;
+    }
+
+    .empty-state h3 {
+      font-size: var(--fs-core);
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: var(--fs-sub);
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: var(--fs-sub);
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--brand-accent);
+      color: var(--brand-deep);
+      background: var(--brand-light);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .preset-section-label {
+      font-size: var(--fs-sub);
+      font-weight: 800;
+      color: var(--brand-deep);
+      margin: 18px 0 10px;
+      text-align: left;
+    }
+
+    /* Footer Note */
+    .page-footer {
+      text-align: center;
+      font-size: var(--fs-meta);
+      color: var(--text-muted);
+      padding: 8px 4px 16px;
+      line-height: 1.6;
+    }
+
+    /* Single Floating Back-to-Top Button */
+    .back-to-top-btn {
+      position: fixed;
+      right: 16px;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      z-index: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 44px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--brand-border);
+      background: var(--surface);
+      color: var(--brand-deep);
+      font-size: var(--fs-sub);
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: var(--shadow-float);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    }
+
+    .back-to-top-btn:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .back-to-top-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Toast Message (Matching NRSeat) */
+    .message-box {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translate(-50%, 14px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: var(--fs-sub);
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+      z-index: 1500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .message-box.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      body {
+        padding: 10px 10px 80px;
+      }
+
+      .hero {
+        padding: 12px 14px;
+      }
+
+      .card {
+        padding: 14px 12px;
+      }
+
+      .category-filter-buttons {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px 7px;
+      }
+
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .group-body {
+        padding: 10px 9px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .contact-card {
+        padding: 9px 9px 9px 11px;
+        gap: 7px 8px;
+      }
+
+      .contact-name {
+        font-size: 16.5px;
+      }
+
+      .phone-btn {
+        font-size: 16.5px;
+        padding: 6px 9px;
+      }
+
+      .cat-filter-btn {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Utility Bar -->
+    <div class="topbar">
+      <a href="./" class="portal-home-link" id="portalHomeLink">
+        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>RailKit</span>
+      </a>
+      <button type="button" class="theme-toggle-btn" id="themeToggleBtn">
+        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span>夜間模式</span>
+      </button>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-title-row">
+        <h1>
+          <svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>鐵路電話簿</span>
+        </h1>
+      </div>
+      <p>TRA Railway Telephone Directory</p>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-button active" data-tab="directory-tab" onclick="switchTab('directory-tab')">
+        <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+        <span>電話查詢</span>
+      </button>
+      <button type="button" class="tab-button" data-tab="favorites-tab" onclick="switchTab('favorites-tab')">
+        <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>常用收藏</span>
+      </button>
+    </div>
+
+    <!-- ==================== TAB: 電話查詢 ==================== -->
+    <section id="directory-tab" class="tab-content active">
+      <div class="card">
+        <div class="card-title">
+          <span class="card-title-left">
+            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 2.8L4.8 13.3h6.4l-.8 7.9 8.8-10.5h-6.4l.4-7.9Z"/></svg>
+            <span>快速搜尋與分類篩選</span>
+          </span>
+          <div class="card-title-right">
+            <button type="button" id="reset-filter-btn" class="filter-reset-btn" onclick="resetAllFilters()" hidden>
+              <span>重設篩選</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <svg class="ui-icon search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="輸入站名、單位或電話（如：西勢、台北 服務台、2757）"
+            oninput="onSearchInput(this.value)"
+          />
+          <button type="button" id="search-clear-btn" class="search-clear-btn" aria-label="清除搜尋" onclick="clearSearch()">✕</button>
+        </div>
+
+        <div id="category-filter-buttons" class="category-filter-buttons" role="group" aria-label="分類篩選"></div>
+        <div id="route-filter-wrap" class="route-filter-wrap" hidden aria-label="幹線區段篩選"></div>
+      </div>
+
+      <div id="directory-results"></div>
+    </section>
+
+    <!-- ==================== TAB: 常用收藏 ==================== -->
+    <section id="favorites-tab" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span class="card-title-left">
+            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>已釘選常用電話</span>
+          </span>
+          <div class="card-title-right">
+            <button type="button" id="clear-favs-btn" class="filter-reset-btn" onclick="clearAllFavorites()" hidden>
+              <span>清空收藏</span>
+            </button>
+          </div>
+        </div>
+        <div id="favorites-list"></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      點擊號碼即可快速複製（支援「臺／台」互通及分機查詢）
+    </footer>
+  </div>
+
+  <!-- Single Floating Back-to-Top Button -->
+  <button type="button" class="back-to-top-btn" onclick="scrollToTop()" title="回到頂端" aria-label="回到頂端">
+    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="5" x2="19" y2="5"/><polyline points="7 14 12 9 17 14"/><line x1="12" y1="9" x2="12" y2="20"/></svg>
+    <span>頂端</span>
+  </button>
+
+  <!-- Toast Message -->
+  <div id="message-box" class="message-box" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================
+       台鐵鐵路電話簿資料
+       Tuple: [id, catIdx, name, phone, tag?, routeIdx?, flags?, alias?]
+       flags: bit 1 = major station/hub, bit 2 = public phone (tel: dialable)
+       ========================================================= */
+    const CATS = [
+      '車班',
+      '車站',
+      '車站服務台',
+      '檢車單位',
+      '餐旅服務單位',
+      '鐵路警所',
+      '客服與通報',
+      '調度所行車台',
+      '其他 (112/10)'
+    ];
+
+    const CAT_DISPLAY_TITLE = {
+      '車班': '車班',
+      '車站': '各級車站與服務台',
+      '車站服務台': '車站服務台',
+      '檢車單位': '列檢',
+      '餐旅服務單位': '餐旅服務單位',
+      '鐵路警所': '路警所',
+      '客服與通報': '客服與通報',
+      '調度所行車台': '調度台',
+      '其他 (112/10)': '其他 (112/10)'
+    };
+
+    const CAT_SEARCH_ALIASES = {
+      '檢車單位': '列檢 檢車單位',
+      '鐵路警所': '路警所 鐵路警所 警察',
+      '調度所行車台': '調度台 調度所 行車台'
+    };
+
+    const ROUTES = [
+      '',
+      '北部幹線',
+      '山線',
+      '海線',
+      '中南部幹線',
+      '屏東／南迴線',
+      '花東線'
+    ];
+
+    const ROUTE_DESC = {
+      '北部幹線': '基隆 – 竹南',
+      '山線': '造橋 – 成功',
+      '海線': '談文 – 追分',
+      '中南部幹線': '彰化 – 高雄（含沙崙線）',
+      '屏東／南迴線': '鳳山 – 台東',
+      '花東線': '山里 – 花蓮'
+    };
+
+    const FILTER_OPTIONS = [
+      { key: 'ALL', label: '全部' },
+      { key: '車班', label: '車班' },
+      { key: '車站', label: '車站' },
+      { key: '車站服務台', label: '服務台', highlight: true },
+      { key: '調度所行車台', label: '調度台' },
+      { key: '鐵路警所', label: '路警所' },
+      { key: '檢車單位', label: '列檢' },
+      { key: '餐旅服務單位', label: '餐旅服務' },
+      { key: '客服與通報', label: '客服通報' },
+      { key: '其他 (112/10)', label: '其他' }
+    ];
+
+    const DISPLAY_GROUP_ORDER = [
+      '車班',
+      '車站',
+      '調度所行車台',
+      '客服與通報',
+      '鐵路警所',
+      '檢車單位',
+      '餐旅服務單位',
+      '其他 (112/10)'
+    ];
+
+    const PRESET_FAV_IDS = [248, 243, 247, 211, 22, 60, 136, 141];
+
+    const RAW_DATA = [
+      [1,0,"基隆車班","02-5447"], [2,0,"台北車班","02-8222"], [3,0,"新竹車班","02-6218"], [4,0,"彰化車班","03-2218"],
+      [5,0,"嘉義車班","03-4219"], [6,0,"高雄車班","04-2206"], [7,0,"花蓮車班","05-2218"], [8,0,"宜蘭車班","02-7218"],
+      [9,1,"基隆站","02-5245","",1,1], [10,1,"三坑站","02-5290","",1], [11,1,"八堵站","02-5345","",1], [12,1,"七堵行控","02-5901","",1],
+      [13,1,"百福站","02-5560","",1], [14,1,"五堵站","02-5705","",1], [15,1,"汐止站","02-5706","",1], [16,1,"汐科站","02-8730","",1],
+      [17,1,"南港站","02-8701","",1], [18,1,"松山站","02-8345","",1,1], [19,2,"松山站 服務台","02-8305","服務台",1,1], [20,1,"台北副站長","02-2477","",1,1],
+      [21,1,"台北運轉室","02-3315","",1,1], [22,2,"台北站 服務台","02-2525","服務台",1,1], [23,1,"萬華站","02-3377","",1], [24,1,"板橋站","02-4163","",1,1],
+      [25,1,"浮洲站","02-4665","",1], [26,1,"樹林站","02-4121","",1,1], [27,1,"南樹林站","02-4403","",1], [28,1,"山佳站","02-4123","",1],
+      [29,1,"鶯歌站","02-4186","",1], [30,1,"桃園站","02-4161","",1,1], [31,2,"桃園站 服務台","02-3571","服務台",1,1], [32,1,"內壢站","02-4315","",1],
+      [33,1,"中壢站","02-4303","",1,1], [34,1,"埔心站","02-6617","",1], [35,1,"楊梅站","02-6616","",1], [36,1,"富岡站","02-6635","",1],
+      [37,1,"北湖站","02-6646","",1], [38,1,"湖口站","02-6634","",1], [39,1,"新豐站","02-6633","",1], [40,1,"竹北站","02-6632","",1],
+      [41,1,"北新竹","02-6281","",1,0,"北新竹站"], [42,1,"新竹站","02-6245","",1,1], [43,2,"新竹站 服務台","02-6251","服務台",1,1], [44,1,"香山站","02-6601","",1],
+      [45,1,"竹南站","02-6603","",1,1], [46,1,"造橋站","03-3541","",2], [47,1,"苗栗站","02-6704","",2,1], [48,1,"銅鑼站","03-3764","",2],
+      [49,1,"三義站","03-3763","",2], [50,1,"泰安站","03-3761","",2], [51,1,"后里站","03-3735","",2], [52,1,"豐原站","03-3732","",2,1],
+      [53,1,"栗林站","03-3640","",2], [54,1,"潭子站","03-3731","",2], [55,1,"頭家厝站","03-3643","",2], [56,1,"松竹站","03-3673","",2],
+      [57,1,"太原站","03-3319","",2], [58,1,"精武站","03-3675","",2], [59,1,"台中站","03-3245","",2,1], [60,2,"台中站 服務台","03-3251","服務台",2,1],
+      [61,1,"五權站","03-3677","",2], [62,1,"大慶站","03-3708","",2], [63,1,"烏日站","03-3468","",2], [64,1,"新烏日站","03-3525","",2,1],
+      [65,1,"成功站","03-3526","",2], [66,1,"談文站","02-6603","",3], [67,1,"大山站","02-6742","",3], [68,1,"後龍站","02-6743","",3],
+      [69,1,"白沙屯站","02-6745","",3], [70,1,"新埔站","02-6746","",3], [71,1,"通霄站","03-2687","",3], [72,1,"苑裡站","03-2686","",3],
+      [73,1,"日南站","03-2684","",3], [74,1,"大甲站","03-2683","",3], [75,1,"台中港站","03-2682","",3], [76,1,"清水站","03-2681","",3],
+      [77,1,"沙鹿站","03-2655","",3], [78,1,"龍井站","03-2654","",3], [79,1,"大肚站","03-2652","",3], [80,1,"追分站","03-2651","",3],
+      [81,1,"彰化站","03-2245","",4,1], [82,2,"彰化站 服務台","03-2251","服務台",4,1], [83,1,"花壇站","03-2741","",4], [84,1,"大村站","03-2740","",4],
+      [85,1,"員林站","03-2742","",4,1], [86,1,"社頭站","03-2744","",4], [87,1,"田中站","03-2745","",4], [88,1,"二水站","03-2746","",4],
+      [89,1,"林內站","03-4787","",4], [90,1,"斗六站","03-4704","",4,1], [91,1,"斗南站","03-4703","",4], [92,1,"大林站","03-4702","",4],
+      [93,1,"民雄站","03-4701","",4], [94,1,"嘉北站","03-4262","",4], [95,1,"嘉義站","03-4245","",4,1], [96,2,"嘉義站 服務台","03-4251","服務台",4,1],
+      [97,1,"水上站","03-4782","",4], [98,1,"南靖站","03-4783","",4], [99,1,"後壁站","03-4784","",4], [100,1,"新營站","03-4752","",4,1],
+      [101,1,"柳營站","04-3785","",4], [102,1,"林鳳營站","04-3786","",4], [103,1,"隆田站","04-3705","",4], [104,1,"善化站","04-3703","",4],
+      [105,1,"南科站","04-3316","",4], [106,1,"新市站","04-3702","",4], [107,1,"永康站","04-3701","",4], [108,1,"大橋站","04-3780","",4],
+      [109,1,"台南站","04-3256","",4,1], [110,2,"台南站 服務台","04-3251","服務台",4,1], [111,1,"保安站","04-3752","",4], [112,1,"仁德站","04-3318","",4],
+      [113,1,"中洲站","04-3753","",4], [114,1,"中洲站長","04-3325","",4], [115,1,"長榮站","04-3322","",4], [116,1,"沙崙站","04-3321","",4],
+      [117,1,"大湖站","04-3754","",4], [118,1,"路竹站","04-3755","",4], [119,1,"岡山站","04-2706","",4,1], [120,1,"橋頭站","04-2703","",4],
+      [121,1,"楠梓站","04-2702","",4], [122,1,"新左營站","04-2068","",4,1], [123,2,"新左營站 服務台","04-2064","服務台",4,1], [124,1,"左營站","04-2722","",4],
+      [125,1,"內惟站","04-5000","",4], [126,1,"美術館站","04-5068","",4], [127,1,"鼓山站","04-5002","",4], [128,1,"三塊厝站","04-5003","",4],
+      [129,1,"民族站","04-5005","",4], [130,1,"科工館站","04-5006","",4], [131,1,"正義站","04-5007","",4], [132,1,"高雄行車室","04-2245","",4,1],
+      [133,1,"高雄售票(東)","04-2246","",4], [134,1,"高雄售票(西)","04-2447","",4], [135,1,"高雄剪票(東)","04-2248","",4], [136,2,"高雄站 服務台","04-2251","服務台",4,1],
+      [137,1,"鳳山站","04-2741","",5,1], [138,1,"後庄站","04-2744","",5], [139,1,"九曲堂站","04-2891","",5], [140,1,"屏東站","04-2750","",5,1],
+      [141,1,"西勢站","04-2757","",5], [142,1,"竹田站","04-2776","",5], [143,1,"潮州站","04-2756","",5,1], [144,1,"潮州基地","04-2911","",5],
+      [145,1,"南州站","04-2753","",5], [146,1,"林邊站","04-2900","",5], [147,1,"佳冬站","04-4332","",5], [148,1,"枋寮站","04-4335","",5,1],
+      [149,1,"加祿站","04-4354","",5], [150,1,"枋野站","04-4358","",5], [151,1,"古莊站","04-4361","",5], [152,1,"大武站","04-4362","",5],
+      [153,1,"瀧溪站","04-4367","",5], [154,1,"金崙站","04-4368","",5], [155,1,"太麻里站","05-3747","",5], [156,1,"知本站","05-3743","",5],
+      [157,1,"康樂站","05-3742","",5], [158,1,"台東站","05-3258","",5,1], [159,2,"台東站 服務台","05-3248","服務台",5,1], [160,1,"山里站","05-3728","",6],
+      [161,1,"鹿野站","05-3726","",6], [162,1,"瑞源站","05-3725","",6], [163,1,"關山站","05-3721","",6], [164,1,"海端站","05-3720","",6],
+      [165,1,"池上站","05-3718","",6], [166,1,"富里站","05-3716","",6], [167,1,"東竹站","05-3715","",6], [168,1,"東里站","05-3714","",6],
+      [169,1,"玉里站","05-2742","",6,1], [170,1,"三民站","05-2739","",6], [171,1,"瑞穗站","05-2736","",6], [172,1,"富源站","05-2734","",6],
+      [173,1,"光復站","05-2731","",6], [174,1,"萬榮站","05-2730","",6], [175,1,"鳳林站","05-2728","",6], [176,1,"南平站","05-2727","",6],
+      [177,1,"林榮新光","05-2140","",6,0,"林榮新光站"], [178,1,"豐田站","05-2725","",6], [179,1,"壽豐站","05-2723","",6], [180,1,"志學站","05-2722","",6],
+      [181,1,"吉安站","05-2720","",6], [182,1,"花蓮站","05-2258","",6,1], [183,2,"花蓮站 服務台","05-2248","服務台",6,1], [184,3,"基隆列檢","02-5328"],
+      [185,3,"七堵列檢","02-5881"], [186,3,"新竹列檢","02-6328"], [187,3,"彰化列檢","03-2328"], [188,3,"嘉義列檢","03-4328"],
+      [189,3,"台南列檢","04-3214"], [190,3,"岡山列檢","04-2422"], [191,3,"新左營列","04-2328","",0,0,"新左營列檢"], [192,3,"潮州列檢","04-2499"],
+      [193,3,"潮基列檢","04-2505","",0,0,"潮州基地"], [194,3,"枋寮列檢","04-4517"], [195,3,"台東列檢","05-3323"], [196,3,"花蓮列檢","05-2323"],
+      [197,4,"基隆工作站","02-5365"], [198,4,"七堵車勤","02-5819"], [199,4,"樹林派班室","02-9076"], [200,4,"新竹工作站","02-6368"],
+      [201,4,"七堵工作","02-5954","",0,0,"七堵工作站"], [202,4,"台中工作站","03-3365"], [203,4,"彰化工作站","03-2368"], [204,4,"彰化食堂","03-2309"],
+      [205,4,"嘉義工作站","03-4387"], [206,4,"嘉義食堂","03-4309"], [207,4,"高雄車勤","04-2368"], [208,4,"潮州月台","04-2597"],
+      [209,4,"台東工作站","05-3298"], [210,4,"花蓮車勤","05-2293"], [211,5,"緊急聯絡中心","02-23115580","市話",0,2], [212,5,"福隆所","02-7713"],
+      [213,5,"瑞芳所","02-5531"], [214,5,"七堵所","02-5334"], [215,5,"松山所","02-8327"], [216,5,"台北所","02-2323"],
+      [217,5,"樹林所","02-3544"], [218,5,"桃園所","02-4143"], [219,5,"中壢所","02-4336"], [220,5,"新竹所","02-6332"],
+      [221,5,"竹南所","02-6694"], [222,5,"苗栗所","03-3459"], [223,5,"大甲所","03-2644"], [224,5,"豐原所","03-3716"],
+      [225,5,"台中所","03-3338"], [226,5,"彰化所","03-2333"], [227,5,"員林所","03-2734"], [228,5,"斗六所","03-4725"],
+      [229,5,"嘉義所","03-4333"], [230,5,"新營所","03-4774"], [231,5,"台南所","04-3216"], [232,5,"高雄所","04-2337"],
+      [233,5,"高鐵左營","04-2081"], [234,5,"屏東所","04-2751"], [235,5,"枋寮所","04-4337"], [236,5,"知本所","05-3759"],
+      [237,5,"台東所","05-3337"], [238,5,"玉里所","05-2780"], [239,5,"花蓮所","05-2337"], [240,5,"和平所","05-2777"],
+      [241,5,"羅東所","02-7781"], [242,5,"宜蘭所","02-7333"], [243,6,"票調中心","02-2722"], [244,6,"行調機房","02-4705"],
+      [245,6,"申訴中心","0800-765888","免付費電話",0,2], [246,6,"客服 (市話)","02-21910096","市話",0,2], [247,6,"客服 (鐵路電話)","02-2999","鐵路電話"], [248,6,"緊急通報","1933","緊急專線",0,2],
+      [249,7,"1台東-花蓮","02-2072"], [250,7,"3花蓮-蘇新","02-2960"], [251,7,"6基隆-台北","02-2128"], [252,7,"7台北-中壢","02-3648"],
+      [253,7,"8中壢-竹南","02-2660"], [254,7,"8富岡基地","02-2660"], [255,7,"8內灣/六家線","02-2660"], [256,7,"9竹南-清水","02-4877"],
+      [257,7,"10竹南-新烏日","02-4930"], [258,7,"11新烏日-彰化","02-4879"], [259,7,"12彰化-民雄","02-4880"], [260,7,"12集集線","02-4880"],
+      [261,7,"13民雄-台南","02-4890"], [262,7,"14台南-高雄","02-3373"], [263,7,"15高雄-台東","02-2788"], [264,7,"15潮州基地","02-2788"],
+      [265,8,"台北斯巴克","02-2884"], [266,8,"新竹斯巴克","02-6388"], [267,8,"彰化斯巴克","03-2359"], [268,8,"嘉義斯巴克","03-4362"],
+      [269,8,"潮基(A15)","04-2284","",0,0,"潮州基地"], [270,8,"潮基(A29)","04-2249","",0,0,"潮州基地"], [271,8,"台東斯巴克","05-3278"], [272,8,"花蓮斯巴克","05-2322"],
+      [273,8,"客座股 (1)","02-2538"], [274,8,"客座股 (2)","02-2539"]
+    ];
+
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/臺/g, '台')
+        .replace(/[\u3000\s]+/g, ' ')
+        .trim();
+    }
+
+    function normalizePhone(str) {
+      return (str || '').replace(/[-\s()]/g, '').toLowerCase();
+    }
+
+    const CONTACTS = RAW_DATA.map(row => {
+      const id = row[0];
+      const cat = CATS[row[1]];
+      const name = row[2];
+      const phone = row[3];
+      const tag = row[4] || '';
+      const route = ROUTES[row[5] || 0] || '';
+      const flags = row[6] || 0;
+      const alias = row[7] || '';
+      const isMajor = Boolean(flags & 1);
+      const isPublic = Boolean(flags & 2);
+      const isDesk = cat === '車站服務台';
+      const catAlias = CAT_SEARCH_ALIASES[cat] || '';
+      const searchBlob = normalizeText(`${name} ${cat} ${catAlias} ${tag} ${route} ${alias}`);
+      const phoneDigits = normalizePhone(phone);
+      return {
+        id, cat, name, phone, tag, route,
+        isMajor, isPublic, isDesk, alias,
+        searchBlob, phoneDigits
+      };
+    });
+
+    const CONTACT_BY_ID = new Map(CONTACTS.map(c => [c.id, c]));
+
+    /* =========================================================
+       State & LocalStorage Persistence
+       ========================================================= */
+    const THEME_STORAGE_KEY = 'tra_phonebook_theme';
+    const FAV_STORAGE_KEY = 'tra_phonebook_favorites';
+
+    let activeTab = 'directory-tab';
+    let searchQuery = '';
+    let activeCategory = 'ALL';
+    let activeRoute = 'ALL';
+    const collapsedGroups = new Set();
+    let favorites = new Set();
+    let messageTimer = null;
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(FAV_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            favorites = new Set(parsed.filter(id => CONTACT_BY_ID.has(id)));
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(Array.from(favorites)));
+      } catch (_) {}
+    }
+
+    /* =========================================================
+       日／夜間主題切換（與 RailKit NRSeat 同步風格）
+       ========================================================= */
+    function applyTheme(theme) {
+      const normalized = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = normalized;
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        btn.innerHTML = normalized === 'dark'
+          ? '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span>日間模式</span>'
+          : '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>夜間模式</span>';
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', normalized === 'dark' ? '#0c131d' : '#0057b8');
+      }
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        saved = localStorage.getItem('tra_railkit_theme')
+          || localStorage.getItem(THEME_STORAGE_KEY)
+          || localStorage.getItem('tra_nrseat_theme')
+          || 'light';
+      } catch (_) {}
+      applyTheme(saved);
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', function () {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+        localStorage.setItem('tra_railkit_theme', next);
+        localStorage.setItem('tra_nrseat_theme', next);
+      } catch (_) {}
+    });
+
+    /* =========================================================
+       Tabs & Filtering Logic
+       ========================================================= */
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.toggle('active', el.id === tabId);
+      });
+      document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      if (tabId === 'favorites-tab') {
+        renderFavorites();
+      }
+    }
+
+    function matchesQuery(contact, tokens) {
+      if (!tokens.length) return true;
+      return tokens.every(tok => {
+        const cleanDigits = normalizePhone(tok);
+        if (contact.searchBlob.includes(tok)) return true;
+        if (cleanDigits && contact.phoneDigits.includes(cleanDigits)) return true;
+        return false;
+      });
+    }
+
+    function matchesCategory(contact, catKey) {
+      if (catKey === 'ALL') return true;
+      if (catKey === '車站') return contact.cat === '車站' || contact.cat === '車站服務台';
+      return contact.cat === catKey;
+    }
+
+    function getQueryTokens() {
+      const norm = normalizeText(searchQuery);
+      return norm ? norm.split(' ').filter(Boolean) : [];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightText(text, tokens) {
+      if (!tokens.length) return escapeHtml(text);
+      const normText = text.replace(/臺/g, '台').toLowerCase();
+      const ranges = [];
+      tokens.forEach(tok => {
+        if (!tok) return;
+        let start = 0;
+        while (true) {
+          const idx = normText.indexOf(tok, start);
+          if (idx === -1) break;
+          ranges.push([idx, idx + tok.length]);
+          start = idx + tok.length;
+        }
+      });
+      if (!ranges.length) return escapeHtml(text);
+      ranges.sort((a, b) => a[0] - b[0]);
+      const merged = [ranges[0]];
+      for (let i = 1; i < ranges.length; i++) {
+        const prev = merged[merged.length - 1];
+        if (ranges[i][0] <= prev[1]) {
+          prev[1] = Math.max(prev[1], ranges[i][1]);
+        } else {
+          merged.push(ranges[i]);
+        }
+      }
+      let out = '';
+      let cursor = 0;
+      merged.forEach(([s, e]) => {
+        if (s > cursor) out += escapeHtml(text.slice(cursor, s));
+        out += `<mark class="hl">${escapeHtml(text.slice(s, e))}</mark>`;
+        cursor = e;
+      });
+      if (cursor < text.length) out += escapeHtml(text.slice(cursor));
+      return out;
+    }
+
+    function formatPhoneHtml(phone, isPublic) {
+      if (!isPublic && /^\d{2}-\d{4}$/.test(phone)) {
+        return `<span><span class="phone-prefix">${phone.slice(0, 3)}</span><span>${phone.slice(3)}</span></span>`;
+      }
+      return `<span>${escapeHtml(phone)}</span>`;
+    }
+
+    function renderContactCard(c, tokens, showRouteBadge) {
+      const isFav = favorites.has(c.id);
+      const needsStack = c.isPublic || c.phone.length >= 10 || Array.from(c.name).length >= 8;
+      const cardClasses = [
+        'contact-card',
+        c.isDesk ? 'is-desk' : (c.isMajor ? 'is-major' : ''),
+        needsStack ? 'is-stacked' : ''
+      ].filter(Boolean).join(' ');
+
+      const tags = [];
+      if (c.isDesk) {
+        tags.push('<span class="pill-tag pill-desk">服務台</span>');
+      } else if (c.tag === '緊急專線') {
+        tags.push(`<span class="pill-tag pill-emergency">${escapeHtml(c.tag)}</span>`);
+      } else if (c.tag) {
+        tags.push(`<span class="pill-tag pill-pub">${escapeHtml(c.tag)}</span>`);
+      }
+      if (showRouteBadge && c.route) {
+        tags.push(`<span class="pill-tag pill-route">${escapeHtml(c.route)}</span>`);
+      }
+
+      const phoneBtnClass = c.phone.length >= 10 ? 'phone-btn is-long' : 'phone-btn';
+      const dialHref = `tel:${c.phone.replace(/[^\d+]/g, '')}`;
+
+      return `
+        <div class="${cardClasses}" data-id="${c.id}">
+          <div class="contact-info">
+            <div class="contact-name-row">
+              <span class="contact-name">${highlightText(c.name, tokens)}</span>
+            </div>
+            ${tags.length ? `<div class="contact-meta-row">${tags.join('')}</div>` : ''}
+          </div>
+          <div class="contact-actions">
+            <button
+              type="button"
+              class="${phoneBtnClass}"
+              onclick="copyPhone(this, ${c.id})"
+              title="點擊複製 ${escapeHtml(c.name)} ${escapeHtml(c.phone)}"
+              aria-label="複製 ${escapeHtml(c.name)} 電話 ${escapeHtml(c.phone)}"
+            >
+              ${formatPhoneHtml(c.phone, c.isPublic)}
+              <svg class="ui-icon copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            ${c.isPublic ? `
+              <a
+                href="${dialHref}"
+                class="dial-btn"
+                title="撥打 ${escapeHtml(c.phone)}"
+                aria-label="撥打 ${escapeHtml(c.name)} ${escapeHtml(c.phone)}"
+              >
+                <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </a>
+            ` : ''}
+            <button
+              type="button"
+              class="fav-btn ${isFav ? 'active' : ''}"
+              onclick="toggleFavorite(${c.id})"
+              title="${isFav ? '取消收藏' : '加入常用收藏'}"
+              aria-label="${isFav ? '取消收藏' : '加入常用收藏'} ${escapeHtml(c.name)}"
+              aria-pressed="${isFav ? 'true' : 'false'}"
+            >
+              <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCategoryButtons(queryMatched) {
+      const container = document.getElementById('category-filter-buttons');
+      const hasQuery = searchQuery.trim().length > 0;
+      container.innerHTML = FILTER_OPTIONS.map(opt => {
+        const hasHits = queryMatched.some(c => matchesCategory(c, opt.key));
+        const isActive = activeCategory === opt.key;
+        const classes = [
+          'cat-filter-btn',
+          opt.highlight ? 'desk-highlight' : '',
+          isActive ? 'active-filter' : '',
+          (hasQuery && !hasHits && !isActive) ? 'dimmed' : ''
+        ].filter(Boolean).join(' ');
+        return `
+          <button
+            type="button"
+            class="${classes}"
+            onclick="selectCategory('${opt.key}')"
+          >${opt.label}</button>
+        `;
+      }).join('');
+    }
+
+    function renderRouteButtons() {
+      const wrap = document.getElementById('route-filter-wrap');
+      const show = activeCategory === '車站' && !searchQuery.trim();
+      wrap.hidden = !show;
+      if (!show) return;
+
+      const routeOpts = ['ALL', ...ROUTES.slice(1)];
+      wrap.innerHTML = routeOpts.map(r => {
+        const label = r === 'ALL' ? '全部區段' : r;
+        const isActive = activeRoute === r;
+        return `<button type="button" class="route-pill ${isActive ? 'active' : ''}" onclick="selectRoute('${r}')">${label}</button>`;
+      }).join('');
+    }
+
+    function renderDirectory() {
+      const tokens = getQueryTokens();
+      const queryMatched = CONTACTS.filter(c => matchesQuery(c, tokens));
+
+      renderCategoryButtons(queryMatched);
+      renderRouteButtons();
+
+      let filtered = queryMatched.filter(c => matchesCategory(c, activeCategory));
+      if (activeCategory === '車站' && activeRoute !== 'ALL' && !tokens.length) {
+        filtered = filtered.filter(c => c.route === activeRoute);
+      }
+
+      const isFiltered = tokens.length > 0 || activeCategory !== 'ALL' || activeRoute !== 'ALL';
+      document.getElementById('reset-filter-btn').hidden = !isFiltered;
+
+      const resultsEl = document.getElementById('directory-results');
+      if (filtered.length === 0) {
+        resultsEl.innerHTML = `
+          <div class="card empty-state">
+            <div class="empty-state-icon">
+              <svg class="ui-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/><line x1="8.5" y1="8.5" x2="13.5" y2="13.5"/><line x1="13.5" y1="8.5" x2="8.5" y2="13.5"/></svg>
+            </div>
+            <h3>找不到符合「${escapeHtml(searchQuery)}」的聯絡單位</h3>
+            <p>可嘗試輸入較短的站名、分機末四碼，或切換為「全部分類」重新搜尋。</p>
+            <button type="button" class="btn btn-primary" onclick="resetAllFilters()">顯示全部通訊錄</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Group entries cleanly
+      const groups = [];
+      if (activeCategory === '車站服務台') {
+        groups.push({ key: '車站服務台', title: CAT_DISPLAY_TITLE['車站服務台'], items: filtered });
+      } else {
+        const map = new Map();
+        filtered.forEach(c => {
+          const gKey = c.cat === '車站服務台' ? '車站' : c.cat;
+          if (!map.has(gKey)) map.set(gKey, []);
+          map.get(gKey).push(c);
+        });
+        DISPLAY_GROUP_ORDER.forEach(gKey => {
+          if (map.has(gKey)) {
+            groups.push({ key: gKey, title: CAT_DISPLAY_TITLE[gKey] || gKey, items: map.get(gKey) });
+          }
+        });
+      }
+
+      const showRouteBadgeOnCard = tokens.length > 0 || activeCategory === '車站服務台';
+
+      resultsEl.innerHTML = groups.map(g => {
+        const isCollapsed = !tokens.length && collapsedGroups.has(g.key);
+        let bodyHtml = '';
+
+        if (g.key === '車站' && !tokens.length) {
+          const routeMap = new Map();
+          g.items.forEach(c => {
+            const r = c.route || '其他';
+            if (!routeMap.has(r)) routeMap.set(r, []);
+            routeMap.get(r).push(c);
+          });
+          bodyHtml = Array.from(routeMap.entries()).map(([rName, rItems]) => `
+            <div class="route-divider">
+              <span>${escapeHtml(rName)}</span>
+              <span class="route-divider-sub">${escapeHtml(ROUTE_DESC[rName] || '')}</span>
+            </div>
+            <div class="contact-grid">
+              ${rItems.map(c => renderContactCard(c, tokens, false)).join('')}
+            </div>
+          `).join('');
+        } else {
+          bodyHtml = `
+            <div class="contact-grid">
+              ${g.items.map(c => renderContactCard(c, tokens, showRouteBadgeOnCard)).join('')}
+            </div>
+          `;
+        }
+
+        return `
+          <section class="group-container ${isCollapsed ? 'collapsed' : ''}" data-group="${escapeHtml(g.key)}">
+            <div class="group-title-bar">
+              <div class="group-title-left">
+                <span class="group-title-text">${escapeHtml(g.title)}</span>
+              </div>
+              <button
+                type="button"
+                class="group-toggle-btn"
+                onclick="toggleGroupCollapse('${escapeHtml(g.key)}')"
+                aria-expanded="${isCollapsed ? 'false' : 'true'}"
+              >
+                <span>${isCollapsed ? '展開' : '收合'}</span>
+                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>
+              </button>
+            </div>
+            <div class="group-body">${bodyHtml}</div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderFavorites() {
+      const clearBtn = document.getElementById('clear-favs-btn');
+      const listEl = document.getElementById('favorites-list');
+
+      clearBtn.hidden = favorites.size === 0;
+
+      if (favorites.size === 0) {
+        const presets = PRESET_FAV_IDS.map(id => CONTACT_BY_ID.get(id)).filter(Boolean);
+        listEl.innerHTML = `
+          <div class="empty-state" style="padding: 18px 8px 6px;">
+            <div class="empty-state-icon">
+              <svg class="ui-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <h3>尚未加入任何常用電話</h3>
+            <p>點擊任一單位右側的「★」按鈕，即可將常撥的車班、車站或調度台釘選至此處（自動儲存於本機）。</p>
+          </div>
+          <div class="preset-section-label">常用推薦（點右側 ★ 快速收藏）</div>
+          <div class="contact-grid">
+            ${presets.map(c => renderContactCard(c, [], true)).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      const favItems = CONTACTS.filter(c => favorites.has(c.id));
+      listEl.innerHTML = `
+        <div class="contact-grid">
+          ${favItems.map(c => renderContactCard(c, [], true)).join('')}
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       User Actions
+       ========================================================= */
+    function onSearchInput(val) {
+      searchQuery = val;
+      document.getElementById('search-clear-btn').classList.toggle('show', val.length > 0);
+      renderDirectory();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      input.focus();
+      onSearchInput('');
+    }
+
+    function selectCategory(catKey) {
+      activeCategory = (activeCategory === catKey && catKey !== 'ALL') ? 'ALL' : catKey;
+      activeRoute = 'ALL';
+      collapsedGroups.delete(activeCategory);
+      renderDirectory();
+    }
+
+    function selectRoute(routeKey) {
+      activeRoute = routeKey;
+      renderDirectory();
+    }
+
+    function resetAllFilters() {
+      searchQuery = '';
+      activeCategory = 'ALL';
+      activeRoute = 'ALL';
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      document.getElementById('search-clear-btn').classList.remove('show');
+      renderDirectory();
+    }
+
+    function toggleGroupCollapse(groupKey) {
+      if (collapsedGroups.has(groupKey)) {
+        collapsedGroups.delete(groupKey);
+      } else {
+        collapsedGroups.add(groupKey);
+      }
+      renderDirectory();
+    }
+
+    function toggleFavorite(id) {
+      const contact = CONTACT_BY_ID.get(id);
+      if (!contact) return;
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        showMessage(`已移除收藏：${contact.name}`);
+      } else {
+        favorites.add(id);
+        showMessage(`★ 已加入常用收藏：${contact.name}`);
+      }
+      saveFavorites();
+      renderDirectory();
+      renderFavorites();
+    }
+
+    function clearAllFavorites() {
+      if (favorites.size === 0) return;
+      favorites.clear();
+      saveFavorites();
+      renderDirectory();
+      renderFavorites();
+      showMessage('已清空全部常用收藏');
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function copyPhone(btn, id) {
+      const c = CONTACT_BY_ID.get(id);
+      if (!c) return;
+      const ok = await copyToClipboard(c.phone);
+      if (ok) {
+        showMessage(`✅ 已複製 ${c.name} ${c.phone}`);
+        if (btn) {
+          btn.classList.add('copied');
+          setTimeout(() => btn.classList.remove('copied'), 1200);
+        }
+      } else {
+        showMessage(`電話：${c.name} ${c.phone}`);
+      }
+    }
+
+    function showMessage(message) {
+      const box = document.getElementById('message-box');
+      box.textContent = message;
+      box.classList.add('show');
+      clearTimeout(messageTimer);
+      messageTimer = setTimeout(() => box.classList.remove('show'), 2200);
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Keyboard shortcuts: "/" focuses search, Escape clears
+    document.addEventListener('keydown', function (e) {
+      const input = document.getElementById('search-input');
+      if (e.key === '/' && document.activeElement !== input && activeTab === 'directory-tab') {
+        e.preventDefault();
+        input.focus();
+      } else if (e.key === 'Escape' && document.activeElement === input) {
+        if (searchQuery) {
+          clearSearch();
+        } else {
+          input.blur();
+        }
+      }
+    });
+
+    window.addEventListener('load', function () {
+      initTheme();
+      loadFavorites();
+      const homeLink = document.getElementById('portalHomeLink');
+      const host = location.hostname;
+      if (homeLink && host !== 'jhc63.github.io' && host !== 'localhost' && host !== '127.0.0.1') {
+        homeLink.href = 'https://jhc63.github.io/tra/';
+        homeLink.target = '_blank';
+        homeLink.rel = 'noopener noreferrer';
+      }
+      renderDirectory();
+      renderFavorites();
+    });
+  </script>
+</body>
+</html>

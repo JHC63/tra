@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台鐵貨車公里自動計算表</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", system-ui, -apple-system, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .report-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+    }
+    .report-table th,
+    .report-table td {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .report-table th:last-child,
+    .report-table td:last-child {
+      border-right: none;
+    }
+    .report-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .report-outer-box {
+      border: 2px solid var(--foreground);
+      background: var(--card);
+    }
+
+    /* Sticky left station column for smooth mobile horizontal scrolling */
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: var(--card);
+    }
+    thead .sticky-col {
+      z-index: 10;
+      background: var(--content);
+    }
+    #totals-row .sticky-col {
+      background: var(--secondary);
+    }
+
+    .cell-input {
+      width: 100%;
+      height: 100%;
+      min-height: 40px;
+      background: transparent;
+      color: var(--foreground);
+      outline: none;
+      transition: background-color 100ms ease, box-shadow 100ms ease;
+    }
+    .cell-input::placeholder {
+      color: var(--placeholder);
+      font-weight: 400;
+    }
+    .cell-input:focus {
+      background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+    .cell-input.is-error {
+      background-color: color-mix(in srgb, var(--error) 14%, transparent);
+      box-shadow: inset 0 0 0 2px var(--error);
+      color: var(--error);
+    }
+    .cell-input.is-manual-km {
+      background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Floating station autocomplete popover */
+    #station-dropdown {
+      position: fixed;
+      z-index: 1000;
+      min-width: 112px;
+      max-width: 180px;
+      max-height: 260px;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .dropdown-item {
+      cursor: pointer;
+      transition: background-color 80ms ease;
+    }
+    .dropdown-item:hover,
+    .dropdown-item.is-active {
+      background-color: color-mix(in srgb, var(--primary) 16%, transparent);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-2 sm:p-4">
+  <main class="max-w-4xl mx-auto">
+    <div class="w-full overflow-x-auto report-outer-box rounded-sm">
+      <table class="report-table text-xs sm:text-sm min-w-[600px]">
+        <thead>
+          <tr class="bg-[var(--content)] text-center font-semibold">
+            <th rowspan="2" class="sticky-col w-[88px] sm:w-[116px] py-2 px-1.5 tracking-[0.25em]">站 名</th>
+            <th colspan="2" class="py-1.5 px-1">連掛車數</th>
+            <th colspan="2" class="py-1.5 px-1">摘下車數</th>
+            <th colspan="2" class="py-1.5 px-1">差額車數</th>
+            <th rowspan="2" class="w-[62px] sm:w-[76px] py-1.5 px-1 leading-tight">
+              <div>各區間</div>
+              <div>里 程</div>
+              <div class="text-xs font-normal text-[var(--muted-foreground)] mt-0.5">7</div>
+            </th>
+            <th colspan="2" class="py-1.5 px-1 tracking-[0.2em]">貨 車 公 里</th>
+          </tr>
+          <tr class="bg-[var(--content)] text-center font-medium text-xs">
+            <th class="w-[50px] sm:w-[58px] py-1 px-0.5">重車<div class="text-[var(--muted-foreground)] font-normal">1</div></th>
+            <th class="w-[50px] sm:w-[58px] py-1 px-0.5">空車<div class="text-[var(--muted-foreground)] font-normal">2</div></th>
+            <th class="w-[50px] sm:w-[58px] py-1 px-0.5">重車<div class="text-[var(--muted-foreground)] font-normal">3</div></th>
+            <th class="w-[50px] sm:w-[58px] py-1 px-0.5">空車<div class="text-[var(--muted-foreground)] font-normal">4</div></th>
+            <th class="w-[50px] sm:w-[58px] py-1 px-0.5">重車<div class="text-[var(--muted-foreground)] font-normal">5</div></th>
+            <th class="w-[50px] sm:w-[58px] py-1 px-0.5">空車<div class="text-[var(--muted-foreground)] font-normal">6</div></th>
+            <th class="w-[74px] sm:w-[92px] py-1 px-1">重 車<div class="text-[var(--muted-foreground)] font-normal">8</div></th>
+            <th class="w-[74px] sm:w-[92px] py-1 px-1">空 車<div class="text-[var(--muted-foreground)] font-normal">9</div></th>
+          </tr>
+          <tr id="totals-row" class="bg-[var(--secondary)] font-bold tabular-nums text-center">
+            <td class="sticky-col py-2 px-1.5 tracking-[0.35em]">共 計</td>
+            <td id="sum-col1" class="py-2 px-1"></td>
+            <td id="sum-col2" class="py-2 px-1"></td>
+            <td id="sum-col3" class="py-2 px-1"></td>
+            <td id="sum-col4" class="py-2 px-1"></td>
+            <td class="py-2 px-1"></td>
+            <td class="py-2 px-1"></td>
+            <td id="sum-col7" class="py-2 px-1 text-[var(--muted-foreground)]"></td>
+            <td id="sum-col8" class="py-2 px-1.5 text-right text-[var(--primary)]"></td>
+            <td id="sum-col9" class="py-2 px-1.5 text-right text-[var(--primary)]"></td>
+          </tr>
+        </thead>
+        <tbody id="station-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="validation-banner" class="hidden mt-2 rounded-lg px-3 py-1.5 text-xs border"></div>
+
+    <div class="mt-2 flex justify-end">
+      <button id="btn-clear" type="button"
+        class="text-xs px-2.5 py-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--secondary)] transition cursor-pointer">
+        清空重填
+      </button>
+    </div>
+  </main>
+
+  <div id="station-dropdown" class="hidden" role="listbox" aria-label="符合的車站清單"></div>
+
+  <script>
+    (() => {
+      // Complete lossless TRA freight mileage dataset (220 stations, 11 segments, 2,696 exact pairs + 0.1 km island graph)
+      const SEGMENTS = [{"s":["基隆","三坑","八堵","七堵","百福","五堵","汐止","汐科","南港","松山","臺北","萬華","板橋","浮洲","樹林","南樹林","山佳","鶯歌","鳳鳴","桃園","內壢","中壢","埔心","楊梅","富岡","新富","北湖","湖口","新豐","竹北","北新竹","新竹","三姓橋","香山","崎頂","竹南"],"t":[[2,4,7,9,12,14,15,20,23,29,32,36,39,42,44,45,50,55,58,64,68,74,78,85,86,88,90,96,101,106,107,112,115,121,126],[3,5,8,11,12,14,18,21,27,30,35,37,40,42,44,48,53,57,62,66,72,76,83,85,86,89,95,100,104,106,110,114,120,124],[3,5,8,10,11,16,19,25,28,32,35,38,40,42,46,51,54,60,64,70,74,81,82,84,86,93,97,102,103,108,111,117,122],[3,6,8,9,14,16,23,26,30,32,35,37,39,44,49,52,58,62,68,72,78,80,82,84,90,95,99,101,106,109,115,120],[3,5,6,11,14,20,23,27,30,33,35,37,41,46,49,55,59,65,69,76,77,79,81,88,92,97,98,103,106,112,117],[2,3,8,11,17,20,24,27,30,32,34,38,43,46,52,56,62,66,73,74,76,78,85,89,94,95,100,103,109,114],[2,6,9,16,18,23,25,28,30,32,37,42,45,51,55,60,64,71,73,74,77,83,88,92,94,99,102,108,112],[5,8,14,17,22,24,27,29,31,35,40,43,49,53,59,63,70,72,73,76,82,87,91,92,97,100,107,111],[3,10,12,17,19,22,24,26,31,36,39,45,49,54,58,65,67,68,71,77,82,86,88,93,96,102,106],[7,10,14,16,19,21,23,28,33,36,42,46,52,56,62,64,66,68,74,79,84,85,90,93,99,104],[3,8,10,13,15,17,21,26,30,35,39,45,49,56,58,59,62,68,73,77,79,83,87,93,97],[5,7,10,12,14,19,24,27,33,37,42,46,53,55,56,59,65,70,74,76,81,84,90,94],[3,6,8,10,14,19,22,28,32,38,42,49,51,52,55,61,66,70,71,76,79,86,90],[3,5,7,12,17,20,26,30,36,40,46,48,50,52,58,63,68,69,74,77,83,88],[2,4,9,14,17,23,27,33,37,43,45,47,49,55,60,65,66,71,74,80,85],[2,7,12,15,21,25,31,35,41,43,45,47,53,58,63,64,69,72,78,83],[5,10,13,19,23,29,33,40,41,43,45,51,56,61,62,67,70,76,81],[5,9,15,19,24,28,35,37,38,41,47,52,56,58,62,66,72,76],[4,10,14,19,23,30,32,33,36,42,47,51,53,57,61,67,71],[6,10,16,20,27,29,30,33,39,44,48,49,54,57,64,68],[4,10,14,21,23,24,27,33,38,42,44,48,52,58,62],[6,10,17,19,20,23,29,34,38,40,44,48,54,58],[4,11,13,14,17,23,28,32,34,39,42,48,52],[7,9,10,13,19,24,28,30,35,38,44,48],[2,4,6,12,17,22,23,28,31,37,42],[2,4,11,15,20,21,26,29,35,40],[3,9,14,18,20,25,28,34,38],[7,11,16,17,22,25,31,36],[5,10,11,16,19,25,30],[5,6,11,14,20,25],[2,7,10,16,21],[5,8,15,19],[4,10,14],[7,11],[5]]},{"s":["竹南","造橋","豐富","苗栗","南勢","銅鑼","三義","泰安","后里","豐原","栗林","潭子","頭家厝","松竹","太原","精武","臺中","五權","大慶","烏日","新烏日","成功","彰化"],"t":[[6,12,16,22,27,34,45,47,54,57,59,61,63,65,66,68,70,73,76,77,79,86],[6,10,17,21,29,39,42,49,51,54,56,57,59,61,63,65,67,70,71,74,81],[4,11,15,23,34,36,43,45,48,50,52,53,55,57,59,61,64,65,68,75],[7,11,19,30,32,39,41,44,46,48,49,51,53,55,57,60,61,64,71],[5,12,23,26,32,35,37,39,41,43,44,46,49,51,54,55,57,64],[8,19,21,28,31,33,35,37,39,40,42,44,46,50,50,53,60],[11,14,21,23,26,28,29,31,33,35,37,39,42,43,45,53],[3,10,12,15,17,18,20,22,24,26,28,31,32,35,42],[7,10,12,14,16,18,19,21,23,26,29,30,32,39],[3,6,7,9,11,13,15,17,19,22,23,25,32],[3,5,7,8,10,12,14,16,19,20,23,30],[2,4,6,8,9,12,14,17,18,20,27],[2,4,6,8,10,12,15,16,18,25],[2,4,6,8,10,13,14,17,24],[2,4,6,8,11,12,15,22],[2,5,7,10,11,13,20],[3,5,8,9,11,18],[3,6,7,9,16],[4,4,7,14],[1,4,11],[3,10],[8]]},{"s":["竹南","談文","大山","後龍","龍港","白沙屯","新埔","通霄","苑裡","日南","大甲","臺中港","清水","沙鹿","龍井","大肚","追分","彰化"],"t":[[5,12,15,19,27,30,36,42,50,55,60,66,69,74,79,84,91],[7,11,15,23,26,32,38,45,50,55,61,64,69,74,79,86],[4,8,16,19,25,31,39,43,48,54,58,62,67,72,79],[4,12,15,21,27,35,40,45,51,54,59,64,69,76],[9,12,17,24,31,36,41,47,50,55,60,65,72],[4,9,15,23,28,33,39,42,47,52,57,64],[6,12,20,25,30,36,39,44,49,54,61],[7,14,19,24,30,33,38,43,48,55],[8,13,18,24,27,32,37,42,49],[5,10,16,20,24,29,34,41],[6,12,15,19,24,29,37],[6,10,14,19,24,31],[4,8,13,18,25],[5,10,15,22],[5,10,18],[5,13],[8]]},{"s":["彰化","花壇","大村","員林","永靖","社頭","田中","二水","林內","石榴","斗六","斗南","石龜","大林","民雄","嘉北","嘉義"],"t":[[7,12,15,19,22,27,32,41,45,50,58,62,66,72,79,81],[5,9,12,16,20,26,34,39,44,51,55,60,65,72,75],[4,7,11,15,21,29,34,39,47,50,55,61,68,70],[4,8,12,18,26,31,35,43,47,52,57,64,67],[4,8,14,22,27,32,40,43,48,54,61,63],[5,11,19,23,28,36,40,44,50,57,59],[6,14,19,24,32,35,40,46,53,55],[9,13,18,26,30,34,40,47,49],[5,10,18,22,26,32,39,41],[5,13,17,21,27,34,36],[8,12,17,22,29,32],[4,9,15,21,24],[5,11,18,20],[6,13,16],[7,10],[3]]},{"s":["嘉義","水上","南靖","後壁","新營","柳營","林鳳營","隆田","拔林","善化","南科","新市","永康","大橋","臺南","保安","仁德","中洲","大湖","路竹","岡山","橋頭","楠梓","新左營","左營","內惟","美術館","鼓山","三塊厝","高雄"],"t":[[7,10,16,23,27,31,36,38,43,46,50,55,59,62,69,71,73,76,79,87,91,95,100,102,103,105,106,108,108],[3,9,17,20,24,29,32,36,39,44,49,53,55,63,64,67,70,73,80,84,88,93,95,96,98,99,101,102],[6,14,17,21,27,29,34,37,41,46,50,53,60,62,64,67,70,78,81,86,91,93,94,96,97,98,99],[8,11,15,21,23,28,31,35,40,44,47,54,56,58,61,64,72,75,80,85,87,88,90,91,92,93],[4,8,13,15,20,23,28,33,36,39,47,48,51,53,56,64,68,72,77,79,80,82,83,85,86],[4,10,12,17,20,24,29,33,36,43,45,47,50,53,61,64,69,74,76,77,79,80,81,82],[6,8,13,16,20,25,29,32,39,41,43,46,49,57,61,65,70,72,73,75,76,78,78],[3,7,10,15,20,24,26,34,35,38,41,44,51,55,59,64,66,67,69,70,72,73],[5,8,13,18,21,24,32,33,36,39,41,49,53,57,62,64,65,67,68,70,71],[3,8,13,17,19,27,28,31,34,37,45,48,52,58,59,61,62,64,65,66],[5,10,14,17,24,26,28,31,34,42,45,50,55,57,58,59,61,62,63],[5,9,12,19,21,23,26,29,37,41,45,50,52,53,55,56,58,58],[4,7,14,16,18,21,24,32,36,40,45,47,48,50,51,53,53],[3,11,12,15,18,21,28,32,36,41,43,44,46,47,49,50],[8,9,12,15,18,26,29,33,39,40,42,43,45,46,47],[2,4,7,10,18,22,26,31,33,34,36,37,39,39],[3,6,9,17,20,24,30,31,33,34,36,37,38],[3,6,14,18,22,27,29,30,32,33,35,35],[3,11,15,19,24,26,27,29,30,32,33],[8,12,16,21,23,24,26,27,29,30],[4,8,13,15,16,18,19,21,22],[5,10,12,13,15,16,17,18],[6,7,9,10,12,13,14],[2,4,5,6,8,9],[2,3,5,6,7],[2,3,5,6],[2,3,4],[2,3],[1]]},{"s":["高雄","民族","科工","正義","鳳山","後庄","九曲堂","六塊厝","屏東","歸來","麟洛","西勢","竹田","潮州","崁頂","南州","鎮安","林邊","佳冬","東海","枋寮"],"t":[[2,3,5,6,10,14,19,21,24,26,29,32,37,41,44,47,51,55,58,62],[1,3,5,9,13,18,20,23,25,27,31,35,40,42,46,49,53,56,60],[2,4,8,12,17,19,22,24,26,30,34,39,41,45,48,52,55,59],[2,6,10,15,17,20,22,25,28,32,37,40,43,46,50,53,58],[4,8,13,16,18,21,23,27,31,36,38,42,45,49,52,56],[5,10,12,15,17,19,23,27,32,34,38,41,45,48,52],[5,8,10,13,15,19,23,28,30,34,37,41,44,48],[3,5,8,10,14,18,23,25,29,32,36,39,43],[3,5,8,11,16,20,23,26,30,34,37,41],[3,5,9,13,18,20,24,27,31,34,38],[3,7,11,15,18,21,25,29,32,36],[4,8,13,15,19,22,26,29,33],[5,9,12,15,19,23,26,30],[5,8,11,14,18,22,26],[3,6,10,14,17,21],[4,7,11,14,18],[4,8,11,15],[4,8,12],[4,8],[5]]},{"s":["枋寮","加祿","內獅","枋山","枋野","古莊","大武","瀧溪","金崙","太麻里","知本","康樂","臺東"],"t":[[6,9,14,21,41,44,56,64,75,87,94,99],[4,9,16,36,39,51,59,70,82,89,93],[5,12,32,36,47,56,67,78,85,90],[7,27,31,42,51,62,73,80,85],[20,24,35,44,55,67,74,78],[4,15,24,35,47,54,58],[12,21,32,43,50,55],[9,20,32,39,43],[11,23,30,35],[12,19,24],[7,12],[5]]},{"s":["八堵","暖暖","四腳亭","瑞芳","猴硐","三貂嶺","牡丹","雙溪","貢寮","福隆","石城","大里","大溪","龜山","外澳","頭城","頂埔","礁溪","四城","宜蘭","二結","中里","羅東","冬山","新馬","蘇澳新","蘇澳"],"t":[[2,4,9,14,16,20,23,29,32,38,41,45,50,53,57,59,63,68,72,78,79,81,86,90,91,94],[3,8,12,15,18,22,27,31,36,39,44,48,52,55,58,62,66,70,76,77,79,84,88,89,92],[5,10,13,16,19,25,29,34,37,41,46,49,53,55,59,64,68,74,75,77,82,86,87,90],[5,8,11,14,20,24,29,32,36,41,44,48,50,54,59,63,69,70,72,77,81,82,85],[3,6,10,15,19,24,27,32,36,40,44,46,50,55,58,64,65,67,72,76,77,80],[4,7,13,16,22,25,29,34,37,41,43,47,52,56,62,63,65,70,74,75,78],[4,9,13,18,21,26,30,34,38,40,44,49,52,58,59,61,66,70,71,74],[6,10,15,18,22,27,30,34,36,40,45,49,55,56,58,63,67,68,71],[4,10,12,17,22,25,29,31,35,40,44,49,51,52,57,62,62,66],[6,9,13,18,21,25,27,31,36,40,46,47,49,54,58,59,62],[3,8,12,16,20,22,26,31,34,40,41,43,48,52,53,57],[5,10,13,17,19,23,28,32,37,39,40,45,50,51,54],[5,9,12,14,19,23,27,33,34,36,41,45,46,49],[4,8,10,14,19,22,28,29,31,36,40,41,45],[4,6,10,15,19,25,26,28,33,37,38,41],[3,7,11,15,21,22,24,29,33,34,37],[5,9,13,19,20,22,27,31,32,35],[5,9,15,16,18,23,27,28,31],[4,10,11,13,18,22,23,26],[6,7,9,14,18,19,23],[2,3,8,13,14,17],[2,7,11,12,16],[5,10,11,14],[5,6,9],[1,5],[4]]},{"s":["蘇澳新","永樂","東澳","南澳","武塔","漢本","和平","和仁","崇德","新城","景美","北埔","花蓮"],"t":[[6,11,19,23,36,40,48,58,64,69,75,80],[6,14,18,31,35,43,53,58,64,70,75],[8,12,25,29,37,47,53,58,64,69],[4,17,21,29,39,45,50,56,61],[13,18,26,36,41,46,53,57],[5,13,23,28,33,40,44],[8,18,24,29,35,40],[10,16,21,28,32],[6,11,18,22],[6,12,17],[7,12],[5]]},{"s":["花蓮","吉安","志學","平和","壽豐","豐田","林榮新光","南平","鳳林","萬榮","光復","大富","富源","瑞穗","三民","玉里","東里","東竹","富里","池上","海端","關山","瑞和","瑞源","鹿野","山里","臺東"],"t":[[4,13,16,18,20,27,29,33,38,43,51,54,63,73,83,90,96,102,109,115,121,129,132,137,143,151],[9,12,14,17,23,25,29,34,40,47,51,60,69,80,87,93,99,106,111,118,125,128,134,140,148],[3,5,8,14,16,21,26,31,39,42,51,60,71,78,84,90,97,103,109,117,119,125,131,139],[2,5,11,13,18,23,28,36,39,48,57,68,75,81,87,94,100,106,114,116,122,128,136],[3,9,12,16,21,26,34,37,46,56,66,73,79,85,92,98,104,112,114,120,126,134],[7,9,13,18,24,31,34,43,53,64,70,76,82,89,95,101,109,112,117,123,131],[3,7,12,17,25,28,37,47,57,64,70,76,83,89,95,103,105,111,117,125],[5,10,15,23,26,35,44,55,62,68,74,81,87,93,101,103,109,115,123],[5,11,18,22,31,40,51,58,64,70,77,82,89,96,99,105,111,119],[6,14,17,26,35,46,53,59,65,72,77,84,91,94,100,106,114],[8,11,20,30,40,47,53,59,66,72,78,86,89,94,100,108],[4,13,22,33,40,46,52,59,64,71,78,81,87,93,101],[10,19,30,37,43,49,55,61,68,75,78,83,89,98],[10,21,27,33,40,46,52,59,66,69,74,80,89],[11,18,24,30,37,43,49,57,59,65,71,79],[7,13,19,26,32,38,46,49,54,60,68],[6,13,19,25,32,39,42,47,53,62],[7,13,19,26,33,36,41,47,56],[7,13,19,27,30,35,41,49],[6,13,20,23,28,34,43],[7,14,17,23,29,37],[8,11,16,22,30],[3,9,15,23],[6,12,20],[7,15],[9]]},{"s":["二水","源泉","濁水","龍泉","集集","水里","車埕"],"t":[[3,11,16,20,28,30],[8,13,17,25,27],[5,10,17,19],[5,12,14],[8,10],[3]]}];
+
+      const TRACKS = [[["基隆",0.0],["三坑",1.5],["八堵",3.9],["七堵",6.2],["百福",8.9],["五堵",11.9],["汐止",13.3],["汐科",14.6],["南港",19.3],["松山",22.1],["臺北",28.5],["萬華",31.3],["板橋",35.7],["浮洲",38.1],["樹林",41.1],["南樹林",43.1],["山佳",45.0],["鶯歌",49.4],["鳳鳴",54.4],["桃園",57.6],["內壢",63.5],["中壢",67.5],["埔心",73.3],["楊梅",77.3],["富岡",84.1],["新富",85.8],["北湖",87.3],["湖口",89.8],["新豐",96.0],["竹北",100.8],["北新竹",105.2],["新竹",106.6],["三姓橋",111.4],["香山",114.6],["崎頂",120.8],["竹南",125.3],["造橋",130.7],["豐富",136.6],["苗栗",140.6],["南勢",147.2],["銅鑼",151.4],["三義",158.8],["泰安",169.7],["后里",172.3],["豐原",179.0],["栗林",181.6],["潭子",184.1],["頭家厝",186.0],["松竹",187.7],["太原",189.5],["精武",191.2],["臺中",193.1],["五權",195.3],["大慶",197.4],["烏日",200.5],["新烏日",201.4],["成功",203.8],["彰化",210.9],["花壇",217.5],["大村",222.1],["員林",225.6],["永靖",229.1],["社頭",232.8],["田中",237.1],["二水",242.9],["林內",251.0],["石榴",255.8],["斗六",260.6],["斗南",268.2],["石龜",272.1],["大林",276.7],["民雄",282.5],["嘉北",289.2],["嘉義",291.8],["水上",298.4],["南靖",301.0],["後壁",307.0],["新營",314.7],["柳營",318.0],["林鳳營",321.9],["隆田",327.4],["拔林",329.6],["善化",334.2],["南科",337.1],["新市",341.8],["永康",346.8],["大橋",350.5],["臺南",353.2],["保安",360.8],["仁德",362.2],["中洲",364.7],["大湖",367.6],["路竹",370.6],["岡山",378.4],["橋頭",382.0],["楠梓",386.2],["新左營",391.3],["左營",393.3],["內惟",394.4],["美術館",396.1],["鼓山",397.3],["三塊厝",399.0],["高雄",399.9]],[["八堵",0.0],["暖暖",1.6],["四腳亭",3.9],["瑞芳",8.9],["猴硐",13.5],["三貂嶺",16.0],["牡丹",19.5],["雙溪",22.9],["貢寮",28.2],["福隆",32.0],["石城",37.4],["大里",40.1],["大溪",44.8],["龜山",49.4],["外澳",52.9],["頭城",56.6],["頂埔",58.8],["礁溪",62.9],["四城",67.6],["宜蘭",71.3],["二結",77.1],["中里",78.3],["羅東",80.1],["冬山",85.1],["新馬",89.3],["蘇澳新",90.2],["永樂",95.4],["東澳",101.1],["南澳",109.1],["武塔",112.8],["漢本",125.7],["和平",130.1],["和仁",138.0],["崇德",148.0],["新城",153.3],["景美",158.6],["北埔",165.1],["花蓮",169.7],["吉安",173.2],["志學",182.0],["平和",185.0],["壽豐",186.8],["豐田",189.6],["林榮新光",195.8],["南平",198.0],["鳳林",202.2],["萬榮",207.1],["光復",212.7],["大富",220.2],["富源",223.4],["瑞穗",232.5],["三民",241.9],["玉里",252.7],["東里",259.5],["東竹",265.5],["富里",271.6],["池上",278.4],["海端",284.1],["關山",290.6],["瑞和",298.1],["瑞源",300.8],["鹿野",306.3],["山里",312.4],["臺東",320.6]],[["竹南",0.0],["談文",4.5],["大山",11.3],["後龍",15.0],["龍港",18.6],["白沙屯",26.7],["新埔",29.8],["通霄",35.6],["苑裡",41.7],["日南",49.4],["大甲",54.1],["臺中港",59.3],["清水",65.3],["沙鹿",68.5],["龍井",73.1],["大肚",78.1],["追分",83.1],["彰化",90.3]],[["高雄",0.0],["民族",1.3],["科工",2.4],["正義",4.2],["鳳山",5.5],["後庄",9.4],["九曲堂",13.6],["六塊厝",18.6],["屏東",20.9],["歸來",23.5],["麟洛",25.8],["西勢",28.2],["竹田",31.9],["潮州",35.9],["崁頂",40.8],["南州",43.2],["鎮安",47.0],["林邊",50.1],["佳冬",54.0],["東海",57.1],["枋寮",61.2]],[["枋寮",0.0],["加祿",5.3],["內獅",8.8],["枋山",13.6],["枋野",20.5],["古莊",40.4],["大武",43.8],["瀧溪",55.5],["金崙",63.9],["太麻里",74.8],["知本",86.5],["康樂",93.6],["臺東",98.1]],[["二水",0.0],["源泉",3.0],["濁水",10.8],["龍泉",15.7],["集集",20.0],["水里",27.4],["車埕",29.6]],[["蘇澳新",0.0],["蘇澳",3.4]]];
+
+      const ZHUYIN_MAP = {
+        "基隆":"ㄐㄌ","三坑":"ㄙㄎ","八堵":"ㄅㄉ","七堵":"ㄑㄉ","百福":"ㄅㄈ","五堵":"ㄨㄉ","汐止":"ㄒㄓ","汐科":"ㄒㄎ",
+        "南港":"ㄋㄍ","松山":"ㄙㄕ","臺北":"ㄊㄅ","萬華":"ㄨㄏ","板橋":"ㄅㄑ","浮洲":"ㄈㄓ","樹林":"ㄕㄌ","南樹林":"ㄋㄕㄌ",
+        "山佳":"ㄕㄐ","鶯歌":"ㄧㄍ","鳳鳴":"ㄈㄇ","桃園":"ㄊㄩ","內壢":"ㄋㄌ","中壢":"ㄓㄌ","埔心":"ㄆㄒ","楊梅":"ㄧㄇ",
+        "富岡":"ㄈㄍ","新富":"ㄒㄈ","北湖":"ㄅㄏ","湖口":"ㄏㄎ","新豐":"ㄒㄈ","竹北":"ㄓㄅ","北新竹":"ㄅㄒㄓ","新竹":"ㄒㄓ",
+        "三姓橋":"ㄙㄒㄑ","香山":"ㄒㄕ","崎頂":"ㄑㄉ","竹南":"ㄓㄋ","造橋":"ㄗㄑ","豐富":"ㄈㄈ","苗栗":"ㄇㄌ","南勢":"ㄋㄕ",
+        "銅鑼":"ㄊㄌ","三義":"ㄙㄧ","泰安":"ㄊㄢ","后里":"ㄏㄌ","豐原":"ㄈㄩ","栗林":"ㄌㄌ","潭子":"ㄊㄗ","頭家厝":"ㄊㄐㄘ",
+        "松竹":"ㄙㄓ","太原":"ㄊㄩ","精武":"ㄐㄨ","臺中":"ㄊㄓ","五權":"ㄨㄑ","大慶":"ㄉㄑ","烏日":"ㄨㄖ","新烏日":"ㄒㄨㄖ",
+        "成功":"ㄔㄍ","談文":"ㄊㄨ","大山":"ㄉㄕ","後龍":"ㄏㄌ","龍港":"ㄌㄍ","白沙屯":"ㄅㄕㄊ","新埔":"ㄒㄆ","通霄":"ㄊㄒ",
+        "苑裡":"ㄩㄌ","日南":"ㄖㄋ","大甲":"ㄉㄐ","臺中港":"ㄊㄓㄍ","清水":"ㄑㄕ","沙鹿":"ㄕㄌ","龍井":"ㄌㄐ","大肚":"ㄉㄉ",
+        "追分":"ㄓㄈ","彰化":"ㄓㄏ","花壇":"ㄏㄊ","大村":"ㄉㄘ","員林":"ㄩㄌ","永靖":"ㄩㄐ","社頭":"ㄕㄊ","田中":"ㄊㄓㄊㄧㄢ",
+        "二水":"ㄦㄕ","林內":"ㄌㄋ","石榴":"ㄕㄌ","斗六":"ㄉㄌ","斗南":"ㄉㄋ","石龜":"ㄕㄍ","大林":"ㄉㄌ","民雄":"ㄇㄒ",
+        "嘉北":"ㄐㄅ","嘉義":"ㄐㄧ","水上":"ㄕㄕ","南靖":"ㄋㄐ","後壁":"ㄏㄅ","新營":"ㄒㄧ","柳營":"ㄌㄧ","林鳳營":"ㄌㄈㄧ",
+        "隆田":"ㄌㄊ","拔林":"ㄅㄌ","善化":"ㄕㄏ","南科":"ㄋㄎ","新市":"ㄒㄕ","永康":"ㄩㄎ","大橋":"ㄉㄑ","臺南":"ㄊㄋ",
+        "保安":"ㄅㄢ","仁德":"ㄖㄉ","中洲":"ㄓㄓ","大湖":"ㄉㄏ","路竹":"ㄌㄓ","岡山":"ㄍㄕ","橋頭":"ㄑㄊ","楠梓":"ㄋㄗ",
+        "新左營":"ㄒㄗㄧ","左營":"ㄗㄧ","內惟":"ㄋㄨ","美術館":"ㄇㄕㄍ","鼓山":"ㄍㄕ","三塊厝":"ㄙㄎㄘ","高雄":"ㄍㄒ","民族":"ㄇㄗ",
+        "科工":"ㄎㄍ","正義":"ㄓㄧ","鳳山":"ㄈㄕ","後庄":"ㄏㄓ","九曲堂":"ㄐㄑㄊ","六塊厝":"ㄌㄎㄘ","屏東":"ㄆㄉ","歸來":"ㄍㄌ",
+        "麟洛":"ㄌㄌ","西勢":"ㄒㄕ","竹田":"ㄓㄊ","潮州":"ㄔㄓ","崁頂":"ㄎㄉ","南州":"ㄋㄓ","鎮安":"ㄓㄢ","林邊":"ㄌㄅ",
+        "佳冬":"ㄐㄉ","東海":"ㄉㄏ","枋寮":"ㄈㄌ","加祿":"ㄐㄌ","內獅":"ㄋㄕ","枋山":"ㄈㄕ","枋野":"ㄈㄧ","古莊":"ㄍㄓ",
+        "大武":"ㄉㄨ","瀧溪":"ㄌㄒ","金崙":"ㄐㄌ","太麻里":"ㄊㄇㄌ","知本":"ㄓㄅ","康樂":"ㄎㄌ","臺東":"ㄊㄉ","暖暖":"ㄋㄋ",
+        "四腳亭":"ㄙㄐㄊ","瑞芳":"ㄖㄈ","猴硐":"ㄏㄉ","三貂嶺":"ㄙㄉㄌ","牡丹":"ㄇㄉ","雙溪":"ㄕㄒ","貢寮":"ㄍㄌ","福隆":"ㄈㄌ",
+        "石城":"ㄕㄔ","大里":"ㄉㄌ","大溪":"ㄉㄒ","龜山":"ㄍㄕ","外澳":"ㄨㄠ","頭城":"ㄊㄔ","頂埔":"ㄉㄆ","礁溪":"ㄐㄒ",
+        "四城":"ㄙㄔ","宜蘭":"ㄧㄌ","二結":"ㄦㄐ","中里":"ㄓㄌ","羅東":"ㄌㄉ","冬山":"ㄉㄕ","新馬":"ㄒㄇ","蘇澳新":"ㄙㄠㄒ",
+        "蘇澳":"ㄙㄠ","永樂":"ㄩㄌ","東澳":"ㄉㄠ","南澳":"ㄋㄠ","武塔":"ㄨㄊ","漢本":"ㄏㄅ","和平":"ㄏㄆ","和仁":"ㄏㄖ",
+        "崇德":"ㄔㄉ","新城":"ㄒㄔ","景美":"ㄐㄇ","北埔":"ㄅㄆ","花蓮":"ㄏㄌ","吉安":"ㄐㄢ","志學":"ㄓㄒ","平和":"ㄆㄏ",
+        "壽豐":"ㄕㄈ","豐田":"ㄈㄊ","林榮新光":"ㄌㄖㄒㄍ","南平":"ㄋㄆ","鳳林":"ㄈㄌ","萬榮":"ㄨㄖ","光復":"ㄍㄈ","大富":"ㄉㄈ",
+        "富源":"ㄈㄩ","瑞穗":"ㄖㄙ","三民":"ㄙㄇ","玉里":"ㄩㄌ","東里":"ㄉㄌ","東竹":"ㄉㄓ","富里":"ㄈㄌ","池上":"ㄔㄕ",
+        "海端":"ㄏㄉ","關山":"ㄍㄕ","瑞和":"ㄖㄏ","瑞源":"ㄖㄩ","鹿野":"ㄌㄧ","山里":"ㄕㄌ","源泉":"ㄩㄑ","濁水":"ㄓㄕ",
+        "龍泉":"ㄌㄑ","集集":"ㄐㄐ","水里":"ㄕㄌ","車埕":"ㄔㄔ"
+      };
+
+      const STATION_ALIASES = { "科工館": "科工" };
+
+      const STATIONS = [];
+      const STATION_INDEX = new Map();
+      SEGMENTS.forEach((seg, segIdx) => {
+        seg.s.forEach((name) => {
+          let st = STATION_INDEX.get(name);
+          if (!st) {
+            st = { name, segIndices: [], zhuyin: ZHUYIN_MAP[name] || "" };
+            STATIONS.push(st);
+            STATION_INDEX.set(name, st);
+          }
+          st.segIndices.push(segIdx);
+        });
+      });
+
+      // Build undirected weighted graph (0.1 km units as integers to avoid float drift)
+      const ADJ = new Map();
+      TRACKS.forEach((trk) => {
+        for (let i = 0; i < trk.length - 1; i++) {
+          const [a, ma] = trk[i];
+          const [b, mb] = trk[i + 1];
+          const w10 = Math.round(Math.abs(mb - ma) * 10);
+          if (!ADJ.has(a)) ADJ.set(a, []);
+          if (!ADJ.has(b)) ADJ.set(b, []);
+          ADJ.get(a).push([b, w10]);
+          ADJ.get(b).push([a, w10]);
+        }
+      });
+
+      function normalizeStationText(raw) {
+        const s = (raw || "").trim().replace(/台/g, "臺");
+        return STATION_ALIASES[s] || s;
+      }
+
+      function resolveCanonicalStation(raw) {
+        const norm = normalizeStationText(raw);
+        return STATION_INDEX.has(norm) ? norm : null;
+      }
+
+      function segmentDist(segIdx, nameA, nameB) {
+        const seg = SEGMENTS[segIdx];
+        const i = seg.s.indexOf(nameA);
+        const j = seg.s.indexOf(nameB);
+        if (i === -1 || j === -1) return null;
+        if (i === j) return 0;
+        const lo = Math.min(i, j);
+        const hi = Math.max(i, j);
+        return seg.t[lo][hi - lo - 1];
+      }
+
+      function shortestGraphKm(start, end) {
+        if (!ADJ.has(start) || !ADJ.has(end)) return null;
+        const dist = new Map([[start, 0]]);
+        const visited = new Set();
+        while (true) {
+          let u = null;
+          let best = Infinity;
+          for (const [node, d] of dist) {
+            if (!visited.has(node) && d < best) {
+              best = d;
+              u = node;
+            }
+          }
+          if (u === null) return null;
+          if (u === end) return Math.ceil(best / 10);
+          visited.add(u);
+          for (const [v, w10] of ADJ.get(u)) {
+            if (visited.has(v)) continue;
+            const nd = best + w10;
+            if (nd < (dist.get(v) ?? Infinity)) dist.set(v, nd);
+          }
+        }
+      }
+
+      function lookupDistance(rawA, rawB) {
+        const a = resolveCanonicalStation(rawA);
+        const b = resolveCanonicalStation(rawB);
+        if (!a || !b) return { km: null, mode: "unknown", detail: "" };
+        if (a === b) return { km: 0, mode: "same", detail: "同站" };
+
+        const stA = STATION_INDEX.get(a);
+        const stB = STATION_INDEX.get(b);
+
+        for (const sA of stA.segIndices) {
+          if (stB.segIndices.includes(sA)) {
+            return { km: segmentDist(sA, a, b), mode: "exact", detail: "表列精確里程" };
+          }
+        }
+
+        const km = shortestGraphKm(a, b);
+        if (km !== null) {
+          return { km, mode: "cross", detail: "跨區段營業里程無條件進位" };
+        }
+        return { km: null, mode: "unknown", detail: "" };
+      }
+
+      function searchStations(rawQuery) {
+        const q = normalizeStationText(rawQuery);
+        if (!q) return STATIONS.slice();
+        const isZhuyin = /[\u3105-\u3129]/.test(q);
+        const prefix = [];
+        const contains = [];
+        for (const st of STATIONS) {
+          if (st.name.startsWith(q)) prefix.push(st);
+          else if (st.name.includes(q)) contains.push(st);
+          else if (isZhuyin && st.zhuyin.includes(q)) contains.push(st);
+        }
+        return [...prefix, ...contains];
+      }
+
+      const STORAGE_KEY = "tra_freight_table_v2";
+      const INITIAL_ROW_COUNT = 8;
+
+      function createEmptyRow() {
+        return { station: "", attachLoaded: "", attachEmpty: "", detachLoaded: "", detachEmpty: "", manualKm: null };
+      }
+
+      let rows = Array.from({ length: INITIAL_ROW_COUNT }, createEmptyRow);
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            rows = parsed.map(r => ({ ...createEmptyRow(), ...r }));
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+        } catch (_) {}
+      }
+
+      function parseNonNegInt(val) {
+        if (val === "" || val === null || val === undefined) return 0;
+        const n = parseInt(String(val), 10);
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      }
+
+      function isRowActive(row) {
+        return (
+          row.station.trim() !== "" ||
+          row.attachLoaded !== "" ||
+          row.attachEmpty !== "" ||
+          row.detachLoaded !== "" ||
+          row.detachEmpty !== "" ||
+          row.manualKm !== null
+        );
+      }
+
+      function computeReport() {
+        const computedRows = [];
+        let runningLoaded = 0;
+        let runningEmpty = 0;
+        let lastActiveStation = null;
+        let activeCount = 0;
+
+        let sumAttachLoaded = 0;
+        let sumAttachEmpty = 0;
+        let sumDetachLoaded = 0;
+        let sumDetachEmpty = 0;
+        let sumDist = 0;
+        let sumCarKmLoaded = 0;
+        let sumCarKmEmpty = 0;
+        const errors = [];
+
+        rows.forEach((row, idx) => {
+          const active = isRowActive(row);
+          if (!active) {
+            computedRows.push({
+              idx, active: false, isFirst: false,
+              diffLoaded: null, diffEmpty: null,
+              autoDist: null, effectiveKm: null, distDetail: "", isManualKm: false,
+              carKmLoaded: null, carKmEmpty: null,
+              hasNegativeLoaded: false, hasNegativeEmpty: false, prevStation: lastActiveStation
+            });
+            return;
+          }
+
+          activeCount++;
+          const isFirst = activeCount === 1;
+          const aL = parseNonNegInt(row.attachLoaded);
+          const aE = parseNonNegInt(row.attachEmpty);
+          const dL = parseNonNegInt(row.detachLoaded);
+          const dE = parseNonNegInt(row.detachEmpty);
+
+          sumAttachLoaded += aL;
+          sumAttachEmpty += aE;
+          sumDetachLoaded += dL;
+          sumDetachEmpty += dE;
+
+          const stationName = row.station.trim();
+          let diffLoaded = null;
+          let diffEmpty = null;
+          let autoDist = null;
+          let effectiveKm = null;
+          let distDetail = "";
+          let isManualKm = false;
+          let carKmLoaded = null;
+          let carKmEmpty = null;
+          const prevStation = lastActiveStation;
+
+          if (!isFirst) {
+            diffLoaded = runningLoaded;
+            diffEmpty = runningEmpty;
+
+            if (prevStation && stationName) {
+              const res = lookupDistance(prevStation, stationName);
+              autoDist = res.km;
+              distDetail = res.detail;
+            }
+
+            if (row.manualKm !== null && row.manualKm !== "" && Number.isFinite(Number(row.manualKm))) {
+              effectiveKm = Math.max(0, Number(row.manualKm));
+              isManualKm = true;
+            } else {
+              effectiveKm = autoDist;
+            }
+
+            if (effectiveKm !== null) {
+              sumDist += effectiveKm;
+              carKmLoaded = diffLoaded * effectiveKm;
+              carKmEmpty = diffEmpty * effectiveKm;
+              sumCarKmLoaded += carKmLoaded;
+              sumCarKmEmpty += carKmEmpty;
+            } else if (prevStation && stationName) {
+              errors.push(`「${prevStation} → ${stationName}」不在內建 220 站表內，可直接點擊里程格手動輸入。`);
+            }
+          }
+
+          const outLoaded = (isFirst ? 0 : runningLoaded) + aL - dL;
+          const outEmpty = (isFirst ? 0 : runningEmpty) + aE - dE;
+          const hasNegativeLoaded = outLoaded < 0;
+          const hasNegativeEmpty = outEmpty < 0;
+
+          if (hasNegativeLoaded) errors.push(`第 ${idx + 1} 列（${stationName || "未填站名"}）摘下重車超過現有車數。`);
+          if (hasNegativeEmpty) errors.push(`第 ${idx + 1} 列（${stationName || "未填站名"}）摘下空車超過現有車數。`);
+
+          runningLoaded = outLoaded;
+          runningEmpty = outEmpty;
+          if (stationName) lastActiveStation = stationName;
+
+          computedRows.push({
+            idx, active: true, isFirst,
+            diffLoaded, diffEmpty,
+            autoDist, effectiveKm, distDetail, isManualKm,
+            carKmLoaded, carKmEmpty,
+            hasNegativeLoaded, hasNegativeEmpty, prevStation
+          });
+        });
+
+        return {
+          rows: computedRows,
+          activeCount,
+          sumAttachLoaded, sumAttachEmpty,
+          sumDetachLoaded, sumDetachEmpty,
+          sumDist, sumCarKmLoaded, sumCarKmEmpty,
+          errors
+        };
+      }
+
+      const els = {
+        tbody: document.getElementById("station-tbody"),
+        dropdown: document.getElementById("station-dropdown"),
+        sumCol1: document.getElementById("sum-col1"),
+        sumCol2: document.getElementById("sum-col2"),
+        sumCol3: document.getElementById("sum-col3"),
+        sumCol4: document.getElementById("sum-col4"),
+        sumCol7: document.getElementById("sum-col7"),
+        sumCol8: document.getElementById("sum-col8"),
+        sumCol9: document.getElementById("sum-col9"),
+        validationBanner: document.getElementById("validation-banner")
+      };
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => (
+          { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+        ));
+      }
+
+      function formatInt(n) {
+        return n === null || n === undefined ? "" : Number(n).toLocaleString("en-US");
+      }
+
+      function highlightMatch(name, rawQuery) {
+        const q = normalizeStationText(rawQuery);
+        if (!q || /[\u3105-\u3129]/.test(q)) return escapeHtml(name);
+        const idx = name.indexOf(q);
+        if (idx === -1) return escapeHtml(name);
+        return (
+          escapeHtml(name.slice(0, idx)) +
+          `<mark class="bg-[var(--primary)]/25 text-[var(--foreground)] font-bold rounded px-0.5">${escapeHtml(name.slice(idx, idx + q.length))}</mark>` +
+          escapeHtml(name.slice(idx + q.length))
+        );
+      }
+
+      let acContext = null;
+      let isComposing = false;
+
+      function positionDropdown(inputEl) {
+        const rect = inputEl.getBoundingClientRect();
+        const dd = els.dropdown;
+        const ddHeight = Math.min(260, dd.scrollHeight || 220);
+        const spaceBelow = window.innerHeight - rect.bottom - 10;
+        const spaceAbove = rect.top - 10;
+
+        let top;
+        if (spaceBelow >= 150 || spaceBelow >= spaceAbove) {
+          top = rect.bottom + 4;
+          dd.style.maxHeight = Math.max(130, Math.min(260, spaceBelow)) + "px";
+        } else {
+          const maxH = Math.max(130, Math.min(260, spaceAbove));
+          dd.style.maxHeight = maxH + "px";
+          top = Math.max(8, rect.top - Math.min(ddHeight, maxH) - 4);
+        }
+
+        const width = Math.max(rect.width, 112);
+        let left = rect.left;
+        if (left + width > window.innerWidth - 8) {
+          left = Math.max(8, window.innerWidth - width - 8);
+        }
+
+        dd.style.top = `${top}px`;
+        dd.style.left = `${left}px`;
+        dd.style.width = `${width}px`;
+      }
+
+      function closeDropdown() {
+        els.dropdown.classList.add("hidden");
+        els.dropdown.innerHTML = "";
+        acContext = null;
+      }
+
+      function openDropdown({ inputEl, query, prevStation, onSelect }) {
+        const items = searchStations(query);
+        acContext = { inputEl, onSelect, prevStation, items, activeIndex: items.length > 0 ? 0 : -1 };
+
+        if (items.length === 0) {
+          els.dropdown.innerHTML = `
+            <div class="px-3 py-2 text-xs text-center text-[var(--muted-foreground)]">
+              查無車站
+            </div>
+          `;
+        } else {
+          els.dropdown.innerHTML = items.map((st, idx) => `
+            <div class="dropdown-item ${idx === 0 ? "is-active" : ""} px-3 py-2 text-center text-sm font-medium text-[var(--foreground)] border-b border-[var(--card-border)] last:border-b-0"
+                 role="option" data-ac-idx="${idx}">
+              ${highlightMatch(st.name, query)}
+            </div>
+          `).join("");
+        }
+
+        els.dropdown.classList.remove("hidden");
+        positionDropdown(inputEl);
+      }
+
+      function updateDropdownActive(nextIdx) {
+        if (!acContext || acContext.items.length === 0) return;
+        const len = acContext.items.length;
+        acContext.activeIndex = ((nextIdx % len) + len) % len;
+        els.dropdown.querySelectorAll("[data-ac-idx]").forEach((node, i) => {
+          node.classList.toggle("is-active", i === acContext.activeIndex);
+          if (i === acContext.activeIndex) node.scrollIntoView({ block: "nearest" });
+        });
+      }
+
+      els.dropdown.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        const itemEl = e.target.closest("[data-ac-idx]");
+        if (!itemEl || !acContext) return;
+        const selected = acContext.items[parseInt(itemEl.dataset.acIdx, 10)];
+        if (selected) {
+          const cb = acContext.onSelect;
+          closeDropdown();
+          cb(selected.name);
+        }
+      });
+
+      window.addEventListener("resize", () => { if (acContext) positionDropdown(acContext.inputEl); });
+      window.addEventListener("scroll", () => { if (acContext) positionDropdown(acContext.inputEl); }, true);
+      document.addEventListener("mousedown", (e) => {
+        if (acContext && !els.dropdown.contains(e.target) && e.target !== acContext.inputEl) closeDropdown();
+      });
+
+      function rowTemplate(row, idx) {
+        return `
+          <tr data-row="${idx}">
+            <td class="sticky-col p-0">
+              <input type="text" data-field="station" data-row="${idx}"
+                value="${escapeHtml(row.station)}"
+                placeholder="${idx === 0 ? "起站" : "站名"}"
+                autocomplete="off" aria-label="第 ${idx + 1} 列站名"
+                class="cell-input px-1.5 py-1.5 text-center font-medium text-sm" />
+            </td>
+            <td class="p-0"><input type="number" inputmode="numeric" min="0" step="1" data-field="attachLoaded" data-row="${idx}" value="${escapeHtml(row.attachLoaded)}" aria-label="第 ${idx + 1} 列連掛重車" class="cell-input px-1 py-1.5 text-center tabular-nums font-medium" /></td>
+            <td class="p-0"><input type="number" inputmode="numeric" min="0" step="1" data-field="attachEmpty" data-row="${idx}" value="${escapeHtml(row.attachEmpty)}" aria-label="第 ${idx + 1} 列連掛空車" class="cell-input px-1 py-1.5 text-center tabular-nums font-medium" /></td>
+            <td class="p-0"><input type="number" inputmode="numeric" min="0" step="1" data-field="detachLoaded" data-row="${idx}" value="${escapeHtml(row.detachLoaded)}" aria-label="第 ${idx + 1} 列摘下重車" class="cell-input px-1 py-1.5 text-center tabular-nums font-medium" /></td>
+            <td class="p-0"><input type="number" inputmode="numeric" min="0" step="1" data-field="detachEmpty" data-row="${idx}" value="${escapeHtml(row.detachEmpty)}" aria-label="第 ${idx + 1} 列摘下空車" class="cell-input px-1 py-1.5 text-center tabular-nums font-medium" /></td>
+            <td data-calc="diffLoaded" data-row="${idx}" class="px-1 py-1.5 text-center tabular-nums font-medium bg-[var(--content)]/40"></td>
+            <td data-calc="diffEmpty" data-row="${idx}" class="px-1 py-1.5 text-center tabular-nums font-medium bg-[var(--content)]/40"></td>
+            <td class="p-0 relative bg-[var(--content)]/40">
+              <div class="flex items-center justify-center relative">
+                <input type="number" inputmode="numeric" min="0" step="1" data-field="manualKm" data-row="${idx}" aria-label="第 ${idx + 1} 列各區間里程" class="cell-input px-1 py-1.5 text-center tabular-nums font-semibold" />
+                <button type="button" data-action="reset-km" data-row="${idx}" title="恢復表列里程"
+                  class="hidden absolute right-0.5 top-0.5 text-xs px-0.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">↺</button>
+              </div>
+            </td>
+            <td data-calc="carKmLoaded" data-row="${idx}" class="px-1.5 py-1.5 text-right tabular-nums font-semibold bg-[var(--content)]/40"></td>
+            <td data-calc="carKmEmpty" data-row="${idx}" class="px-1.5 py-1.5 text-right tabular-nums font-semibold bg-[var(--content)]/40"></td>
+          </tr>
+        `;
+      }
+
+      function buildTableRowsDOM() {
+        els.tbody.innerHTML = rows.map((r, i) => rowTemplate(r, i)).join("");
+      }
+
+      function ensureTrailingBlankRow(rowIdx) {
+        if (rowIdx === rows.length - 1 && isRowActive(rows[rowIdx])) {
+          rows.push(createEmptyRow());
+          const newIdx = rows.length - 1;
+          const temp = document.createElement("tbody");
+          temp.innerHTML = rowTemplate(rows[newIdx], newIdx);
+          els.tbody.appendChild(temp.firstElementChild);
+        }
+      }
+
+      function getPreviousStation(rowIdx) {
+        for (let i = rowIdx - 1; i >= 0; i--) {
+          const s = rows[i].station.trim();
+          if (s) return s;
+        }
+        return null;
+      }
+
+      function updateCalculatedDOM() {
+        const result = computeReport();
+
+        result.rows.forEach((cr) => {
+          const rowEl = els.tbody.querySelector(`tr[data-row="${cr.idx}"]`);
+          if (!rowEl) return;
+
+          const diffLEl = rowEl.querySelector(`[data-calc="diffLoaded"]`);
+          const diffEEl = rowEl.querySelector(`[data-calc="diffEmpty"]`);
+          const kmInput = rowEl.querySelector(`input[data-field="manualKm"]`);
+          const resetKmBtn = rowEl.querySelector(`button[data-action="reset-km"]`);
+          const kmLEl = rowEl.querySelector(`[data-calc="carKmLoaded"]`);
+          const kmEEl = rowEl.querySelector(`[data-calc="carKmEmpty"]`);
+          const detachLInput = rowEl.querySelector(`input[data-field="detachLoaded"]`);
+          const detachEInput = rowEl.querySelector(`input[data-field="detachEmpty"]`);
+
+          detachLInput.classList.toggle("is-error", cr.hasNegativeLoaded);
+          detachEInput.classList.toggle("is-error", cr.hasNegativeEmpty);
+
+          if (!cr.active || cr.isFirst) {
+            diffLEl.textContent = "";
+            diffEEl.textContent = "";
+            if (document.activeElement !== kmInput) kmInput.value = "";
+            kmInput.disabled = cr.isFirst;
+            kmInput.placeholder = "";
+            kmInput.title = "";
+            kmInput.classList.remove("is-manual-km");
+            resetKmBtn.classList.add("hidden");
+            kmLEl.textContent = "";
+            kmEEl.textContent = "";
+            return;
+          }
+
+          kmInput.disabled = false;
+          diffLEl.textContent = cr.diffLoaded > 0 ? formatInt(cr.diffLoaded) : (cr.diffEmpty > 0 ? "0" : "");
+          diffEEl.textContent = cr.diffEmpty > 0 ? formatInt(cr.diffEmpty) : (cr.diffLoaded > 0 ? "0" : "");
+
+          if (document.activeElement !== kmInput) {
+            kmInput.value = cr.effectiveKm !== null ? String(cr.effectiveKm) : "";
+          }
+          kmInput.placeholder = cr.effectiveKm === null && cr.prevStation && rows[cr.idx].station ? "手填" : "";
+          kmInput.classList.toggle("is-manual-km", cr.isManualKm);
+          kmInput.title = cr.isManualKm
+            ? (cr.autoDist !== null ? `已手動覆寫（表列：${cr.autoDist} km）` : "手動里程")
+            : (cr.distDetail || "");
+          resetKmBtn.classList.toggle("hidden", !(cr.isManualKm && cr.autoDist !== null));
+
+          const showKm = cr.diffLoaded > 0 || cr.diffEmpty > 0;
+          kmLEl.textContent = cr.carKmLoaded !== null && showKm ? formatInt(cr.carKmLoaded) : "";
+          kmEEl.textContent = cr.carKmEmpty !== null && showKm ? formatInt(cr.carKmEmpty) : "";
+        });
+
+        const hasAny = result.activeCount > 0;
+        els.sumCol1.textContent = hasAny && result.sumAttachLoaded > 0 ? formatInt(result.sumAttachLoaded) : "";
+        els.sumCol2.textContent = hasAny && result.sumAttachEmpty > 0 ? formatInt(result.sumAttachEmpty) : "";
+        els.sumCol3.textContent = hasAny && result.sumDetachLoaded > 0 ? formatInt(result.sumDetachLoaded) : "";
+        els.sumCol4.textContent = hasAny && result.sumDetachEmpty > 0 ? formatInt(result.sumDetachEmpty) : "";
+        els.sumCol7.textContent = result.sumDist > 0 ? formatInt(result.sumDist) : "";
+        els.sumCol8.textContent = result.sumCarKmLoaded > 0 ? formatInt(result.sumCarKmLoaded) : "";
+        els.sumCol9.textContent = result.sumCarKmEmpty > 0 ? formatInt(result.sumCarKmEmpty) : "";
+
+        if (result.errors.length > 0) {
+          els.validationBanner.className = "mt-2 rounded-lg px-3 py-1.5 text-xs border border-[var(--error)] bg-[var(--error)]/10 text-[var(--error)] space-y-0.5";
+          els.validationBanner.innerHTML = result.errors.map(m => `<div>⚠ ${escapeHtml(m)}</div>`).join("");
+        } else {
+          els.validationBanner.className = "hidden";
+          els.validationBanner.innerHTML = "";
+        }
+
+        saveState();
+      }
+
+      function selectStationForRow(rowIdx, stationName) {
+        rows[rowIdx].station = stationName;
+        rows[rowIdx].manualKm = null;
+        const inputEl = els.tbody.querySelector(`input[data-field="station"][data-row="${rowIdx}"]`);
+        if (inputEl) inputEl.value = stationName;
+        ensureTrailingBlankRow(rowIdx);
+        updateCalculatedDOM();
+        const nextInput = els.tbody.querySelector(`input[data-field="attachLoaded"][data-row="${rowIdx}"]`);
+        if (nextInput) nextInput.focus();
+      }
+
+      els.tbody.addEventListener("compositionstart", () => { isComposing = true; });
+      els.tbody.addEventListener("compositionend", (e) => {
+        isComposing = false;
+        const input = e.target;
+        if (input.dataset.field === "station") {
+          const rowIdx = parseInt(input.dataset.row, 10);
+          rows[rowIdx].station = input.value;
+          openDropdown({
+            inputEl: input,
+            query: input.value,
+            prevStation: getPreviousStation(rowIdx),
+            onSelect: (name) => selectStationForRow(rowIdx, name)
+          });
+          updateCalculatedDOM();
+        }
+      });
+
+      els.tbody.addEventListener("input", (e) => {
+        const input = e.target;
+        const field = input.dataset.field;
+        if (!field) return;
+        const rowIdx = parseInt(input.dataset.row, 10);
+
+        if (field === "station") {
+          rows[rowIdx].station = input.value;
+          rows[rowIdx].manualKm = null;
+          if (!isComposing) {
+            openDropdown({
+              inputEl: input,
+              query: input.value,
+              prevStation: getPreviousStation(rowIdx),
+              onSelect: (name) => selectStationForRow(rowIdx, name)
+            });
+          }
+          ensureTrailingBlankRow(rowIdx);
+          updateCalculatedDOM();
+          return;
+        }
+
+        if (field === "manualKm") {
+          const raw = input.value.trim();
+          rows[rowIdx].manualKm = raw === "" ? null : Math.max(0, parseInt(raw, 10) || 0);
+          updateCalculatedDOM();
+          return;
+        }
+
+        const cleaned = input.value.replace(/[^\d]/g, "");
+        if (input.value !== cleaned) input.value = cleaned;
+        rows[rowIdx][field] = cleaned;
+        ensureTrailingBlankRow(rowIdx);
+        updateCalculatedDOM();
+      });
+
+      els.tbody.addEventListener("focusin", (e) => {
+        const input = e.target;
+        if (input.dataset.field === "station") {
+          const rowIdx = parseInt(input.dataset.row, 10);
+          openDropdown({
+            inputEl: input,
+            query: input.value,
+            prevStation: getPreviousStation(rowIdx),
+            onSelect: (name) => selectStationForRow(rowIdx, name)
+          });
+        }
+      });
+
+      els.tbody.addEventListener("focusout", (e) => {
+        const input = e.target;
+        if (input.dataset.field === "station") {
+          const rowIdx = parseInt(input.dataset.row, 10);
+          const canon = resolveCanonicalStation(input.value);
+          if (canon && canon !== input.value) {
+            rows[rowIdx].station = canon;
+            input.value = canon;
+            updateCalculatedDOM();
+          }
+        }
+      });
+
+      els.tbody.addEventListener("keydown", (e) => {
+        const input = e.target;
+        if (!input.dataset.field) return;
+        const rowIdx = parseInt(input.dataset.row, 10);
+
+        if (input.dataset.field === "station") {
+          if (isComposing) return;
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (!acContext) {
+              openDropdown({
+                inputEl: input,
+                query: input.value,
+                prevStation: getPreviousStation(rowIdx),
+                onSelect: (name) => selectStationForRow(rowIdx, name)
+              });
+            } else {
+              updateDropdownActive(acContext.activeIndex + 1);
+            }
+          } else if (e.key === "ArrowUp" && acContext) {
+            e.preventDefault();
+            updateDropdownActive(acContext.activeIndex - 1);
+          } else if (e.key === "Enter" && acContext && acContext.items.length > 0 && acContext.activeIndex >= 0) {
+            e.preventDefault();
+            const chosen = acContext.items[acContext.activeIndex];
+            closeDropdown();
+            selectStationForRow(rowIdx, chosen.name);
+          } else if (e.key === "Escape") {
+            closeDropdown();
+          }
+          return;
+        }
+
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const order = ["attachLoaded", "attachEmpty", "detachLoaded", "detachEmpty"];
+          const pos = order.indexOf(input.dataset.field);
+          if (pos !== -1 && pos < order.length - 1) {
+            const next = els.tbody.querySelector(`input[data-field="${order[pos + 1]}"][data-row="${rowIdx}"]`);
+            if (next) next.focus();
+          } else {
+            const nextRowStation = els.tbody.querySelector(`input[data-field="station"][data-row="${rowIdx + 1}"]`);
+            if (nextRowStation) nextRowStation.focus();
+          }
+        }
+      });
+
+      els.tbody.addEventListener("click", (e) => {
+        const btn = e.target.closest('button[data-action="reset-km"]');
+        if (!btn) return;
+        rows[parseInt(btn.dataset.row, 10)].manualKm = null;
+        updateCalculatedDOM();
+      });
+
+      document.getElementById("btn-clear").addEventListener("click", () => {
+        rows = Array.from({ length: INITIAL_ROW_COUNT }, createEmptyRow);
+        buildTableRowsDOM();
+        updateCalculatedDOM();
+        const firstStation = els.tbody.querySelector('input[data-field="station"][data-row="0"]');
+        if (firstStation) firstStation.focus();
+      });
+
+      loadSaved();
+      buildTableRowsDOM();
+      updateCalculatedDOM();
+    })();
+  </script>
+</body>
+</html>
