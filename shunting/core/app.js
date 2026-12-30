@@ -9,12 +9,6 @@
     '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
   const ICON_CHECK =
     '<svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-  const ICON_LIST =
-    '<svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>';
-  const ICON_BACK =
-    '<svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
-  const ICON_ARROW_RIGHT =
-    '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
 
   const state = {
     stationId: XY.ACTIVE_STATION_ID || 'station',
@@ -179,24 +173,18 @@
   function renderStationSwitcher() {
     if (!elPopover) return;
     const stations = Array.isArray(window.SHUNTING_STATIONS) ? window.SHUNTING_STATIONS : [];
-    elPopover.innerHTML =
-      stations
-        .map((st) => {
-          const active = st.id === state.stationId;
-          const code = st.code ? `<span class="popover-code">${st.code}</span>` : '';
-          return `
-            <button class="popover-item ${active ? 'active' : ''}" data-station="${st.id}" data-folder="${st.folder}" role="option" aria-selected="${active}" type="button">
-              <span class="popover-label">${code}<span>${st.name}</span></span>
-              <span class="popover-check">${active ? ICON_CHECK : ''}</span>
-            </button>
-          `;
-        })
-        .join('') +
-      `
-        <div class="popover-divider" role="separator"></div>
-        <a class="popover-nav-link" href="../../index.html"><span class="popover-label">${ICON_LIST}<span>所有車站總覽</span></span>${ICON_ARROW_RIGHT}</a>
-        <a class="popover-nav-link" href="../../../index.html"><span class="popover-label">${ICON_BACK}<span>返回 RailKit</span></span>${ICON_ARROW_RIGHT}</a>
-      `;
+    elPopover.innerHTML = stations
+      .map((st) => {
+        const active = st.id === state.stationId;
+        const code = st.code ? `<span class="popover-code">${st.code}</span>` : '';
+        return `
+          <button class="popover-item ${active ? 'active' : ''}" data-station="${st.id}" data-folder="${st.folder}" role="option" aria-selected="${active}" type="button">
+            <span class="popover-label">${code}<span>${st.name}</span></span>
+            <span class="popover-check">${active ? ICON_CHECK : ''}</span>
+          </button>
+        `;
+      })
+      .join('');
 
     elPopover.querySelectorAll('[data-station]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -208,6 +196,98 @@
         if (folder) window.location.href = `../${folder}/index.html`;
       });
     });
+  }
+
+  function resolveRouteTurnoutPositions(swNodes, tMap) {
+    const items = [];
+    for (const n of swNodes) {
+      const info = tMap[n.id];
+      if (!info) continue;
+      const j = XY.toScreen(n.pdfX, n.pdfY, state.orientation);
+      const c0 = XY.toScreen(n.cx != null ? n.cx : n.pdfX, n.cy != null ? n.cy : n.pdfY, state.orientation);
+      items.push({
+        id: n.id,
+        jx: j.x,
+        jy: j.y,
+        x0: c0.x,
+        y0: c0.y,
+        x: c0.x,
+        y: c0.y,
+        r: info.isTrailing ? 8.3 : 6.7,
+      });
+    }
+
+    const pins = [];
+    if (state.startPt) pins.push(XY.toScreen(state.startPt.pdfX, state.startPt.pdfY, state.orientation));
+    if (state.endPt) pins.push(XY.toScreen(state.endPt.pdfX, state.endPt.pdfY, state.orientation));
+
+    const MAX_DISP = 16;
+    for (let iter = 0; iter < 24; iter++) {
+      // Pairwise separation among routed turnouts
+      for (let i = 0; i < items.length; i++) {
+        for (let k = i + 1; k < items.length; k++) {
+          const a = items[i];
+          const b = items[k];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let d = Math.hypot(dx, dy);
+          const minDist = a.r + b.r + 1.6;
+          if (d < minDist) {
+            if (d < 0.01) {
+              dx = 1;
+              dy = 0;
+              d = 1;
+            }
+            const push = (minDist - d) * 0.54;
+            const ux = dx / d;
+            const uy = dy / d;
+            a.x -= ux * push;
+            a.y -= uy * push;
+            b.x += ux * push;
+            b.y += uy * push;
+          }
+        }
+      }
+
+      // Keep clear of start/end pins and gently anchor toward original CAD circle center
+      for (const a of items) {
+        for (const pin of pins) {
+          let dx = a.x - pin.x;
+          let dy = a.y - pin.y;
+          let d = Math.hypot(dx, dy);
+          const minPinDist = a.r + 7.2;
+          if (d < minPinDist) {
+            if (d < 0.01) {
+              dx = a.x0 - a.jx || 1;
+              dy = a.y0 - a.jy || 0;
+              d = Math.hypot(dx, dy) || 1;
+            }
+            const push = (minPinDist - d) * 0.65;
+            a.x += (dx / d) * push;
+            a.y += (dy / d) * push;
+          }
+        }
+
+        // Light spring back toward original position so non-colliding badges stay exact
+        a.x += (a.x0 - a.x) * 0.08;
+        a.y += (a.y0 - a.y) * 0.08;
+
+        // Clamp maximum offset from original CAD position
+        const ox = a.x - a.x0;
+        const oy = a.y - a.y0;
+        const od = Math.hypot(ox, oy);
+        if (od > MAX_DISP) {
+          a.x = a.x0 + (ox / od) * MAX_DISP;
+          a.y = a.y0 + (oy / od) * MAX_DISP;
+        }
+      }
+    }
+
+    const posMap = new Map();
+    for (const a of items) {
+      posMap.set(a.id, { x: a.x, y: a.y });
+    }
+    return posMap;
   }
 
   function render() {
@@ -347,30 +427,32 @@
       }
     }
 
-    // 6. 轉轍器（進路道岔圓內僅顯示「編號 + 放大箭頭」，背向套紅圈）
+    // 6. 轉轍器（進路道岔精簡比例＋自動防重疊微推開，細引線仍指真實交會點）
     const swNodes = Object.values(XY.NODES).filter((n) => n.type === 'turnout');
     swNodes.sort((a, b) => (tMap[a.id] ? 1 : 0) - (tMap[b.id] ? 1 : 0));
+    const adjustedPos = state.route ? resolveRouteTurnoutPositions(swNodes, tMap) : new Map();
 
     for (const n of swNodes) {
       const j = XY.toScreen(n.pdfX, n.pdfY, state.orientation);
-      const c = XY.toScreen(n.cx != null ? n.cx : n.pdfX, n.cy != null ? n.cy : n.pdfY, state.orientation);
+      const baseC = XY.toScreen(n.cx != null ? n.cx : n.pdfX, n.cy != null ? n.cy : n.pdfY, state.orientation);
+      const c = adjustedPos.get(n.id) || baseC;
       const info = tMap[n.id];
 
       const g = el('g', { class: info ? 'turnout-group on-route dir-' + info.openDir : 'turnout-group' });
       g.appendChild(el('line', { x1: j.x, y1: j.y, x2: c.x, y2: c.y, class: 'turnout-stem' }));
-      g.appendChild(el('circle', { cx: j.x, cy: j.y, r: info ? 2.6 : 1.7, class: 'turnout-dot' }));
+      g.appendChild(el('circle', { cx: j.x, cy: j.y, r: info ? 2.2 : 1.6, class: 'turnout-dot' }));
 
       if (info && info.isTrailing) {
-        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 10.6, class: 'trail-ring' }));
-        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 10.6, class: 'trail-pulse' }));
+        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 7.5, class: 'trail-ring' }));
+        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 7.5, class: 'trail-pulse' }));
       }
 
       if (info) {
-        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 8.6, class: 'turnout-circle' }));
-        g.appendChild(el('text', { x: c.x, y: c.y - 2.8, class: 'turnout-id' }, n.label));
-        g.appendChild(el('text', { x: c.x, y: c.y + 3.2, class: 'turnout-dir' }, info.openArrow));
+        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 6.2, class: 'turnout-circle' }));
+        g.appendChild(el('text', { x: c.x, y: c.y - 2.1, class: 'turnout-id' }, n.label));
+        g.appendChild(el('text', { x: c.x, y: c.y + 2.3, class: 'turnout-dir' }, info.openArrow));
       } else {
-        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 5.4, class: 'turnout-circle' }));
+        g.appendChild(el('circle', { cx: c.x, cy: c.y, r: 5.0, class: 'turnout-circle' }));
         g.appendChild(el('text', { x: c.x, y: c.y + 0.3, class: 'turnout-id' }, n.label));
       }
 
@@ -382,7 +464,7 @@
       if (!pt) return;
       const p = XY.toScreen(pt.pdfX, pt.pdfY, state.orientation);
       const g = el('g', { class: cls });
-      g.appendChild(el('circle', { cx: p.x, cy: p.y, r: 8, class: 'pin-circle' }));
+      g.appendChild(el('circle', { cx: p.x, cy: p.y, r: 6.6, class: 'pin-circle' }));
       g.appendChild(el('text', { x: p.x, y: p.y + 0.3, class: 'pin-text' }, text));
       layers.pins.appendChild(g);
     };

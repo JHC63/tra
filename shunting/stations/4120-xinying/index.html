@@ -49,13 +49,18 @@
     </svg>
 
     <div class="brand-wrap">
-      <button id="btnStationQuick" class="brand-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span id="stationBadgeText">新營站</span>
-        <span id="orientationBadge" class="brand-orient">上N下S</span>
-        <svg class="ui-icon brand-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-      <div id="stationPopover" class="station-popover" role="listbox" aria-label="快速切換車站" hidden></div>
+      <a href="../../index.html" class="brand-back" aria-label="返回車站清單" title="返回車站清單">
+        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </a>
+      <div class="brand-switcher">
+        <button id="btnStationQuick" class="brand-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span id="stationBadgeText">新營站</span>
+          <span id="orientationBadge" class="brand-orient">上N下S</span>
+          <svg class="ui-icon brand-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="stationPopover" class="station-popover" role="listbox" aria-label="快速切換車站" hidden></div>
+      </div>
     </div>
 
     <div class="float-actions">

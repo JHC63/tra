@@ -182,12 +182,45 @@ html, body {
   cursor: crosshair;
 }
 
-/* 左上極簡站名快速切換與方位（ANA × JR × SBB 膠囊） */
+/* 左上極簡返回鈕 + 站名快速切換與方位 */
 .brand-wrap {
   position: fixed;
   top: calc(10px + env(safe-area-inset-top));
   left: 12px;
   z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand-back {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--fab-border);
+  background: var(--fab-bg);
+  color: var(--fab-text);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--fab-shadow);
+  transition: border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.brand-back:hover {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.brand-back:active {
+  transform: scale(0.94);
+}
+
+.brand-switcher {
+  position: relative;
 }
 
 .brand-btn {
@@ -251,7 +284,7 @@ html, body {
   position: absolute;
   top: 44px;
   left: 0;
-  min-width: 214px;
+  min-width: 176px;
   padding: 6px;
   border-radius: 12px;
   border: 1px solid var(--border-strong);
@@ -664,7 +697,7 @@ html, body {
 
 .turnout-id {
   fill: var(--sw-text);
-  font-size: 5.6px;
+  font-size: 5.2px;
   font-weight: 800;
   text-anchor: middle;
   dominant-baseline: central;
@@ -673,13 +706,13 @@ html, body {
 
 .on-route .turnout-circle {
   stroke: #0f172a;
-  stroke-width: 1.3;
+  stroke-width: 1.05;
 }
 
 [data-theme="dark"] .on-route .turnout-circle,
 [data-theme="ep"] .on-route .turnout-circle {
   stroke: #ffffff;
-  stroke-width: 1.5;
+  stroke-width: 1.2;
 }
 
 .dir-straight .turnout-circle { fill: var(--dir-straight); }
@@ -719,12 +752,12 @@ html, body {
 }
 
 .on-route .turnout-id {
-  font-size: 5.3px;
+  font-size: 4.5px;
   font-weight: 900;
 }
 
 .turnout-dir {
-  font-size: 6.8px;
+  font-size: 5.5px;
   font-weight: 900;
   text-anchor: middle;
   dominant-baseline: central;
@@ -734,33 +767,33 @@ html, body {
 .trail-ring {
   fill: none;
   stroke: var(--danger-ring);
-  stroke-width: 2.2;
+  stroke-width: 1.55;
   pointer-events: none;
 }
 
 .trail-pulse {
   fill: none;
   stroke: var(--danger-ring);
-  stroke-width: 1.6;
+  stroke-width: 1.25;
   animation: trailPulse 1.25s ease-out infinite;
   pointer-events: none;
 }
 
 @keyframes trailPulse {
-  0% { r: 10; opacity: 0.95; }
-  100% { r: 18; opacity: 0; }
+  0% { r: 7.5; opacity: 0.9; }
+  100% { r: 12.2; opacity: 0; }
 }
 
 /* 起終圖釘 */
 .pin-circle {
   stroke: #ffffff;
-  stroke-width: 1.8;
+  stroke-width: 1.5;
 }
 .pin-start .pin-circle { fill: var(--pin-start); }
 .pin-end .pin-circle { fill: var(--pin-end); }
 .pin-text {
   fill: #ffffff;
-  font-size: 7.5px;
+  font-size: 6.5px;
   font-weight: 900;
   text-anchor: middle;
   dominant-baseline: central;
@@ -782,30 +815,42 @@ html, body {
 }
 
 @media (max-width: 480px) {
-  .brand-btn {
-    height: 36px;
-    padding: 0 9px 0 10px;
-    font-size: 13px;
+  .brand-wrap {
+    left: 10px;
     gap: 5px;
   }
 
+  .brand-back {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-btn {
+    height: 34px;
+    padding: 0 8px 0 9px;
+    font-size: 12.5px;
+    gap: 4px;
+  }
+
   .brand-orient {
-    font-size: 11px;
-    padding: 2px 6px;
+    font-size: 10.5px;
+    padding: 1.5px 5px;
   }
 
   .float-actions {
+    right: 10px;
     gap: 5px;
   }
 
   .fab {
-    height: 36px;
-    padding: 0 10px;
-    font-size: 13px;
+    height: 34px;
+    padding: 0 9px;
+    font-size: 12.5px;
+    gap: 4px;
   }
 
   .fab-icon {
-    width: 36px;
+    width: 34px;
     padding: 0;
   }
 }

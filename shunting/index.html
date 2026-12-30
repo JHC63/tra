@@ -26,52 +26,25 @@
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-      /* Strict 4-Step Modular Typography Scale (Matching RailKit NRSeat) */
-      --fs-title: 20px;  /* L1: 主標 / 車站名 */
-      --fs-core: 18px;   /* L2: 搜尋列 / 主要項目 */
-      --fs-sub: 15px;    /* L3: 區塊小標 / 頂列按鈕 / 說明文 / 卡片操作 */
-      --fs-meta: 13px;   /* L4: 副標 / 站碼 / 轉轍器數 / 標籤 */
-
-      /* ANA × JR × SBB Clean Precision Light Palette */
+      /* ANA × JR × SBB Clean Precision Light Palette (Matching RailKit index.html) */
       --bg: #f2f5f9;
       --surface: #ffffff;
       --surface-subtle: #f7f9fc;
-      --surface-elevated: #ffffff;
       --border: #dfe5ee;
       --border-strong: #c8d2e0;
       --text-primary: #0f172a;
       --text-secondary: #334155;
       --text-muted: #526071;
 
-      --brand: #0057b8;
       --brand-accent: #0057b8;
       --brand-deep: #0b356b;
       --brand-light: #ebf3fc;
       --brand-border: #93c0f5;
 
-      --success: #059669;
-      --success-bg: #eafaf3;
-      --success-border: #10b981;
-      --success-text: #065f46;
-
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --danger-border: #fecaca;
-
-      --warn: #d97706;
-      --warn-bg: #fffbeb;
-      --warn-border: #fcd34d;
-      --warn-text: #92400e;
-
-      --sig-straight: #15803d;
-      --sig-left: #0057b8;
-      --sig-right: #d97706;
-
-      --radius-sm: 8px;
       --radius-md: 12px;
-      --radius-lg: 16px;
+      --radius-lg: 14px;
       --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
       --shadow-hover: 0 8px 20px rgba(15, 23, 42, 0.09);
     }
 
@@ -80,39 +53,19 @@
       --bg: #0c131d;
       --surface: #131d2b;
       --surface-subtle: #192537;
-      --surface-elevated: #182334;
       --border: rgba(148, 163, 184, 0.2);
       --border-strong: rgba(148, 163, 184, 0.36);
       --text-primary: #f1f5f9;
       --text-secondary: #d5dfec;
       --text-muted: #9fb0c6;
 
-      --brand: #0284c7;
       --brand-accent: #38bdf8;
       --brand-deep: #e0f2fe;
-      --brand-light: rgba(56, 189, 248, 0.14);
-      --brand-border: rgba(56, 189, 248, 0.45);
-
-      --success: #10b981;
-      --success-bg: rgba(16, 185, 129, 0.16);
-      --success-border: #34d399;
-      --success-text: #a7f3d0;
-
-      --danger: #f87171;
-      --danger-bg: rgba(239, 68, 68, 0.14);
-      --danger-border: rgba(248, 113, 113, 0.36);
-
-      --warn: #f59e0b;
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --warn-border: rgba(251, 191, 36, 0.38);
-      --warn-text: #fde68a;
-
-      --sig-straight: #22c55e;
-      --sig-left: #38bdf8;
-      --sig-right: #f59e0b;
+      --brand-light: rgba(56, 189, 248, 0.15);
+      --brand-border: rgba(56, 189, 248, 0.4);
 
       --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.26);
       --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.44);
     }
 
@@ -123,21 +76,17 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
       font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text-primary);
       min-height: 100vh;
       line-height: 1.45;
-      padding: 14px 14px 48px;
+      padding: 16px 16px 36px;
     }
 
     .container {
-      max-width: 920px;
+      max-width: 780px;
       margin: 0 auto;
     }
 
@@ -147,7 +96,7 @@
       vertical-align: middle;
     }
 
-    /* Top Utility Bar (Matching NRSeat) */
+    /* Top Utility Bar */
     .topbar {
       display: flex;
       align-items: center;
@@ -166,10 +115,11 @@
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
       border-radius: 999px;
-      font-size: var(--fs-sub);
+      font-size: 14px;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
+      white-space: nowrap;
       box-shadow: var(--shadow-xs);
       transition: border-color 0.16s ease, color 0.16s ease;
       font-family: inherit;
@@ -181,28 +131,19 @@
       color: var(--brand-accent);
     }
 
-    /* SBB/ANA Compact Railway Status Header */
+    /* Compact Railway Status Header */
     .hero {
       background: var(--surface);
-      color: var(--text-primary);
       border: 1px solid var(--border);
       border-top: 3.5px solid var(--brand-accent);
       border-radius: var(--radius-md);
-      padding: 13px 16px;
-      margin-bottom: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
       box-shadow: var(--shadow-xs);
     }
 
-    .hero-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
     .hero h1 {
-      font-size: var(--fs-title);
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.2px;
       line-height: 1.25;
@@ -216,630 +157,132 @@
       color: var(--brand-accent);
     }
 
-    .hero-station-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 11px;
-      border-radius: var(--radius-sm);
-      background: var(--brand-light);
-      border: 1px solid var(--brand-border);
-      font-size: var(--fs-meta);
-      font-weight: 800;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.2px;
-      color: var(--brand-deep);
-      white-space: nowrap;
-    }
-
-    .hero p {
-      font-size: var(--fs-meta);
+    .hero-subtitle {
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
-    /* Bookmark Banner (Style C Left Accent Bar) */
-    .portal-bookmark-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: inset 4.5px 0 0 var(--brand-accent), var(--shadow-xs);
-      border-radius: var(--radius-md);
-      padding: 12px 14px 12px 16px;
-      margin-bottom: 12px;
-    }
-
-    .portal-bookmark-banner.hidden {
-      display: none;
-    }
-
-    .portal-banner-info {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .portal-banner-icon {
-      color: var(--brand-accent);
-      display: inline-flex;
-      align-items: center;
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
-
-    .portal-banner-text {
-      font-size: var(--fs-sub);
-      line-height: 1.5;
-      color: var(--text-primary);
-    }
-
-    .portal-banner-text strong {
-      color: var(--brand-deep);
-    }
-
-    .portal-banner-sub {
-      display: block;
-      font-size: var(--fs-meta);
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .portal-banner-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
-    }
-
-    .portal-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 7px 13px;
-      border-radius: var(--radius-sm);
-      font-size: var(--fs-meta);
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.16s ease;
-      white-space: nowrap;
-      font-family: inherit;
-    }
-
-    .portal-btn-primary {
-      background: var(--brand);
-      color: #ffffff;
-    }
-
-    .portal-btn-primary:hover {
-      filter: brightness(1.08);
-    }
-
-    .portal-btn-secondary {
-      background: var(--brand-light);
-      color: var(--brand-deep);
-      border-color: var(--brand-border);
-    }
-
-    .portal-btn-secondary:hover {
-      background: var(--brand);
-      color: #ffffff;
-      border-color: var(--brand);
-    }
-
-    .portal-btn-secondary.copied {
-      background: var(--success);
-      border-color: var(--success);
-      color: #ffffff;
-    }
-
-    .portal-dismiss-btn {
-      background: transparent;
+    /* Section Heading */
+    .section-label {
+      font-size: 14px;
+      font-weight: 800;
       color: var(--text-muted);
-      border: none;
-      padding: 4px 8px;
-      font-size: 20px;
-      line-height: 1;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .portal-dismiss-btn:hover {
-      background: var(--surface-subtle);
-      color: var(--text-primary);
-    }
-
-    /* Quick Resume Strip (Last Viewed Station) */
-    .resume-banner {
+      letter-spacing: 0.4px;
+      margin: 0 2px 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: inset 4.5px 0 0 var(--success), var(--shadow-xs);
-      border-radius: var(--radius-md);
-      padding: 11px 14px 11px 16px;
-      margin-bottom: 12px;
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      gap: 6px;
     }
 
-    .resume-banner:hover {
-      border-color: var(--success);
-      box-shadow: inset 4.5px 0 0 var(--success), var(--shadow-sm);
-    }
-
-    .resume-banner[hidden] {
-      display: none;
-    }
-
-    .resume-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .resume-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-sm);
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .resume-text {
-      min-width: 0;
-    }
-
-    .resume-label {
-      display: block;
-      font-size: var(--fs-meta);
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .resume-name {
-      display: block;
-      font-size: var(--fs-sub);
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .resume-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--success-bg);
-      border: 1px solid var(--success-border);
-      color: var(--success-text);
-      font-size: var(--fs-meta);
-      font-weight: 800;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* Clean Surface Card */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-xs);
-    }
-
-    .card-title {
-      font-size: var(--fs-sub);
-      font-weight: 800;
-      color: var(--text-secondary);
-      letter-spacing: 0.2px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .card-title-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .card-title-left .ui-icon {
+    .section-label .ui-icon {
       color: var(--brand-accent);
     }
 
-    .count-chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: var(--radius-sm);
-      background: var(--brand-light);
-      border: 1px solid var(--brand-border);
-      color: var(--brand-deep);
-      font-size: var(--fs-meta);
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    /* Search Input (Exact match to NRSeat) */
-    .search-wrap {
-      position: relative;
-      margin-bottom: 14px;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 11px 42px 11px 14px;
-      font-size: var(--fs-core);
-      font-weight: 600;
-      color: var(--text-primary);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
-      font-family: inherit;
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .search-input:focus {
-      outline: none;
-      border-color: var(--brand-accent);
-      box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.12);
-    }
-
-    [data-theme="dark"] .search-input:focus {
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
-    }
-
-    .search-clear-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: none;
-      background: var(--border);
-      color: var(--text-secondary);
-      font-size: var(--fs-sub);
-      font-weight: 800;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-    }
-
-    .search-clear-btn.show {
-      display: inline-flex;
-    }
-
-    .search-clear-btn:hover {
-      background: var(--brand);
-      color: #ffffff;
-    }
-
-    /* Station Cards Grid */
+    /* Ultra-Minimalist Station Tile Grid (Matching RailKit index.html) */
     .stations-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
 
     .station-card {
       display: flex;
       flex-direction: column;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 16px 16px 14px 18px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--brand-accent);
+      border-radius: var(--radius-lg);
+      padding: 24px 12px 20px;
       text-decoration: none;
       color: inherit;
-      box-shadow: inset 4.5px 0 0 var(--brand-accent), var(--shadow-xs);
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
       min-width: 0;
     }
 
     .station-card:hover,
     .station-card:focus-visible {
-      background: var(--surface);
       border-color: var(--brand-accent);
-      box-shadow: inset 4.5px 0 0 var(--brand-accent), var(--shadow-hover);
+      box-shadow: var(--shadow-hover);
       transform: translateY(-2px);
       outline: none;
     }
 
     .station-card:active {
-      transform: scale(0.99);
+      transform: scale(0.97);
     }
 
-    .station-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .code-badge {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: var(--fs-meta);
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 6px;
+    .station-code {
+      min-width: 64px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
       background: var(--brand-light);
       border: 1px solid var(--brand-border);
       color: var(--brand-deep);
-      letter-spacing: 0.4px;
-    }
-
-    .turnout-badge {
-      font-size: var(--fs-meta);
-      font-weight: 700;
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      color: var(--text-secondary);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 3px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .station-header-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
-
-    .station-name {
-      font-size: var(--fs-title);
+      font-size: 15px;
       font-weight: 800;
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      letter-spacing: -0.2px;
-    }
-
-    .last-used-tag {
-      font-size: 12px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--success-bg);
-      border: 1px solid var(--success-border);
-      color: var(--success-text);
-    }
-
-    .station-line {
-      font-size: var(--fs-meta);
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .station-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: var(--fs-meta);
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-top: 6px;
-      margin-bottom: 12px;
-    }
-
-    .station-meta .ui-icon {
-      color: var(--text-muted);
-    }
-
-    .zone-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .zone-tag {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-    }
-
-    .card-cta {
-      margin-top: auto;
-      padding-top: 11px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: var(--fs-sub);
-      font-weight: 800;
-      color: var(--brand-accent);
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 32px 18px;
-      font-size: var(--fs-sub);
-      font-weight: 700;
-      color: var(--text-muted);
-      background: var(--surface-subtle);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-    }
-
-    /* EP Visual Guide Grid (Precision Legend) */
-    .legend-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 11px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
-
-    .legend-swatch {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
+      letter-spacing: 0.6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
-      font-weight: 900;
-      flex-shrink: 0;
-      color: #ffffff;
+      transition: transform 0.16s ease;
     }
 
-    .legend-swatch.straight { background: var(--sig-straight); }
-    .legend-swatch.left { background: var(--sig-left); }
-    .legend-swatch.right { background: var(--sig-right); }
-    .legend-swatch.trailing {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 2.5px solid var(--danger);
+    .station-card:hover .station-code {
+      transform: scale(1.05);
     }
 
-    .legend-text {
-      min-width: 0;
-    }
-
-    .legend-title {
-      display: block;
-      font-size: var(--fs-meta);
+    .station-title {
+      font-size: 18px;
       font-weight: 800;
       color: var(--text-primary);
-      line-height: 1.25;
+      line-height: 1.3;
+      letter-spacing: -0.1px;
     }
 
-    .legend-sub {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      line-height: 1.25;
-    }
-
-    .guide-note {
-      font-size: var(--fs-meta);
-      font-weight: 600;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-
-    /* Toast Message (Matching NRSeat) */
-    .message-box {
-      position: fixed;
-      left: 50%;
-      bottom: 28px;
-      transform: translate(-50%, 14px);
-      background: rgba(15, 23, 42, 0.94);
-      color: #ffffff;
-      padding: 11px 22px;
-      border-radius: 999px;
-      font-size: var(--fs-sub);
-      font-weight: 700;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
-      z-index: 1500;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      white-space: nowrap;
-      max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .message-box.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    @media (max-width: 720px) {
+    @media (max-width: 640px) {
       body {
-        padding: 10px 10px 36px;
+        padding: 12px 12px 28px;
       }
 
       .hero {
-        padding: 12px 14px;
-      }
-
-      .card {
-        padding: 14px 12px;
-      }
-
-      .portal-bookmark-banner {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        position: relative;
-        padding: 12px 36px 12px 14px;
-      }
-
-      .portal-dismiss-btn {
-        position: absolute;
-        top: 8px;
-        right: 8px;
+        padding: 13px 14px;
+        margin-bottom: 16px;
       }
 
       .stations-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
       }
 
-      .legend-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .station-card {
+        padding: 20px 8px 18px;
+        gap: 10px;
+      }
+
+      .station-code {
+        min-width: 58px;
+        height: 34px;
+        font-size: 14px;
+      }
+
+      .station-title {
+        font-size: 16.5px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Top Utility Bar -->
+  <main class="container">
     <div class="topbar">
       <a href="../index.html" class="portal-home-link">
         <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -851,142 +294,36 @@
       </button>
     </div>
 
-    <!-- Compact Railway Status Header -->
     <header class="hero">
-      <div class="hero-title-row">
-        <h1>
-          <svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19h16"></path>
-            <path d="M4 13h7l5-6h4"></path>
-            <path d="M11 13h9"></path>
-            <circle cx="11" cy="13" r="1.5" fill="currentColor"></circle>
-          </svg>
-          <span>調車EP盤</span>
-        </h1>
-        <span id="heroStationBadge" class="hero-station-badge"></span>
-      </div>
-      <p>Shunting EP Panel &amp; Route Safety Map</p>
+      <h1>
+        <svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19h16"></path>
+          <path d="M4 13h7l5-6h4"></path>
+          <path d="M11 13h9"></path>
+          <circle cx="11" cy="13" r="1.5" fill="currentColor"></circle>
+        </svg>
+        <span>調車EP盤</span>
+      </h1>
+      <p class="hero-subtitle">SHUNTING EP</p>
     </header>
 
-    <!-- Bookmark Banner -->
-    <section id="portalBanner" class="portal-bookmark-banner" role="region" aria-label="RailKit 書籤提醒">
-      <div class="portal-banner-info">
-        <span class="portal-banner-icon" aria-hidden="true">
-          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.2A2.2 2.2 0 0 1 8.2 3h7.6A2.2 2.2 0 0 1 18 5.2V20.5l-6-4-6 4V5.2Z"/></svg>
-        </span>
-        <div class="portal-banner-text">
-          <strong>小提醒：可以直接將「RailKit」加入書籤！</strong>
-          <span class="portal-banner-sub">收藏 RailKit 入口網即可一站快速開啟自由座管理、編組 QR Code 與調車EP盤等所有工具。</span>
-        </div>
-      </div>
-      <div class="portal-banner-actions">
-        <a href="../index.html" class="portal-btn portal-btn-primary">前往 RailKit</a>
-        <button type="button" id="copyPortalBtn" class="portal-btn portal-btn-secondary">複製 RailKit 網址</button>
-        <button type="button" id="dismissBannerBtn" class="portal-dismiss-btn" aria-label="關閉提醒" title="不再顯示">&times;</button>
-      </div>
-    </section>
-
-    <!-- Last Used Station Quick Resume -->
-    <a href="#" id="resumeStationLink" class="resume-banner" hidden>
-      <div class="resume-left">
-        <span class="resume-icon" aria-hidden="true">
-          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-        </span>
-        <div class="resume-text">
-          <span class="resume-label">快速繼續上次查看車站</span>
-          <span id="resumeStationName" class="resume-name"></span>
-        </div>
-      </div>
-      <span class="resume-cta">
-        <span>開啟 EP 盤</span>
-        <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </span>
-    </a>
-
-    <!-- Station Selector Card -->
-    <section class="card" aria-label="車站清單">
-      <div class="card-title">
-        <span class="card-title-left">
-          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>選擇車站</span>
-        </span>
-        <span id="stationCountChip" class="count-chip"></span>
-      </div>
-
-      <div class="search-wrap">
-        <input type="text" id="stationSearch" class="search-input" placeholder="搜尋站名或站碼（如 4200、永康）" autocomplete="off" />
-        <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="清除搜尋">✕</button>
-      </div>
-
+    <section aria-label="選擇車站">
+      <h2 class="section-label">
+        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>選擇車站</span>
+      </h2>
       <div id="stationsGrid" class="stations-grid"></div>
     </section>
-
-    <!-- Compact EP Signal Guide -->
-    <section class="card" aria-label="EP盤視覺圖例">
-      <div class="card-title">
-        <span class="card-title-left">
-          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          <span>EP 盤開通方向與警示圖例</span>
-        </span>
-      </div>
-      <div class="legend-grid">
-        <div class="legend-item">
-          <span class="legend-swatch straight" aria-hidden="true">↑</span>
-          <div class="legend-text">
-            <span class="legend-title">直行開通</span>
-            <span class="legend-sub">綠色亮線與箭頭</span>
-          </div>
-        </div>
-        <div class="legend-item">
-          <span class="legend-swatch left" aria-hidden="true">↖</span>
-          <div class="legend-text">
-            <span class="legend-title">往左開通</span>
-            <span class="legend-sub">藍色亮線與箭頭</span>
-          </div>
-        </div>
-        <div class="legend-item">
-          <span class="legend-swatch right" aria-hidden="true">↗</span>
-          <div class="legend-text">
-            <span class="legend-title">往右開通</span>
-            <span class="legend-sub">琥珀亮線與箭頭</span>
-          </div>
-        </div>
-        <div class="legend-item">
-          <span class="legend-swatch trailing" aria-hidden="true">!</span>
-          <div class="legend-text">
-            <span class="legend-title">背向轉轍器</span>
-            <span class="legend-sub">紅圈脈衝防擠岔</span>
-          </div>
-        </div>
-      </div>
-      <p class="guide-note">進入車站純圖模式後，輕點任兩處軌道自動依道岔物理尖軌方向排路；支援單指拖曳、雙指縮放、180° 視角翻轉與日／夜間高對比切換。</p>
-    </section>
-  </div>
-
-  <div id="messageBox" class="message-box" role="status" aria-live="polite"></div>
+  </main>
 
   <script src="./stations.js"></script>
   <script>
     (function () {
-      const PORTAL_URL = 'https://jhc63.github.io/tra/';
-      const TIP_KEY = 'tra_portal_tip_dismissed_shunting';
       const THEME_KEYS = ['tra_railkit_theme', 'tra_shunting_theme', 'tra_nrseat_theme'];
       const stations = Array.isArray(window.SHUNTING_STATIONS) ? window.SHUNTING_STATIONS : [];
-
       const grid = document.getElementById('stationsGrid');
-      const countChip = document.getElementById('stationCountChip');
-      const heroBadge = document.getElementById('heroStationBadge');
-      const searchInput = document.getElementById('stationSearch');
-      const searchClearBtn = document.getElementById('searchClearBtn');
-      const resumeLink = document.getElementById('resumeStationLink');
-      const resumeName = document.getElementById('resumeStationName');
       const themeToggleBtn = document.getElementById('themeToggleBtn');
-      const messageBox = document.getElementById('messageBox');
-      let messageTimer = null;
 
-      /* =========================================================
-         日／夜間主題切換（與 RailKit / NRSeat 全站同步記憶）
-         ========================================================= */
       function applyTheme(theme) {
         const normalized = theme === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = normalized;
@@ -1023,14 +360,6 @@
         } catch (_) {}
       });
 
-      function showMessage(text) {
-        if (!messageBox) return;
-        messageBox.textContent = text;
-        messageBox.classList.add('show');
-        clearTimeout(messageTimer);
-        messageTimer = setTimeout(() => messageBox.classList.remove('show'), 2200);
-      }
-
       function escapeHtml(str) {
         return String(str || '').replace(/[&<>"']/g, (ch) => ({
           '&': '&amp;',
@@ -1041,141 +370,16 @@
         }[ch]));
       }
 
-      /* =========================================================
-         車站清單渲染與搜尋
-         ========================================================= */
-      let lastUsedId = null;
-      try {
-        lastUsedId = localStorage.getItem('tra_shunting_station');
-      } catch (_) {}
-
-      if (heroBadge) {
-        heroBadge.textContent = `${stations.length} 站收錄`;
-      }
-
-      const lastStation = stations.find((s) => s.id === lastUsedId);
-      if (lastStation) {
-        resumeLink.href = `./stations/${lastStation.folder}/index.html`;
-        resumeName.textContent = `${lastStation.code} ${lastStation.name}`;
-        resumeLink.hidden = false;
-      }
-
-      function render(query) {
-        const raw = (query || '').trim();
-        const q = raw.toLowerCase();
-        searchClearBtn.classList.toggle('show', raw.length > 0);
-
-        const filtered = stations.filter((st) => {
-          if (!q) return true;
-          return (
-            st.name.toLowerCase().includes(q) ||
-            st.code.toLowerCase().includes(q) ||
-            st.id.toLowerCase().includes(q) ||
-            (st.line || '').toLowerCase().includes(q) ||
-            (st.northDir || '').toLowerCase().includes(q) ||
-            (st.southDir || '').toLowerCase().includes(q)
-          );
-        });
-
-        countChip.textContent = q
-          ? `符合 ${filtered.length} / ${stations.length} 站`
-          : `共 ${stations.length} 站（由北至南）`;
-
-        if (!filtered.length) {
-          grid.innerHTML = `<div class="empty-state">找不到符合「${escapeHtml(raw)}」的車站</div>`;
-          return;
-        }
-
-        grid.innerHTML = filtered
-          .map((st) => {
-            const isLast = st.id === lastUsedId;
-            const zonesHtml = (st.zones || [])
-              .map((z) => `<span class="zone-tag">${escapeHtml(z)}</span>`)
-              .join('');
-            return `
-              <a class="station-card" href="./stations/${encodeURIComponent(st.folder)}/index.html">
-                <div class="station-card-top">
-                  <span class="code-badge">${escapeHtml(st.code)}</span>
-                  <span class="turnout-badge">${escapeHtml(st.turnouts)} 座轉轍器</span>
-                </div>
-                <div class="station-header-row">
-                  <div class="station-name">
-                    <span>${escapeHtml(st.name)}</span>
-                    ${isLast ? '<span class="last-used-tag">上次查看</span>' : ''}
-                  </div>
-                  ${st.line ? `<span class="station-line">${escapeHtml(st.line)}</span>` : ''}
-                </div>
-                <div class="station-meta">
-                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 12 3 17 8"/><polyline points="7 16 12 21 17 16"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
-                  <span>${escapeHtml(st.northDir)} ↔ ${escapeHtml(st.southDir)}</span>
-                </div>
-                <div class="zone-tags">${zonesHtml}</div>
-                <div class="card-cta">
-                  <span>開啟 ${escapeHtml(st.name)} EP 盤</span>
-                  <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                </div>
-              </a>
-            `;
-          })
-          .join('');
-      }
-
-      searchInput.addEventListener('input', (e) => render(e.target.value));
-      searchClearBtn.addEventListener('click', () => {
-        searchInput.value = '';
-        render('');
-        searchInput.focus();
-      });
-
-      /* =========================================================
-         RailKit 書籤提醒橫幅
-         ========================================================= */
-      const banner = document.getElementById('portalBanner');
-      const copyBtn = document.getElementById('copyPortalBtn');
-      const dismissBtn = document.getElementById('dismissBannerBtn');
-
-      try {
-        if (localStorage.getItem(TIP_KEY) === '1' && banner) {
-          banner.classList.add('hidden');
-        }
-      } catch (_) {}
-
-      dismissBtn.addEventListener('click', () => {
-        banner.classList.add('hidden');
-        try { localStorage.setItem(TIP_KEY, '1'); } catch (_) {}
-      });
-
-      copyBtn.addEventListener('click', async () => {
-        let ok = false;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try { await navigator.clipboard.writeText(PORTAL_URL); ok = true; } catch (_) {}
-        }
-        if (!ok) {
-          const ta = document.createElement('textarea');
-          ta.value = PORTAL_URL;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          try { ok = document.execCommand('copy'); } catch (_) {}
-          document.body.removeChild(ta);
-        }
-        if (ok) {
-          showMessage('已複製 RailKit 網址');
-          const orig = copyBtn.textContent;
-          copyBtn.textContent = '✓ 已複製網址';
-          copyBtn.classList.add('copied');
-          setTimeout(() => {
-            copyBtn.textContent = orig;
-            copyBtn.classList.remove('copied');
-          }, 2200);
-        } else {
-          showMessage('複製失敗，請手動複製網址');
-        }
-      });
+      grid.innerHTML = stations
+        .map((st) => `
+          <a class="station-card" href="./stations/${encodeURIComponent(st.folder)}/index.html">
+            <span class="station-code">${escapeHtml(st.code)}</span>
+            <span class="station-title">${escapeHtml(st.name)}</span>
+          </a>
+        `)
+        .join('');
 
       initTheme();
-      render('');
     })();
   </script>
 </body>
