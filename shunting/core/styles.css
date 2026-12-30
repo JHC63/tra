@@ -284,7 +284,10 @@ html, body {
   position: absolute;
   top: 44px;
   left: 0;
-  min-width: 176px;
+  min-width: 184px;
+  max-height: min(68dvh, 440px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 6px;
   border-radius: 12px;
   border: 1px solid var(--border-strong);
@@ -816,41 +819,49 @@ html, body {
 
 @media (max-width: 480px) {
   .brand-wrap {
-    left: 10px;
-    gap: 5px;
+    left: 8px;
+    gap: 4px;
   }
 
   .brand-back {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-dot {
+    display: none;
   }
 
   .brand-btn {
-    height: 34px;
-    padding: 0 8px 0 9px;
-    font-size: 12.5px;
-    gap: 4px;
+    height: 32px;
+    padding: 0 6px 0 8px;
+    font-size: 12px;
+    gap: 3.5px;
   }
 
   .brand-orient {
-    font-size: 10.5px;
-    padding: 1.5px 5px;
+    font-size: 10px;
+    padding: 1px 4.5px;
+  }
+
+  .station-popover {
+    top: 38px;
   }
 
   .float-actions {
-    right: 10px;
-    gap: 5px;
-  }
-
-  .fab {
-    height: 34px;
-    padding: 0 9px;
-    font-size: 12.5px;
+    right: 8px;
     gap: 4px;
   }
 
+  .fab {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 3px;
+  }
+
   .fab-icon {
-    width: 34px;
+    width: 32px;
     padding: 0;
   }
 }

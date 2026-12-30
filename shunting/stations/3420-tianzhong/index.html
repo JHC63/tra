@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0057b8" />
+  <title>田中站 調車EP盤 | RailKit</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230057b8'/><path d='M14 46h36M14 34h16l12-14h8M30 34h20' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/><circle cx='30' cy='34' r='3.5' fill='%23ffffff'/></svg>">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tra_railkit_theme')
+          || localStorage.getItem('tra_shunting_theme')
+          || localStorage.getItem('tra_nrseat_theme')
+          || 'light';
+        var theme = t === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', theme === 'dark' ? '#0c131d' : '#0057b8');
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../../core/styles.css" />
+</head>
+<body>
+  <div class="stage">
+    <svg id="stationSvg" class="station-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="田中站調車場站互動地圖">
+      <defs>
+        <filter id="routeGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.6" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <pattern id="crossingHazard" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="4" height="8" fill="#facc15" />
+          <rect x="4" width="4" height="8" fill="#18181b" />
+        </pattern>
+      </defs>
+      <g id="layerLandmarks"></g>
+      <g id="layerTracks"></g>
+      <g id="layerCrossings"></g>
+      <g id="layerRoute"></g>
+      <g id="layerLabels"></g>
+      <g id="layerTurnouts"></g>
+      <g id="layerPins"></g>
+    </svg>
+
+    <div class="brand-wrap">
+      <a href="../../index.html" class="brand-back" aria-label="返回車站清單" title="返回車站清單">
+        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </a>
+      <div class="brand-switcher">
+        <button id="btnStationQuick" class="brand-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span id="stationBadgeText">田中站</span>
+          <span id="orientationBadge" class="brand-orient">上N下S</span>
+          <svg class="ui-icon brand-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="stationPopover" class="station-popover" role="listbox" aria-label="快速切換車站" hidden></div>
+      </div>
+    </div>
+
+    <div class="float-actions">
+      <button id="btnFlip" class="fab fab-flip" type="button" aria-label="180度翻轉視角">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+        <span>翻轉</span>
+      </button>
+      <button id="btnClear" class="fab fab-clear" type="button" disabled aria-label="清除進路">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>清除</span>
+      </button>
+      <button id="btnTheme" class="fab fab-icon" type="button" aria-label="切換日夜間模式">
+        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+  </div>
+
+  <script src="../../stations.js"></script>
+  <script src="./station-data.js"></script>
+  <script src="../../core/router.js"></script>
+  <script src="../../core/app.js"></script>
+</body>
+</html>
