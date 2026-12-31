@@ -623,6 +623,10 @@ html, body {
 
 .track-label.end-label { fill: var(--label-end); }
 .track-label.unused-label { fill: var(--unused-text); }
+.track-label.vertical-label {
+  font-size: 6.0px;
+  stroke-width: 2.5;
+}
 
 .track-len {
   fill: var(--len-text);

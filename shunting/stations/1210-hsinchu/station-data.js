@@ -40,8 +40,11 @@
     "shortLabel": "檢車1股",
     "pdfX": 379.8,
     "pdfY": 223.4,
+    "labelPdfX": 379.8,
+    "labelPdfY": 300,
     "bufferStop": true,
     "pullout": true,
+    "verticalLabel": true,
     "zones": [
       "north"
     ]
@@ -50,13 +53,14 @@
     "id": "T_WASH_1",
     "type": "track",
     "label": "洗車線 1",
-    "shortLabel": "洗1",
+    "shortLabel": "洗車線1",
     "pdfX": 379.8,
     "pdfY": 630.2,
     "labelPdfX": 379.8,
-    "labelPdfY": 630.2,
+    "labelPdfY": 565,
     "bufferStop": true,
     "pullout": true,
+    "verticalLabel": true,
     "zones": [
       "south"
     ]
@@ -70,6 +74,7 @@
     "pdfY": 222.4,
     "bufferStop": true,
     "pullout": true,
+    "hideLabel": true,
     "zones": [
       "north"
     ]
@@ -81,7 +86,7 @@
     "shortLabel": "北牽4",
     "pdfX": 284.2,
     "pdfY": 90.6,
-    "labelPdfX": 288,
+    "labelPdfX": 286,
     "labelPdfY": 79,
     "pullout": true,
     "zones": [
@@ -109,7 +114,10 @@
     "shortLabel": "臺糖線",
     "pdfX": 131.4,
     "pdfY": 444.6,
+    "labelPdfX": 131.4,
+    "labelPdfY": 472,
     "bufferStop": true,
+    "verticalLabel": true,
     "zones": [
       "yard"
     ]
@@ -122,7 +130,7 @@
     "pdfX": 188.5,
     "pdfY": 90.6,
     "labelPdfX": 173,
-    "labelPdfY": 85,
+    "labelPdfY": 84,
     "pullout": true,
     "zones": [
       "north"
@@ -150,7 +158,7 @@
     "pdfX": 227.5,
     "pdfY": 90.6,
     "labelPdfX": 227.5,
-    "labelPdfY": 79,
+    "labelPdfY": 67,
     "pullout": true,
     "zones": [
       "north"
@@ -165,6 +173,7 @@
     "pdfY": 565.9,
     "bufferStop": true,
     "pullout": true,
+    "hideLabel": true,
     "zones": [
       "south"
     ]
@@ -178,6 +187,7 @@
     "pdfY": 765.6,
     "bufferStop": true,
     "pullout": true,
+    "hideLabel": true,
     "zones": [
       "south"
     ]
@@ -245,7 +255,7 @@
     "pdfX": 263.2,
     "pdfY": 90.6,
     "labelPdfX": 263.2,
-    "labelPdfY": 79,
+    "labelPdfY": 67,
     "pullout": true,
     "zones": [
       "north"
@@ -293,12 +303,14 @@
     "id": "T_SHOP_1",
     "type": "track",
     "label": "機廠1股",
-    "shortLabel": "機1",
+    "shortLabel": "機廠1股",
     "pdfX": 428.4,
     "pdfY": 631.1,
-    "labelPdfX": 432,
-    "labelPdfY": 641,
+    "labelPdfX": 428.4,
+    "labelPdfY": 582,
     "bufferStop": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.6,
     "zones": [
       "south"
     ]
@@ -311,7 +323,7 @@
     "pdfX": 418.6,
     "pdfY": 633.1,
     "labelPdfX": 416,
-    "labelPdfY": 633.1,
+    "labelPdfY": 635,
     "bufferStop": true,
     "zones": [
       "south"
@@ -321,13 +333,14 @@
     "id": "T_WASH_2",
     "type": "track",
     "label": "洗車線 2",
-    "shortLabel": "洗2",
+    "shortLabel": "洗車線2",
     "pdfX": 399.2,
     "pdfY": 637.2,
     "labelPdfX": 399.2,
-    "labelPdfY": 645,
+    "labelPdfY": 565,
     "bufferStop": true,
     "pullout": true,
+    "verticalLabel": true,
     "zones": [
       "south"
     ]
@@ -336,12 +349,13 @@
     "id": "T_SHOP_2",
     "type": "track",
     "label": "機廠2股",
-    "shortLabel": "機2",
+    "shortLabel": "機廠2股",
     "pdfX": 446.9,
     "pdfY": 632.3,
     "labelPdfX": 446.9,
-    "labelPdfY": 632.3,
+    "labelPdfY": 575,
     "bufferStop": true,
+    "verticalLabel": true,
     "zones": [
       "south"
     ]
@@ -350,12 +364,14 @@
     "id": "T_SHOP_3",
     "type": "track",
     "label": "機廠3股",
-    "shortLabel": "機3",
+    "shortLabel": "機廠3股",
     "pdfX": 465,
     "pdfY": 626.2,
     "labelPdfX": 465,
-    "labelPdfY": 636,
+    "labelPdfY": 594,
     "bufferStop": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.5,
     "zones": [
       "south"
     ]
@@ -367,8 +383,11 @@
     "shortLabel": "檢車2股",
     "pdfX": 406.3,
     "pdfY": 223.4,
+    "labelPdfX": 406.3,
+    "labelPdfY": 300,
     "bufferStop": true,
     "pullout": true,
+    "verticalLabel": true,
     "zones": [
       "north"
     ]
@@ -381,6 +400,7 @@
     "pdfX": 431.9,
     "pdfY": 299.3,
     "bufferStop": true,
+    "hideLabel": true,
     "zones": [
       "north"
     ]
@@ -389,12 +409,13 @@
     "id": "T_SHOP_5",
     "type": "track",
     "label": "機廠5股",
-    "shortLabel": "機5",
+    "shortLabel": "機廠5股",
     "pdfX": 489.8,
     "pdfY": 617.6,
     "labelPdfX": 489.8,
-    "labelPdfY": 629,
+    "labelPdfY": 572,
     "bufferStop": true,
+    "verticalLabel": true,
     "zones": [
       "south"
     ]
@@ -403,12 +424,13 @@
     "id": "T_SHOP_6",
     "type": "track",
     "label": "機廠6股",
-    "shortLabel": "機6",
+    "shortLabel": "機廠6股",
     "pdfX": 514,
     "pdfY": 613.1,
     "labelPdfX": 514,
-    "labelPdfY": 616,
+    "labelPdfY": 572,
     "bufferStop": true,
+    "verticalLabel": true,
     "zones": [
       "south"
     ]
@@ -417,12 +439,14 @@
     "id": "T_SHOP_4",
     "type": "track",
     "label": "機廠4股",
-    "shortLabel": "機4",
+    "shortLabel": "機廠4股",
     "pdfX": 475.9,
     "pdfY": 620.3,
     "labelPdfX": 475.9,
-    "labelPdfY": 620.3,
+    "labelPdfY": 598,
     "bufferStop": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.5,
     "zones": [
       "south"
     ]
@@ -444,9 +468,24 @@
     "id": "T_6_NEIWAN",
     "type": "track",
     "label": "(6)股 內灣線",
-    "shortLabel": "(6)內灣",
+    "shortLabel": "(6)內灣線",
+    "verticalLabel": true,
     "pdfX": 314.5,
-    "pdfY": 472,
+    "pdfY": 455,
+    "zones": [
+      "yard",
+      "north",
+      "south"
+    ]
+  },
+  "T_5_LOOP": {
+    "id": "T_5_LOOP",
+    "type": "track",
+    "label": "(5)股 到開線",
+    "shortLabel": "(5)到開線",
+    "verticalLabel": true,
+    "pdfX": 258.5,
+    "pdfY": 455,
     "zones": [
       "yard",
       "north",
@@ -457,9 +496,10 @@
     "id": "T_4_LOOP",
     "type": "track",
     "label": "(4)股 到開線",
-    "shortLabel": "(4)到開",
+    "shortLabel": "(4)到開線",
+    "verticalLabel": true,
     "pdfX": 239.9,
-    "pdfY": 435,
+    "pdfY": 455,
     "zones": [
       "yard",
       "north",
@@ -470,10 +510,11 @@
     "id": "T_3_MAIN",
     "type": "track",
     "label": "(3)股 東主正線 (525m)",
-    "shortLabel": "(3)東主",
+    "shortLabel": "(3)東主正線",
     "length": "525m",
+    "verticalLabel": true,
     "pdfX": 207.2,
-    "pdfY": 506,
+    "pdfY": 458,
     "zones": [
       "yard",
       "north",
@@ -484,10 +525,11 @@
     "id": "T_2_MAIN",
     "type": "track",
     "label": "(2)股 中主正線 (525m)",
-    "shortLabel": "(2)中主",
+    "shortLabel": "(2)中主正線",
     "length": "525m",
+    "verticalLabel": true,
     "pdfX": 188.5,
-    "pdfY": 472,
+    "pdfY": 458,
     "zones": [
       "yard",
       "north",
@@ -498,10 +540,11 @@
     "id": "T_1_MAIN",
     "type": "track",
     "label": "(1)股 西主正線 (500m)",
-    "shortLabel": "(1)西主",
+    "shortLabel": "(1)西主正線",
     "length": "500m",
+    "verticalLabel": true,
     "pdfX": 168.7,
-    "pdfY": 432,
+    "pdfY": 458,
     "zones": [
       "yard",
       "north",
@@ -533,7 +576,7 @@
     "cx": 248.6,
     "cy": 568,
     "facing": "SW_168B",
-    "normal": "SW_173A",
+    "normal": "T_5_LOOP",
     "reverse": "T_4_LOOP",
     "zones": [
       "south"
@@ -1114,7 +1157,7 @@
     "cx": 261.4,
     "cy": 304.9,
     "facing": "SW_165B",
-    "normal": "SW_172",
+    "normal": "T_5_LOOP",
     "reverse": "SW_173B",
     "pair": "173B",
     "zones": [
@@ -1619,18 +1662,16 @@
   {
     "from": "SW_183",
     "to": "T_6_NEIWAN",
-    "waypoints": [
-      [
-        314.5,
-        458.3
-      ]
-    ],
     "trackName": "(6)股 內灣線"
   },
   {
     "from": "T_6_NEIWAN",
     "to": "SW_174A",
     "waypoints": [
+      [
+        314.5,
+        458.3
+      ],
       [
         314.5,
         499.9
@@ -1644,12 +1685,27 @@
     "trackName": "174A-174B 股道"
   },
   {
-    "from": "SW_172",
-    "to": "SW_173A",
+    "from": "SW_173A",
+    "to": "T_5_LOOP",
+    "waypoints": [
+      [
+        272.9,
+        317.4
+      ],
+      [
+        258.5,
+        345.5
+      ]
+    ],
+    "trackName": "(5)股 到開線"
+  },
+  {
+    "from": "T_5_LOOP",
+    "to": "SW_172",
     "waypoints": [
       [
         258.5,
-        545
+        457.9
       ],
       [
         258.5,
@@ -1657,18 +1713,10 @@
       ],
       [
         258.5,
-        457.9
-      ],
-      [
-        258.5,
-        345.5
-      ],
-      [
-        272.9,
-        317.4
+        545
       ]
     ],
-    "trackName": "172-173A 股道"
+    "trackName": "(5)股 到開線"
   },
   {
     "from": "SW_172",
@@ -2060,6 +2108,12 @@
   {
     "from": "SW_175B",
     "to": "T_1_MAIN",
+    "waypoints": [
+      [
+        168.7,
+        457.9
+      ]
+    ],
     "trackName": "(1)股 西主正線 (500m)",
     "mainLine": true
   },
@@ -2067,10 +2121,6 @@
     "from": "T_1_MAIN",
     "to": "SW_164A",
     "waypoints": [
-      [
-        168.7,
-        457.9
-      ],
       [
         168.7,
         522

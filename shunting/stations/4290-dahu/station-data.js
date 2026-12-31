@@ -147,7 +147,7 @@
       pdfX: 121.3,
       pdfY: 420.0,
       labelPdfX: 136.0,
-      labelPdfY: 505.0,
+      labelPdfY: 512.0,
       zones: ['yard', 'north', 'south'],
     },
     T_W_MAIN: {
@@ -158,8 +158,8 @@
       length: '446m',
       pdfX: 137.7,
       pdfY: 420.0,
-      labelPdfX: 152.0,
-      labelPdfY: 495.0,
+      labelPdfX: 154.0,
+      labelPdfY: 492.0,
       zones: ['yard', 'north', 'south'],
     },
     T_E_MAIN: {
@@ -171,7 +171,7 @@
       pdfX: 168.5,
       pdfY: 420.0,
       labelPdfX: 174.0,
-      labelPdfY: 465.0,
+      labelPdfY: 472.0,
       zones: ['yard', 'north', 'south'],
     },
     T_E_LOOP: {
@@ -182,8 +182,8 @@
       length: '479m',
       pdfX: 184.4,
       pdfY: 420.0,
-      labelPdfX: 194.0,
-      labelPdfY: 455.0,
+      labelPdfX: 190.0,
+      labelPdfY: 448.0,
       zones: ['yard', 'north', 'south'],
     },
     T_6: {
@@ -194,8 +194,8 @@
       length: '275m',
       pdfX: 200.4,
       pdfY: 420.0,
-      labelPdfX: 208.0,
-      labelPdfY: 445.0,
+      labelPdfX: 204.0,
+      labelPdfY: 424.0,
       zones: ['yard', 'north', 'south'],
     },
     T_7: {
@@ -206,8 +206,8 @@
       length: '234m',
       pdfX: 215.3,
       pdfY: 420.0,
-      labelPdfX: 223.0,
-      labelPdfY: 435.0,
+      labelPdfX: 218.0,
+      labelPdfY: 400.0,
       zones: ['yard', 'north', 'south'],
     },
     T_8: {
@@ -218,8 +218,8 @@
       length: '224m',
       pdfX: 232.5,
       pdfY: 420.0,
-      labelPdfX: 245.0,
-      labelPdfY: 425.0,
+      labelPdfX: 248.0,
+      labelPdfY: 416.0,
       zones: ['yard', 'north', 'south'],
     },
     J_24S: {

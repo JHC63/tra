@@ -37,11 +37,14 @@
     "id": "T_FORM_5",
     "type": "track",
     "label": "列車編組線5",
-    "shortLabel": "編組5",
+    "shortLabel": "列車編組線",
     "pdfX": 324.2,
     "pdfY": 612.6,
+    "labelPdfX": 324.2,
+    "labelPdfY": 586,
     "bufferStop": true,
-    "hideLabel": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.2,
     "zones": [
       "south"
     ]
@@ -50,11 +53,14 @@
     "id": "T_FORM_4",
     "type": "track",
     "label": "列車編組線4",
-    "shortLabel": "編組4",
+    "shortLabel": "列車編組線",
     "pdfX": 341.8,
     "pdfY": 622.3,
+    "labelPdfX": 341.8,
+    "labelPdfY": 578,
     "bufferStop": true,
-    "hideLabel": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.6,
     "zones": [
       "south"
     ]
@@ -63,7 +69,7 @@
     "id": "T_LOCO_H3",
     "type": "track",
     "label": "機車停留線3",
-    "shortLabel": "機停3",
+    "shortLabel": "機車停留線",
     "pdfX": 208.4,
     "pdfY": 538.9,
     "bufferStop": true,
@@ -75,10 +81,12 @@
   "T_CARGO_5": {
     "id": "T_CARGO_5",
     "type": "track",
-    "label": "貨物側線5 (3甲)",
-    "shortLabel": "貨物5",
+    "label": "貨物側線5",
+    "shortLabel": "貨物側線5",
     "pdfX": 68.3,
     "pdfY": 582.2,
+    "labelPdfX": 43,
+    "labelPdfY": 574,
     "bufferStop": true,
     "zones": [
       "south"
@@ -88,11 +96,14 @@
     "id": "T_LOCO_H4",
     "type": "track",
     "label": "機車停留線4",
-    "shortLabel": "機停4",
+    "shortLabel": "機車停留線",
     "pdfX": 199.7,
     "pdfY": 539,
+    "labelPdfX": 199.7,
+    "labelPdfY": 575,
     "bufferStop": true,
-    "hideLabel": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.4,
     "zones": [
       "south"
     ]
@@ -101,7 +112,7 @@
     "id": "T_715_S",
     "type": "track",
     "label": "檢修南側線",
-    "shortLabel": "檢修S",
+    "shortLabel": "檢修南側線",
     "pdfX": 199.7,
     "pdfY": 740.9,
     "bufferStop": true,
@@ -113,12 +124,16 @@
   "T_PULLOUT_S": {
     "id": "T_PULLOUT_S",
     "type": "track",
-    "label": "拖上線 (2)",
+    "label": "拖上線",
     "shortLabel": "拖上線",
     "pdfX": 394.2,
     "pdfY": 793.7,
+    "labelPdfX": 394.2,
+    "labelPdfY": 725,
     "bufferStop": true,
     "pullout": true,
+    "verticalLabel": true,
+    "labelFontSize": 6.2,
     "zones": [
       "south"
     ]
@@ -140,12 +155,13 @@
   "T_356_N": {
     "id": "T_356_N",
     "type": "track",
-    "label": "道班工房側線 (2)",
-    "shortLabel": "2",
+    "label": "道班工房側線",
+    "shortLabel": "道班側線",
     "pdfX": 102.8,
     "pdfY": 241,
     "bufferStop": true,
     "pullout": true,
+    "hideLabel": true,
     "zones": [
       "north"
     ]
@@ -153,10 +169,12 @@
   "T_CARGO_4": {
     "id": "T_CARGO_4",
     "type": "track",
-    "label": "貨物側線4 (3甲)",
-    "shortLabel": "貨物4",
+    "label": "貨物側線4",
+    "shortLabel": "貨物側線4",
     "pdfX": 68.3,
     "pdfY": 563.8,
+    "labelPdfX": 43,
+    "labelPdfY": 555,
     "bufferStop": true,
     "zones": [
       "south"
@@ -165,10 +183,12 @@
   "T_CARGO_3": {
     "id": "T_CARGO_3",
     "type": "track",
-    "label": "貨物側線3 (2)",
-    "shortLabel": "貨物3",
+    "label": "貨物側線3",
+    "shortLabel": "貨物側線3",
     "pdfX": 68.3,
     "pdfY": 544.8,
+    "labelPdfX": 43,
+    "labelPdfY": 536,
     "bufferStop": true,
     "zones": [
       "south"
@@ -177,10 +197,12 @@
   "T_CARGO_2": {
     "id": "T_CARGO_2",
     "type": "track",
-    "label": "貨物側線2 (2)",
-    "shortLabel": "貨物2",
+    "label": "貨物側線2",
+    "shortLabel": "貨物側線2",
     "pdfX": 68.3,
     "pdfY": 522.4,
+    "labelPdfX": 43,
+    "labelPdfY": 514,
     "bufferStop": true,
     "zones": [
       "south"
@@ -189,10 +211,12 @@
   "T_CARGO_1": {
     "id": "T_CARGO_1",
     "type": "track",
-    "label": "貨物側線1 (3甲)",
-    "shortLabel": "貨物1",
+    "label": "貨物側線1",
+    "shortLabel": "貨物側線1",
     "pdfX": 68.3,
     "pdfY": 497.8,
+    "labelPdfX": 43,
+    "labelPdfY": 489,
     "bufferStop": true,
     "zones": [
       "yard"
@@ -202,7 +226,7 @@
     "id": "T_LOCO_H2",
     "type": "track",
     "label": "機車停留線2",
-    "shortLabel": "機停2",
+    "shortLabel": "機車停留線",
     "pdfX": 170.6,
     "pdfY": 529.9,
     "bufferStop": true,
@@ -215,7 +239,7 @@
     "id": "T_LOCO_H1",
     "type": "track",
     "label": "機車停留線1",
-    "shortLabel": "機停1",
+    "shortLabel": "機車停留線",
     "pdfX": 187.9,
     "pdfY": 529,
     "bufferStop": true,
@@ -267,10 +291,14 @@
     "id": "T_LM_1",
     "type": "track",
     "label": "機車檢修線1",
-    "shortLabel": "機檢1",
+    "shortLabel": "機車檢修線",
     "pdfX": 69.4,
     "pdfY": 810.4,
+    "labelPdfX": 69.4,
+    "labelPdfY": 778,
     "bufferStop": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.6,
     "zones": [
       "south"
     ]
@@ -279,10 +307,14 @@
     "id": "T_LM_4",
     "type": "track",
     "label": "機車檢修線4",
-    "shortLabel": "機檢4",
+    "shortLabel": "機車檢修線",
     "pdfX": 132.2,
     "pdfY": 810.4,
+    "labelPdfX": 132.2,
+    "labelPdfY": 778,
     "bufferStop": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.6,
     "zones": [
       "south"
     ]
@@ -291,11 +323,14 @@
     "id": "T_LM_3",
     "type": "track",
     "label": "機車檢修線3",
-    "shortLabel": "機檢3",
+    "shortLabel": "機車檢修線",
     "pdfX": 106.7,
     "pdfY": 810.4,
+    "labelPdfX": 106.7,
+    "labelPdfY": 778,
     "bufferStop": true,
-    "hideLabel": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.6,
     "zones": [
       "south"
     ]
@@ -304,11 +339,14 @@
     "id": "T_LM_2",
     "type": "track",
     "label": "機車檢修線2",
-    "shortLabel": "機檢2",
+    "shortLabel": "機車檢修線",
     "pdfX": 90.4,
     "pdfY": 810.4,
+    "labelPdfX": 90.4,
+    "labelPdfY": 778,
     "bufferStop": true,
-    "hideLabel": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.6,
     "zones": [
       "south"
     ]
@@ -316,12 +354,15 @@
   "T_LOCO_M0": {
     "id": "T_LOCO_M0",
     "type": "track",
-    "label": "機車檢修線1",
-    "shortLabel": "檢修1",
+    "label": "機車檢修線",
+    "shortLabel": "機車檢修線",
     "pdfX": 182.3,
     "pdfY": 777.4,
+    "labelPdfX": 182.3,
+    "labelPdfY": 752,
     "bufferStop": true,
-    "hideLabel": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.6,
     "zones": [
       "south"
     ]
@@ -330,7 +371,7 @@
     "id": "T_COACH_2",
     "type": "track",
     "label": "客車檢修線B",
-    "shortLabel": "檢修B",
+    "shortLabel": "客車檢修線B",
     "pdfX": 217.8,
     "pdfY": 801.8,
     "bufferStop": true,
@@ -342,12 +383,15 @@
   "T_COACH_3": {
     "id": "T_COACH_3",
     "type": "track",
-    "label": "客車檢修線C",
-    "shortLabel": "檢修C",
+    "label": "客車局修線",
+    "shortLabel": "客車局修線",
     "pdfX": 228.7,
     "pdfY": 806.3,
+    "labelPdfX": 228.7,
+    "labelPdfY": 772,
     "bufferStop": true,
-    "hideLabel": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.5,
     "zones": [
       "south"
     ]
@@ -356,11 +400,14 @@
     "id": "T_LM_5",
     "type": "track",
     "label": "機車檢修線5",
-    "shortLabel": "機檢5",
+    "shortLabel": "機車檢修線",
     "pdfX": 154.2,
     "pdfY": 810.4,
+    "labelPdfX": 154.2,
+    "labelPdfY": 778,
     "bufferStop": true,
-    "hideLabel": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.6,
     "zones": [
       "south"
     ]
@@ -368,12 +415,15 @@
   "T_COACH_4": {
     "id": "T_COACH_4",
     "type": "track",
-    "label": "客車檢修線D",
-    "shortLabel": "檢修D",
+    "label": "冷氣車維修線",
+    "shortLabel": "冷氣車維修線",
     "pdfX": 239.6,
     "pdfY": 805.8,
+    "labelPdfX": 239.6,
+    "labelPdfY": 772,
     "bufferStop": true,
-    "hideLabel": true,
+    "verticalLabel": true,
+    "labelFontSize": 5.5,
     "zones": [
       "south"
     ]
@@ -382,7 +432,7 @@
     "id": "T_COACH_1",
     "type": "track",
     "label": "客車檢修線A",
-    "shortLabel": "檢修A",
+    "shortLabel": "客車檢修線A",
     "pdfX": 205.2,
     "pdfY": 802.3,
     "bufferStop": true,
@@ -394,8 +444,8 @@
   "T_S_YARD_2": {
     "id": "T_S_YARD_2",
     "type": "track",
-    "label": "客車局修線2",
-    "shortLabel": "局修2",
+    "label": "南場2股 (3甲)",
+    "shortLabel": "南場2股",
     "pdfX": 267.4,
     "pdfY": 793,
     "bufferStop": true,
@@ -407,11 +457,12 @@
   "T_S_YARD_3": {
     "id": "T_S_YARD_3",
     "type": "track",
-    "label": "冷氣車維修線",
-    "shortLabel": "冷氣修",
+    "label": "南場3股 (3甲)",
+    "shortLabel": "南場3股",
     "pdfX": 283.3,
     "pdfY": 793.3,
     "bufferStop": true,
+    "hideLabel": true,
     "zones": [
       "south"
     ]
@@ -420,7 +471,7 @@
     "id": "T_S_YARD_5",
     "type": "track",
     "label": "南場5股 (3甲)",
-    "shortLabel": "南股5",
+    "shortLabel": "南場5股",
     "pdfX": 323,
     "pdfY": 793.7,
     "bufferStop": true,
@@ -433,7 +484,7 @@
     "id": "T_S_YARD_4",
     "type": "track",
     "label": "南場4股 (3甲)",
-    "shortLabel": "南股4",
+    "shortLabel": "南場4股",
     "pdfX": 300.8,
     "pdfY": 793.3,
     "bufferStop": true,
@@ -445,8 +496,8 @@
   "T_S_YARD_1": {
     "id": "T_S_YARD_1",
     "type": "track",
-    "label": "客車局修線1",
-    "shortLabel": "局修1",
+    "label": "南場1股 (3甲)",
+    "shortLabel": "南場1股",
     "pdfX": 253.4,
     "pdfY": 793.1,
     "bufferStop": true,
@@ -459,7 +510,7 @@
     "id": "T_S_YARD_6",
     "type": "track",
     "label": "南場6股 (3甲)",
-    "shortLabel": "南股6",
+    "shortLabel": "南場6股",
     "pdfX": 340.1,
     "pdfY": 793.9,
     "bufferStop": true,
@@ -472,11 +523,14 @@
     "id": "T_FORM_6",
     "type": "track",
     "label": "列車編組線6",
-    "shortLabel": "編組6",
+    "shortLabel": "列車編組線",
     "pdfX": 306.7,
     "pdfY": 609.7,
+    "labelPdfX": 306.7,
+    "labelPdfY": 591.5,
     "bufferStop": true,
-    "hideLabel": true,
+    "verticalLabel": true,
+    "labelFontSize": 4.7,
     "zones": [
       "south"
     ]
@@ -485,7 +539,7 @@
     "id": "T_S_YARD_7",
     "type": "track",
     "label": "南場7股 (3甲)",
-    "shortLabel": "南股7",
+    "shortLabel": "南場7股",
     "pdfX": 360.2,
     "pdfY": 793.9,
     "bufferStop": true,
@@ -498,7 +552,7 @@
     "id": "T_S_YARD_8",
     "type": "track",
     "label": "南場8股 (3甲)",
-    "shortLabel": "南股8",
+    "shortLabel": "南場8股",
     "pdfX": 383.3,
     "pdfY": 793.9,
     "bufferStop": true,
@@ -556,7 +610,7 @@
     "shortLabel": "西正線",
     "pdfX": 424.2,
     "pdfY": 732.2,
-    "labelPdfX": 416,
+    "labelPdfX": 414,
     "labelPdfY": 724,
     "pullout": true,
     "zones": [
@@ -591,13 +645,59 @@
       "north"
     ]
   },
+  "T_FORM_3_MID": {
+    "id": "T_FORM_3_MID",
+    "type": "track",
+    "label": "列車編組線3",
+    "shortLabel": "列車編組線",
+    "pdfX": 359.3,
+    "pdfY": 562,
+    "verticalLabel": true,
+    "labelFontSize": 5.8,
+    "zones": [
+      "yard",
+      "north",
+      "south"
+    ]
+  },
+  "T_FORM_2_MID": {
+    "id": "T_FORM_2_MID",
+    "type": "track",
+    "label": "列車編組線2",
+    "shortLabel": "列車編組線",
+    "pdfX": 376.7,
+    "pdfY": 548,
+    "verticalLabel": true,
+    "labelFontSize": 5.8,
+    "zones": [
+      "yard",
+      "north",
+      "south"
+    ]
+  },
+  "T_FORM_1_MID": {
+    "id": "T_FORM_1_MID",
+    "type": "track",
+    "label": "列車編組線1",
+    "shortLabel": "列車編組線",
+    "pdfX": 394.2,
+    "pdfY": 545,
+    "verticalLabel": true,
+    "labelFontSize": 5.8,
+    "zones": [
+      "yard",
+      "north",
+      "south"
+    ]
+  },
   "T_DEP_8": {
     "id": "T_DEP_8",
     "type": "track",
     "label": "到開線 (8)",
-    "shortLabel": "(8)",
+    "shortLabel": "到開線(8)",
     "pdfX": 257.8,
-    "pdfY": 345,
+    "pdfY": 342,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -608,9 +708,10 @@
     "id": "T_DEP_7",
     "type": "track",
     "label": "到開線 (7)",
-    "shortLabel": "(7)",
+    "shortLabel": "到開線(7)",
     "pdfX": 275.3,
-    "pdfY": 305,
+    "pdfY": 335,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -634,7 +735,9 @@
     "id": "T_LOCO_HOLD_E",
     "type": "track",
     "label": "機車停留線(東)",
-    "shortLabel": "機車停留",
+    "shortLabel": "機車停留線",
+    "verticalLabel": true,
+    "labelFontSize": 5.4,
     "pdfX": 222.7,
     "pdfY": 546,
     "zones": [
@@ -646,9 +749,38 @@
     "id": "T_DEP_9",
     "type": "track",
     "label": "到開線 (9)",
-    "shortLabel": "(9)",
+    "shortLabel": "到開線(9)",
     "pdfX": 240.2,
-    "pdfY": 385,
+    "pdfY": 395,
+    "verticalLabel": true,
+    "zones": [
+      "yard",
+      "north",
+      "south"
+    ]
+  },
+  "T_SAND": {
+    "id": "T_SAND",
+    "type": "track",
+    "label": "機車加砂加油線",
+    "shortLabel": "機車加砂加油線",
+    "pdfX": 152.8,
+    "pdfY": 342,
+    "verticalLabel": true,
+    "zones": [
+      "yard",
+      "north",
+      "south"
+    ]
+  },
+  "T_CARGO_SHUNT": {
+    "id": "T_CARGO_SHUNT",
+    "type": "track",
+    "label": "貨物到開兼調車線",
+    "shortLabel": "貨物到開兼調車線",
+    "pdfX": 135.2,
+    "pdfY": 322,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -659,9 +791,10 @@
     "id": "T_WAIT_13",
     "type": "track",
     "label": "待修車停留線 (13)",
-    "shortLabel": "(13)",
+    "shortLabel": "待修車停留線(13)",
     "pdfX": 170.3,
-    "pdfY": 340,
+    "pdfY": 372,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -672,9 +805,10 @@
     "id": "T_WHEEL_12",
     "type": "track",
     "label": "地下車輪床線 (12)",
-    "shortLabel": "(12)",
+    "shortLabel": "地下車輪床線(12)",
     "pdfX": 187.8,
-    "pdfY": 410,
+    "pdfY": 378,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -685,9 +819,10 @@
     "id": "T_DEP_11",
     "type": "track",
     "label": "到開線 (11)",
-    "shortLabel": "(11)",
+    "shortLabel": "到開線(11)",
     "pdfX": 205.3,
-    "pdfY": 365,
+    "pdfY": 375,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -698,9 +833,10 @@
     "id": "T_DEP_10",
     "type": "track",
     "label": "到開線 (10)",
-    "shortLabel": "(10)",
+    "shortLabel": "到開線(10)",
     "pdfX": 222.7,
-    "pdfY": 320,
+    "pdfY": 385,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -711,9 +847,10 @@
     "id": "T_ARR_2",
     "type": "track",
     "label": "到達線 (2)",
-    "shortLabel": "到(2)",
+    "shortLabel": "到達線(2)",
     "pdfX": 376.7,
     "pdfY": 268,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -724,9 +861,24 @@
     "id": "T_ARR_3",
     "type": "track",
     "label": "到達線 (3)",
-    "shortLabel": "到(3)",
+    "shortLabel": "到達線(3)",
     "pdfX": 359.3,
     "pdfY": 295,
+    "verticalLabel": true,
+    "zones": [
+      "yard",
+      "north",
+      "south"
+    ]
+  },
+  "T_DEP_4": {
+    "id": "T_DEP_4",
+    "type": "track",
+    "label": "到開線 (4)",
+    "shortLabel": "到開線(4)",
+    "pdfX": 341.8,
+    "pdfY": 295,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -737,9 +889,24 @@
     "id": "T_DEP_5",
     "type": "track",
     "label": "到開線 (5)",
-    "shortLabel": "(5)",
+    "shortLabel": "到開線(5)",
     "pdfX": 324.2,
-    "pdfY": 300,
+    "pdfY": 298,
+    "verticalLabel": true,
+    "zones": [
+      "yard",
+      "north",
+      "south"
+    ]
+  },
+  "T_DEP_6": {
+    "id": "T_DEP_6",
+    "type": "track",
+    "label": "到開線 (6)",
+    "shortLabel": "到開線(6)",
+    "pdfX": 306.7,
+    "pdfY": 312,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -750,9 +917,10 @@
     "id": "T_ARR_1",
     "type": "track",
     "label": "到達線 (1)",
-    "shortLabel": "到(1)",
+    "shortLabel": "到達線(1)",
     "pdfX": 394.2,
     "pdfY": 225,
+    "verticalLabel": true,
     "zones": [
       "yard",
       "north",
@@ -766,6 +934,8 @@
     "shortLabel": "西正線",
     "pdfX": 424,
     "pdfY": 385,
+    "verticalLabel": true,
+    "labelFontSize": 6.4,
     "zones": [
       "yard",
       "north",
@@ -779,6 +949,8 @@
     "shortLabel": "東正線",
     "pdfX": 441.4,
     "pdfY": 325,
+    "verticalLabel": true,
+    "labelFontSize": 6.4,
     "zones": [
       "yard",
       "north",
@@ -795,7 +967,7 @@
     "cy": 507.6,
     "facing": "SW_341",
     "normal": "SW_343",
-    "reverse": "SW_506B",
+    "reverse": "T_FORM_3_MID",
     "zones": [
       "yard"
     ]
@@ -810,7 +982,7 @@
     "cy": 483.6,
     "facing": "SW_340",
     "normal": "SW_342",
-    "reverse": "SW_345",
+    "reverse": "T_FORM_2_MID",
     "zones": [
       "yard"
     ]
@@ -899,7 +1071,7 @@
     "cx": 402.8,
     "cy": 465.3,
     "facing": "SW_323A",
-    "normal": "SW_345",
+    "normal": "T_FORM_1_MID",
     "reverse": "SW_341",
     "zones": [
       "yard"
@@ -1158,7 +1330,7 @@
     "cx": 161.5,
     "cy": 404.3,
     "facing": "SW_318B",
-    "normal": "SW_307A",
+    "normal": "T_SAND",
     "reverse": "SW_317A",
     "pair": "317A",
     "zones": [
@@ -1296,8 +1468,8 @@
     "cx": 402.6,
     "cy": 625.1,
     "facing": "SW_346",
-    "normal": "SW_340",
-    "reverse": "SW_341",
+    "normal": "T_FORM_1_MID",
+    "reverse": "T_FORM_2_MID",
     "zones": [
       "south"
     ]
@@ -1325,7 +1497,7 @@
     "pdfY": 204.9,
     "cx": 217.5,
     "cy": 196.5,
-    "facing": "SW_317A",
+    "facing": "T_CARGO_SHUNT",
     "normal": "T_N_SPUR",
     "reverse": "SW_307A",
     "pair": "307A",
@@ -1403,7 +1575,7 @@
     "cx": 257.3,
     "cy": 209.1,
     "facing": "SW_306A",
-    "normal": "SW_317B",
+    "normal": "T_SAND",
     "reverse": "SW_307B",
     "pair": "307B",
     "zones": [
@@ -1585,7 +1757,7 @@
     "pdfY": 374.9,
     "cx": 126.5,
     "cy": 377.2,
-    "facing": "SW_307B",
+    "facing": "T_CARGO_SHUNT",
     "normal": "SW_320",
     "reverse": "SW_317B",
     "pair": "317B",
@@ -1678,7 +1850,7 @@
     "cx": 350.8,
     "cy": 210.5,
     "facing": "SW_308",
-    "normal": "SW_326",
+    "normal": "T_DEP_4",
     "reverse": "T_ARR_3",
     "zones": [
       "north"
@@ -1725,7 +1897,7 @@
     "cy": 226.5,
     "facing": "SW_305",
     "normal": "T_DEP_5",
-    "reverse": "SW_327",
+    "reverse": "T_DEP_6",
     "zones": [
       "north"
     ]
@@ -1740,7 +1912,7 @@
     "cy": 369.3,
     "facing": "SW_325B",
     "normal": "T_DEP_5",
-    "reverse": "SW_309",
+    "reverse": "T_DEP_4",
     "zones": [
       "yard"
     ]
@@ -1896,7 +2068,7 @@
     "cx": 283.7,
     "cy": 411.8,
     "facing": "SW_329",
-    "normal": "SW_310",
+    "normal": "T_DEP_6",
     "reverse": "T_DEP_7",
     "zones": [
       "yard"
@@ -2201,7 +2373,7 @@
     "cx": 389.8,
     "cy": 636.8,
     "facing": "SW_346",
-    "normal": "SW_342",
+    "normal": "T_FORM_3_MID",
     "reverse": "SW_506A",
     "pair": "506A",
     "zones": [
@@ -2213,6 +2385,11 @@
   const EDGES = [
   {
     "from": "SW_342",
+    "to": "T_FORM_3_MID",
+    "trackName": "列車編組線3"
+  },
+  {
+    "from": "T_FORM_3_MID",
     "to": "SW_506B",
     "waypoints": [
       [
@@ -2220,7 +2397,7 @@
         614.2
       ]
     ],
-    "trackName": "342-506B 股道"
+    "trackName": "列車編組線3"
   },
   {
     "from": "SW_342",
@@ -2234,6 +2411,11 @@
   },
   {
     "from": "SW_341",
+    "to": "T_FORM_2_MID",
+    "trackName": "列車編組線2"
+  },
+  {
+    "from": "T_FORM_2_MID",
     "to": "SW_345",
     "waypoints": [
       [
@@ -2241,7 +2423,7 @@
         607.7
       ]
     ],
-    "trackName": "341-345 股道"
+    "trackName": "列車編組線2"
   },
   {
     "from": "SW_341",
@@ -2340,8 +2522,13 @@
   },
   {
     "from": "SW_340",
+    "to": "T_FORM_1_MID",
+    "trackName": "列車編組線1"
+  },
+  {
+    "from": "T_FORM_1_MID",
     "to": "SW_345",
-    "trackName": "340-345 股道"
+    "trackName": "列車編組線1"
   },
   {
     "from": "SW_311",
@@ -2581,15 +2768,20 @@
     "trackName": "511-512 股道"
   },
   {
-    "from": "SW_317B",
-    "to": "SW_307A",
+    "from": "SW_307A",
+    "to": "T_SAND",
     "waypoints": [
       [
         152.8,
         280.2
       ]
     ],
-    "trackName": "317B-307A 股道"
+    "trackName": "機車加砂加油線"
+  },
+  {
+    "from": "T_SAND",
+    "to": "SW_317B",
+    "trackName": "機車加砂加油線"
   },
   {
     "from": "SW_317B",
@@ -2694,14 +2886,19 @@
   },
   {
     "from": "SW_307B",
-    "to": "SW_317A",
+    "to": "T_CARGO_SHUNT",
     "waypoints": [
       [
         135.2,
         271.7
       ]
     ],
-    "trackName": "307B-317A 股道"
+    "trackName": "貨物到開兼調車線"
+  },
+  {
+    "from": "T_CARGO_SHUNT",
+    "to": "SW_317A",
+    "trackName": "貨物到開兼調車線"
   },
   {
     "from": "SW_307B",
@@ -2944,18 +3141,25 @@
   },
   {
     "from": "SW_309",
-    "to": "SW_326",
+    "to": "T_DEP_4",
     "waypoints": [
       [
         341.8,
         234.8
-      ],
+      ]
+    ],
+    "trackName": "到開線 (4)"
+  },
+  {
+    "from": "T_DEP_4",
+    "to": "SW_326",
+    "waypoints": [
       [
         341.8,
         357.5
       ]
     ],
-    "trackName": "309-326 股道"
+    "trackName": "到開線 (4)"
   },
   {
     "from": "SW_324",
@@ -2990,18 +3194,25 @@
   },
   {
     "from": "SW_310",
-    "to": "SW_327",
+    "to": "T_DEP_6",
     "waypoints": [
       [
         306.7,
         247.7
-      ],
+      ]
+    ],
+    "trackName": "到開線 (6)"
+  },
+  {
+    "from": "T_DEP_6",
+    "to": "SW_327",
+    "waypoints": [
       [
         306.7,
         372.2
       ]
     ],
-    "trackName": "310-327 股道"
+    "trackName": "到開線 (6)"
   },
   {
     "from": "SW_326",

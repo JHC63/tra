@@ -82,6 +82,99 @@
     return node;
   }
 
+  function estimateTextWidth(str, fontSize) {
+    let w = 0;
+    for (const ch of String(str || '')) {
+      w += /[\u4e00-\u9fff（）]/.test(ch) ? fontSize * 1.02 : fontSize * 0.62;
+    }
+    return w;
+  }
+
+  function tokenizeVertical(str) {
+    const tokens = [];
+    const s = String(str || '').trim();
+    let i = 0;
+    while (i < s.length) {
+      if (s[i] === '(' || s[i] === '（') {
+        const close = s.indexOf(s[i] === '(' ? ')' : '）', i + 1);
+        if (close !== -1 && close - i <= 5) {
+          tokens.push(s.slice(i, close + 1));
+          i = close + 1;
+          continue;
+        }
+      }
+      if (/[A-Za-z0-9./-]/.test(s[i])) {
+        let j = i;
+        while (j < s.length && /[A-Za-z0-9./-]/.test(s[j]) && j - i < 4) j++;
+        tokens.push(s.slice(i, j));
+        i = j;
+        continue;
+      }
+      if (s[i] === ' ') {
+        i++;
+        continue;
+      }
+      tokens.push(s[i]);
+      i++;
+    }
+    return tokens;
+  }
+
+  function appendVerticalText(parent, x, y, text, cls, baseFontSize, maxH = null, maxW = null) {
+    const tokens = tokenizeVertical(text);
+    if (!tokens.length) return null;
+    let fs = baseFontSize;
+    let lh = fs * 1.08;
+    if (maxH != null && tokens.length * lh > maxH) {
+      const scale = maxH / (tokens.length * lh);
+      fs = Math.max(3.6, fs * scale);
+      lh = fs * 1.05;
+    }
+    if (maxW != null) {
+      let widest = 0;
+      for (const tk of tokens) {
+        const tw = estimateTextWidth(tk, fs);
+        if (tw > widest) widest = tw;
+      }
+      if (widest > maxW) {
+        fs = Math.max(3.6, fs * (maxW / widest));
+        lh = fs * 1.05;
+      }
+    }
+    const tEl = el('text', {
+      x: x.toFixed(1),
+      y: y.toFixed(1),
+      class: cls,
+      style: fs !== baseFontSize ? `font-size:${fs.toFixed(2)}px` : null,
+    });
+    const startY = y - ((tokens.length - 1) * lh) / 2;
+    tokens.forEach((tk, idx) => {
+      const sp = el('tspan', {
+        x: x.toFixed(1),
+        y: (startY + idx * lh).toFixed(1),
+      }, tk);
+      tEl.appendChild(sp);
+    });
+    parent.appendChild(tEl);
+    return { el: tEl, height: tokens.length * lh, fontSize: fs };
+  }
+
+  function appendBoxLabel(parent, cx, cy, boxW, boxH, label, cls, baseFontSize) {
+    const estW = estimateTextWidth(label, baseFontSize);
+    if (estW <= boxW - 1.5) {
+      parent.appendChild(el('text', { x: cx, y: cy, class: cls }, label));
+      return;
+    }
+    if (boxH >= boxW * 1.15) {
+      appendVerticalText(parent, cx, cy, label, cls, baseFontSize, Math.max(6, boxH - 2.5), Math.max(5, boxW - 1.5));
+      return;
+    }
+    const fs = Math.max(3.8, baseFontSize * ((boxW - 1.5) / estW));
+    parent.appendChild(
+      el('text', { x: cx, y: cy, class: cls, style: `font-size:${fs.toFixed(2)}px` }, label)
+    );
+  }
+
   function isUnusedNode(n) {
     return Boolean(n && (n.unused || (n.label && (n.label.includes('停用') || n.label.includes('已不使用')))));
   }
@@ -314,7 +407,7 @@
       const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
       const w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
       layers.landmarks.appendChild(el('rect', { x, y, width: w, height: h, class: 'platform-rect' }));
-      layers.landmarks.appendChild(el('text', { x: x + w / 2, y: y + h / 2, class: 'landmark-text' }, p.label));
+      appendBoxLabel(layers.landmarks, x + w / 2, y + h / 2, w, h, p.label, 'landmark-text', 6.0);
     }
 
     for (const b of XY.LANDMARKS.buildings) {
@@ -325,8 +418,15 @@
           class: b.primary ? 'building-rect primary' : 'building-rect',
         })
       );
-      layers.landmarks.appendChild(
-        el('text', { x: c.x, y: c.y, class: b.primary ? 'landmark-text primary' : 'landmark-text' }, b.label)
+      appendBoxLabel(
+        layers.landmarks,
+        c.x,
+        c.y,
+        b.w,
+        b.h,
+        b.label,
+        b.primary ? 'landmark-text primary' : 'landmark-text',
+        b.primary ? 6.8 : 6.0
       );
     }
 
@@ -414,7 +514,16 @@
         state.orientation
       );
 
-      if (n.bufferStop) {
+      if (n.verticalLabel) {
+        const vFs = n.labelFontSize || 6.0;
+        const vCls = labelCls + ' vertical-label';
+        const info = appendVerticalText(layers.labels, lpt.x, lpt.y, n.shortLabel, vCls, vFs);
+        if (hasLen && info) {
+          layers.labels.appendChild(
+            el('text', { x: lpt.x, y: lpt.y + info.height / 2 + 5.0, class: 'track-len' }, n.length)
+          );
+        }
+      } else if (n.bufferStop) {
         const isNorth = n.pdfY < 420;
         const sign = (isNorth && isNS) || (!isNorth && !isNS) ? -1 : 1;
         const text = hasLen ? n.shortLabel + ' ' + n.length : n.shortLabel;

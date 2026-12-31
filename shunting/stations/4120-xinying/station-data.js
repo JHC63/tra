@@ -942,6 +942,8 @@
       shortLabel: '2F',
       pdfX: 411.1,
       pdfY: 596.6,
+      labelPdfX: 398.0,
+      labelPdfY: 595.0,
       bufferStop: true,
       pullout: true,
       zones: ['se'],

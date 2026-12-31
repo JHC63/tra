@@ -131,6 +131,8 @@
       shortLabel: '貨1股',
       pdfX: 383.4,
       pdfY: 425.0,
+      labelPdfX: 374.0,
+      labelPdfY: 425.0,
       bufferStop: true,
       zones: ['yard', 'north'],
     },
@@ -142,6 +144,8 @@
       length: '107m',
       pdfX: 405.4,
       pdfY: 425.0,
+      labelPdfX: 414.0,
+      labelPdfY: 438.0,
       bufferStop: true,
       zones: ['yard', 'north'],
     },
@@ -177,6 +181,8 @@
       length: '441m',
       pdfX: 193.8,
       pdfY: 405.0,
+      labelPdfX: 193.8,
+      labelPdfY: 356.0,
       zones: ['yard', 'north', 'south'],
     },
     T_W_MAIN: {
@@ -187,6 +193,8 @@
       length: '457m',
       pdfX: 215.8,
       pdfY: 405.0,
+      labelPdfX: 215.8,
+      labelPdfY: 458.0,
       zones: ['yard', 'north', 'south'],
     },
     T_E_MAIN: {
@@ -197,6 +205,8 @@
       length: '568m',
       pdfX: 237.7,
       pdfY: 405.0,
+      labelPdfX: 237.7,
+      labelPdfY: 356.0,
       zones: ['yard', 'north', 'south'],
     },
     T_E_LOOP: {
@@ -207,6 +217,8 @@
       length: '529m',
       pdfX: 259.7,
       pdfY: 405.0,
+      labelPdfX: 259.7,
+      labelPdfY: 458.0,
       zones: ['yard', 'north', 'south'],
     },
     T_2: {
@@ -217,6 +229,8 @@
       length: '500m',
       pdfX: 281.7,
       pdfY: 405.0,
+      labelPdfX: 281.7,
+      labelPdfY: 386.0,
       zones: ['yard', 'north', 'south'],
     },
     T_1: {
@@ -227,6 +241,8 @@
       length: '340m',
       pdfX: 303.7,
       pdfY: 405.0,
+      labelPdfX: 303.7,
+      labelPdfY: 416.0,
       zones: ['yard', 'north', 'south'],
     },
 

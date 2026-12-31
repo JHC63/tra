@@ -73,6 +73,8 @@
       length: '588m',
       pdfX: 230.2,
       pdfY: 463.0,
+      labelPdfX: 230.2,
+      labelPdfY: 420.0,
       zones: ['yard', 'north', 'south'],
     },
     T_3_MAIN: {
@@ -83,6 +85,8 @@
       length: '513m',
       pdfX: 268.2,
       pdfY: 463.0,
+      labelPdfX: 268.2,
+      labelPdfY: 500.0,
       zones: ['yard', 'north', 'south'],
     },
     T_2_MAIN: {
@@ -93,6 +97,8 @@
       length: '675m',
       pdfX: 317.3,
       pdfY: 463.0,
+      labelPdfX: 317.3,
+      labelPdfY: 420.0,
       zones: ['yard', 'north', 'south'],
     },
     T_B2: {

@@ -110,6 +110,8 @@
       length: '79m',
       pdfX: 193.1,
       pdfY: 720.1,
+      labelPdfX: 193.1,
+      labelPdfY: 698.0,
       bufferStop: true,
       pullout: true,
       zones: ['south'],
@@ -159,6 +161,8 @@
       length: '716m',
       pdfX: 297.8,
       pdfY: 435.0,
+      labelPdfX: 297.8,
+      labelPdfY: 394.0,
       zones: ['yard', 'north', 'south'],
     },
     T_4_LOOP: {
@@ -169,6 +173,8 @@
       length: '528m',
       pdfX: 346.2,
       pdfY: 435.0,
+      labelPdfX: 346.2,
+      labelPdfY: 468.0,
       zones: ['yard', 'north', 'south'],
     },
     T_5_MAIN: {
@@ -179,6 +185,8 @@
       length: '696m',
       pdfX: 375.8,
       pdfY: 435.0,
+      labelPdfX: 375.8,
+      labelPdfY: 394.0,
       zones: ['yard', 'north', 'south'],
     },
 
